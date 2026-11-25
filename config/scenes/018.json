@@ -1,0 +1,15 @@
+{
+  "name": "广告场景17",
+  "feature": [
+    {
+      "text": "点击允许打开微信",
+      "weight": 50
+    },
+    {
+      "text": "查看内容，获取奖励",
+      "weight": 50
+    }
+  ],
+  "image": "018.png",
+  "action": "keyevent(\"BACK\")"
+}

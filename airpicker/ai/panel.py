@@ -2,6 +2,8 @@
 """AI 工具：识别 / 场景配置 / 状态日志可停靠面板的构建与对外接口。"""
 from __future__ import annotations
 
+from collections import deque
+
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import (
@@ -13,7 +15,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QPushButton,
     QSpinBox,
-    QTextEdit,
+    QPlainTextEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -22,6 +24,8 @@ from . import config
 from .log_fields import classify, is_visible, notifier
 from .scene_cards import SceneCardsMixin
 from .scene_editor import SceneEditorMixin
+
+MAX_LOG_ENTRIES = 1000
 
 _DOCK_STYLE = (
     "QDockWidget { background: #1e1e1e; color: #dddddd; border: 1px solid #3a3a3a; }"
@@ -63,7 +67,7 @@ class AIPanel(SceneCardsMixin, SceneEditorMixin, QObject):
         super().__init__(window)
         self.window = window
         self.recognition_frame = None  # 最近一次界面识别使用的画面帧，由 AIAddon 写入
-        self._log_entries: list[tuple[str, str]] = []  # (字段, 文本)，保留用于重渲染
+        self._log_entries: deque[tuple[str, str]] = deque(maxlen=MAX_LOG_ENTRIES)  # (字段, 文本)
         self._docks: list[QDockWidget] = []
         notifier.changed.connect(self._rerender_logs)
         self._create_docks()
@@ -171,8 +175,9 @@ class AIPanel(SceneCardsMixin, SceneEditorMixin, QObject):
 
     def _build_log_pane(self) -> None:
         pane = self._pane(self.log_dock, (10, 6, 10, 8))
-        self.log_view = QTextEdit()
+        self.log_view = QPlainTextEdit()
         self.log_view.setReadOnly(True)
+        self.log_view.setMaximumBlockCount(MAX_LOG_ENTRIES)
         self.log_view.setPlaceholderText("识别结果、耗时等信息将显示在这里")
         self.log_view.setContextMenuPolicy(Qt.CustomContextMenu)
         self.log_view.customContextMenuRequested.connect(self._show_log_menu)

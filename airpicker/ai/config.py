@@ -17,6 +17,19 @@ logger = logging.getLogger(__name__)
 CONFIG_PATH = CONFIG_DIR / "ai_settings.json"
 SCENE_IMAGE_DIR = CONFIG_DIR / "scenes"
 
+# 场景图片以 base64 存放在独立 JSON 中（合计可达数十 MB），
+# 自动循环每轮都要取场景配置；按文件签名缓存避免反复磁盘 IO 与 JSON 解析。
+_SCENES_CACHE: list[dict] | None = None
+_SCENES_SIGNATURE: tuple | None = None
+
+
+def _scenes_signature() -> tuple:
+    """目录路径 + 文件名/修改时间/大小，任一场景文件变化都会使缓存失效。"""
+    return (
+        str(SCENE_IMAGE_DIR),
+        tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in list_scene_files()),
+    )
+
 DEFAULT_SCENES: list[dict] = [
     {"name": "reward_dialog", "feature": [{"text": "立即领取", "weight": 1}, {"text": "恭喜获得", "weight": 1}], "action": "touch((540, 1200))"},
     {"name": "taobao_app", "feature": [{"text": "首页", "weight": 1}, {"text": "购物车", "weight": 1}, {"text": "我的淘宝", "weight": 1}], "action": ""},
@@ -254,7 +267,13 @@ def load_scenes() -> list[dict]:
     """从每个场景 JSON 文件读取场景配置，列表顺序 = 文件名顺序。
 
     feature 为标准 JSON 数组；旧文件里字符串化的 feature/desc 自动解析兼容。
+    文件未变化时返回缓存，避免自动循环反复读取数十 MB 的图片数据。
+    返回列表为共享缓存，调用方只读；需要修改请先构造新字典。
     """
+    global _SCENES_CACHE, _SCENES_SIGNATURE
+    signature = _scenes_signature()
+    if _SCENES_CACHE is not None and _SCENES_SIGNATURE == signature:
+        return _SCENES_CACHE
     scenes: list[dict] = []
     for path in list_scene_files():
         try:
@@ -279,11 +298,14 @@ def load_scenes() -> list[dict]:
                 "action": action if isinstance(action, str) else "",
                 "_file": path.name,
             })
+    _SCENES_CACHE = scenes
+    _SCENES_SIGNATURE = signature
     return scenes
 
 
 def save_scenes(scenes: list[dict]) -> None:
     """把场景列表按 001.json... 编号写入目录，删除多余旧文件。"""
+    global _SCENES_CACHE, _SCENES_SIGNATURE
     SCENE_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
     old_files = set(p.name for p in list_scene_files())
     new_files: set[str] = set()
@@ -305,11 +327,16 @@ def save_scenes(scenes: list[dict]) -> None:
         )
     for filename in old_files - new_files:
         (SCENE_IMAGE_DIR / filename).unlink(missing_ok=True)
+    _SCENES_CACHE = None
+    _SCENES_SIGNATURE = None
 
 
 def save(**updates: Any) -> None:
     config = load()
     config.update(updates)
+    # 场景（含图片 base64）由 config/scenes/*.json 独立管理；
+    # 老版本曾把它写回本文件，导致每次保存都重写数十 MB、界面卡顿。
+    config.pop("scenes", None)
     try:
         CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
         CONFIG_PATH.write_text(

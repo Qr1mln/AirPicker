@@ -14,6 +14,10 @@ import re
 import time
 from dataclasses import dataclass
 
+from PySide6.QtCore import Signal
+
+from ..worker import TaskWorker
+
 _NUM = r"-?\d+(?:\.\d+)?"
 _POINT = rf"\(\s*({_NUM})\s*,\s*({_NUM})\s*\)"
 _TOUCH_RE = re.compile(
@@ -128,3 +132,39 @@ def execute_actions(
         if delay > 0 and index < len(actions) - 1:
             time.sleep(delay)
     return executed
+
+
+class ActionWorker(TaskWorker):
+    """后台执行场景动作：设备 API 与间隔等待都不阻塞 UI 线程。"""
+
+    dispatched = Signal(int, int, str)
+    stepped = Signal(int, int, str)
+    completed = Signal(int, float)
+
+    def __init__(
+        self,
+        actions: list[Action],
+        device,
+        delay: float = DEFAULT_DELAY,
+        parent=None,
+    ):
+        super().__init__(parent)
+        self._actions = actions
+        self._device = device
+        self._delay = delay
+
+    def _run_task(self) -> int:
+        return execute_actions(
+            self._actions,
+            self._device,
+            delay=self._delay,
+            on_dispatch=lambda done, total, action: self.dispatched.emit(
+                done, total, dispatch_command(action)
+            ),
+            on_step=lambda done, total, action: self.stepped.emit(
+                done, total, action.summary()
+            ),
+        )
+
+    def _emit_result(self, result: int, elapsed: float) -> None:
+        self.completed.emit(int(result), elapsed)

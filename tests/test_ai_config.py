@@ -115,3 +115,21 @@ class TestConfigLoadSave:
         assert data["model"] == "my-model"
         assert data["timeout"] == 15
         assert data["api_token"] == ""
+
+    def test_save_does_not_duplicate_scene_images(self, monkeypatch, tmp_path):
+        patch_config_paths(monkeypatch, tmp_path)
+        image = "data:image/png;base64," + "A" * 1000
+        ai_config.save_scenes([{"name": "a", "feature": [], "image": image, "action": ""}])
+        ai_config.save(model="my-model")
+        raw = (tmp_path / "ai_settings.json").read_text(encoding="utf-8")
+        assert "scenes" not in json.loads(raw)
+        assert "AAAA" not in raw
+
+    def test_scene_cache_invalidated_on_file_change(self, monkeypatch, tmp_path):
+        patch_config_paths(monkeypatch, tmp_path)
+        ai_config.save_scenes([{"name": "a", "feature": [], "image": "", "action": ""}])
+        assert [s["name"] for s in ai_config.load_scenes()] == ["a"]
+        (tmp_path / "scenes" / "001.json").write_text(
+            json.dumps({"name": "b", "feature": []}), encoding="utf-8"
+        )
+        assert [s["name"] for s in ai_config.load_scenes()] == ["b"]

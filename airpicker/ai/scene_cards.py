@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import config
-from .actions import dispatch_command, execute_actions, parse_actions
+from .actions import ActionWorker, parse_actions
 
 
 class SceneCardsMixin:
@@ -125,7 +125,7 @@ class SceneCardsMixin:
         ]
 
     def run_scene_actions(self, scene: dict, *, notify: bool = True) -> bool:
-        """解析并执行场景动作，返回是否成功执行。notify=False 时只写日志不弹窗。"""
+        """后台执行场景动作，返回是否成功发起。notify=False 时只写日志不弹窗。"""
         name = scene.get("name", "")
         actions, errors = parse_actions(scene.get("action", ""))
         if errors:
@@ -147,29 +147,45 @@ class SceneCardsMixin:
             if notify:
                 QMessageBox.warning(self.window, "提示", message)
             return False
-
-        def on_dispatch(done: int, total: int, action) -> None:
-            self.append_log(
-                f"[下发设备] {dispatch_command(action)}（{done}/{total}）"
-            )
-
-        def on_step(done: int, total: int, action) -> None:
-            self.append_log(
-                f"[设备已响应] {name}：{action.summary()}（{done}/{total}）"
-            )
+        worker = getattr(self, "_action_worker", None)
+        if worker is not None and worker.isRunning():
+            self.append_log("[执行失败] 上一轮动作尚未结束，本轮跳过")
+            return False
 
         self.append_log(f"[执行动作] 场景「{name}」开始执行 {len(actions)} 条动作")
-        try:
-            count = execute_actions(
-                actions, device, on_dispatch=on_dispatch, on_step=on_step
+        worker = ActionWorker(actions, device, parent=self)
+        self._action_worker = worker
+        worker.dispatched.connect(
+            lambda done, total, cmd: self.append_log(
+                f"[下发设备] {cmd}（{done}/{total}）"
             )
-        except Exception as exc:
-            self.append_log(f"[执行失败] {exc}")
-            if notify:
-                QMessageBox.warning(self.window, "执行失败", str(exc))
-            return False
-        self.append_log(f"[执行完成] 共执行 {count} 条动作\n{'-' * 28}")
+        )
+        worker.stepped.connect(
+            lambda done, total, text: self.append_log(
+                f"[设备已响应] {name}：{text}（{done}/{total}）"
+            )
+        )
+        worker.completed.connect(
+            lambda count, elapsed: self.append_log(
+                f"[执行完成] 共执行 {count} 条动作（耗时 {elapsed:.1f}s）\n{'-' * 28}"
+            )
+        )
+        worker.failed.connect(
+            lambda message: self._on_action_failed(message, name, notify)
+        )
+        worker.finished.connect(lambda w=worker: self._on_action_finished(w))
+        worker.start()
         return True
+
+    def _on_action_failed(self, message: str, name: str, notify: bool) -> None:
+        self.append_log(f"[执行失败] 场景「{name}」：{message}")
+        if notify:
+            QMessageBox.warning(self.window, "执行失败", message)
+
+    def _on_action_finished(self, worker: ActionWorker) -> None:
+        if getattr(self, "_action_worker", None) is worker:
+            self._action_worker = None
+        worker.deleteLater()
 
     def _execute_scene(self, index: int) -> None:
         """卡片按钮：解析并执行指定场景的动作，下发到已连接设备。"""

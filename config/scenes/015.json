@@ -1,0 +1,23 @@
+{
+  "name": "广告场景14",
+  "feature": [
+    {
+      "text": "天猫",
+      "weight": 25
+    },
+    {
+      "text": "淘宝热卖",
+      "weight": 25
+    },
+    {
+      "text": "价格超给力！淘宝app买到爽！",
+      "weight": 25
+    },
+    {
+      "text": "更多秒杀",
+      "weight": 25
+    }
+  ],
+  "image": "015.png",
+  "action": "touch((40, 89))"
+}

@@ -123,6 +123,10 @@ class AIAddon(QObject):
                 if self._worker is not None and self._worker.isRunning():
                     self._worker.requestInterruption()
                     self._worker.wait(2000)
+                action_worker = getattr(self.panel, "_action_worker", None)
+                if action_worker is not None and action_worker.isRunning():
+                    action_worker.requestInterruption()
+                    action_worker.wait(2000)
             elif kind in (QEvent.Move, QEvent.Resize):
                 self._sync_dock_width()
                 self._state_timer.start(400)
