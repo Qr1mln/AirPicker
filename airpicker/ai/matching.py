@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 import re
-import time
 
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import Signal
 
+from ..worker import TaskWorker
 from . import config
-from .client import _chat
+from .client import chat
 
 
 def _parse_elements(analysis: str) -> list[str]:
@@ -86,7 +86,7 @@ def match_scene(
     temperature: float = 0.2,
 ) -> str:
     """第二步：根据界面分析结果与场景配置匹配，返回场景名（不匹配返回空串）。"""
-    answer = _chat(
+    answer = chat(
         build_match_prompt(analysis, scenes, hint), None, api_url, model, timeout, token,
         max_tokens, temperature,
     )
@@ -115,12 +115,11 @@ def match_scene(
     return best_name if best_score > 0 else ""
 
 
-class MatchWorker(QThread):
+class MatchWorker(TaskWorker):
     """第二步：用界面识别结果 + 场景配置匹配场景。"""
 
     matched = Signal(str, float)
     prompt_ready = Signal(str)
-    failed = Signal(str)
 
     def __init__(
         self,
@@ -144,16 +143,15 @@ class MatchWorker(QThread):
         self._max_tokens = max_tokens
         self._temperature = temperature
 
-    def run(self) -> None:
-        started = time.perf_counter()
+    def _before_task(self) -> None:
         self.prompt_ready.emit(build_match_prompt(self._analysis, self._scenes))
-        try:
-            scene = match_scene(
-                self._analysis, self._scenes, self._api_url, self._model,
-                self._timeout, self._token, self._max_tokens,
-                temperature=self._temperature,
-            )
-        except Exception as exc:
-            self.failed.emit(str(exc).strip() or type(exc).__name__)
-            return
-        self.matched.emit(scene, time.perf_counter() - started)
+
+    def _run_task(self) -> str:
+        return match_scene(
+            self._analysis, self._scenes, self._api_url, self._model,
+            self._timeout, self._token, self._max_tokens,
+            temperature=self._temperature,
+        )
+
+    def _emit_result(self, result: str, elapsed: float) -> None:
+        self.matched.emit(result, elapsed)

@@ -4,6 +4,7 @@
 运行：
     uv run python -m airpicker
 """
+import logging
 import sys
 from pathlib import Path
 
@@ -20,7 +21,14 @@ from airpicker.main_window import MainWindow
 
 
 def main() -> None:
-    print("[信息] AirPicker 已启动，暂不连接设备；可在设置中连接或开启自动连接")
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        datefmt="%H:%M:%S",
+    )
+    logging.getLogger(__name__).info(
+        "AirPicker 已启动，暂不连接设备；可在设置中连接或开启自动连接"
+    )
     app = QApplication([])
     app.setWindowIcon(QIcon(str(APP_ICON)))
     window = MainWindow()

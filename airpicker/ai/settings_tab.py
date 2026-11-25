@@ -37,7 +37,7 @@ class AISettingsTab(QWidget):
         form.setVerticalSpacing(8)
 
         self.api_url_edit = QLineEdit(cfg["api_url"])
-        self.api_url_edit.setPlaceholderText("http://192.168.1.1:1234/v1/chat/completions")
+        self.api_url_edit.setPlaceholderText("http://127.0.0.1:1234/v1/chat/completions")
         form.addRow("API 地址", self.api_url_edit)
 
         self.token_edit = QLineEdit(cfg["api_token"])

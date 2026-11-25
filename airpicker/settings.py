@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import json
+import logging
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from .config import CONFIG_DIR, PICS_DIR, ROOT, SCRIPTS_DIR, SCREENSHOT_DIR
-from .connection import DEFAULT_CONNECTION, normalize as normalize_connection
+from .config import CONFIG_DIR, PICS_DIR, ROOT, SCREENSHOT_DIR, SCRIPTS_DIR
+from .connection import DEFAULT_CONNECTION
+from .connection import normalize as normalize_connection
 from .screenshot_names import (
     DEFAULT_RANDOM_EXPR,
     DEFAULT_SEQUENCE_EXPR,
     SCREENSHOT_NAME_RANDOM,
     SCREENSHOT_NAME_SEQUENCE,
 )
+
+logger = logging.getLogger(__name__)
 
 SETTINGS_PATH = CONFIG_DIR / "settings.json"
 
@@ -51,7 +55,7 @@ def load_settings() -> dict[str, Any]:
     try:
         raw = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
     except Exception as exc:
-        print(f"[警告] 读取设置失败，使用默认值：{exc}")
+        logger.warning("读取设置失败，使用默认值：%s", exc)
         return settings
     if not isinstance(raw, dict):
         return settings
@@ -213,99 +217,78 @@ def _write_settings(settings: dict[str, Any]) -> None:
             encoding="utf-8",
         )
     except Exception as exc:
-        print(f"[警告] 保存设置失败：{exc}")
+        logger.warning("保存设置失败：%s", exc)
+
+
+def _update(mapping: dict[str, Any]) -> None:
+    """读取最新设置、合并更新项并落盘，供 save_xxx 系列函数复用。"""
+    settings = load_settings()
+    settings.update(mapping)
+    _write_settings(settings)
 
 
 def save_toolbar_horizontal(horizontal: bool) -> None:
-    settings = load_settings()
-    settings.setdefault("toolbar", {})["horizontal"] = bool(horizontal)
-    _write_settings(settings)
+    toolbar = load_settings().get("toolbar", {})
+    _update({"toolbar": {**toolbar, "horizontal": bool(horizontal)}})
 
 
 def save_auto_connect(enabled: bool) -> None:
-    settings = load_settings()
-    settings["auto_connect"] = bool(enabled)
-    _write_settings(settings)
+    _update({"auto_connect": bool(enabled)})
 
 
 def save_connection(data: dict[str, Any]) -> None:
-    settings = load_settings()
-    settings["connection"] = normalize_connection(data)
-    _write_settings(settings)
+    _update({"connection": normalize_connection(data)})
 
 
 def save_resource_dir(path: str) -> None:
-    settings = load_settings()
-    settings["resource_dir"] = (path or "").strip()
-    _write_settings(settings)
+    _update({"resource_dir": (path or "").strip()})
 
 
 def save_screenshot_dir(path: str) -> None:
-    settings = load_settings()
-    settings["screenshot_dir"] = (path or "").strip()
-    _write_settings(settings)
+    _update({"screenshot_dir": (path or "").strip()})
 
 
 def save_screenshot_name_mode(mode: str) -> None:
-    settings = load_settings()
-    settings["screenshot_name_mode"] = (
+    _update({"screenshot_name_mode": (
         mode if mode in (SCREENSHOT_NAME_RANDOM, SCREENSHOT_NAME_SEQUENCE)
         else SCREENSHOT_NAME_RANDOM
-    )
-    _write_settings(settings)
+    )})
 
 
 def save_screenshot_random_expr(expr: str) -> None:
-    settings = load_settings()
-    settings["screenshot_random_expr"] = (expr or "").strip() or DEFAULT_RANDOM_EXPR
-    _write_settings(settings)
+    _update({"screenshot_random_expr": (expr or "").strip() or DEFAULT_RANDOM_EXPR})
 
 
 def save_screenshot_seq_expr(expr: str) -> None:
-    settings = load_settings()
-    settings["screenshot_seq_expr"] = (expr or "").strip() or DEFAULT_SEQUENCE_EXPR
-    _write_settings(settings)
+    _update({"screenshot_seq_expr": (expr or "").strip() or DEFAULT_SEQUENCE_EXPR})
 
 
 def save_screenshot_seq_next(value: int | None) -> None:
-    settings = load_settings()
-    settings["screenshot_seq_next"] = (
-        int(value) if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
-    )
-    _write_settings(settings)
+    _update({"screenshot_seq_next": (
+        int(value) if isinstance(value, int) and not isinstance(value, bool) and value >= 0
+        else None
+    )})
 
 
 def save_project_dir(path: str) -> None:
-    settings = load_settings()
-    settings["project_dir"] = (path or "").strip()
-    _write_settings(settings)
+    _update({"project_dir": (path or "").strip()})
 
 
 def save_coord_expr(expr: str) -> None:
-    settings = load_settings()
-    settings["coord_expr"] = (expr or "").strip() or DEFAULT_COORD_EXPR
-    _write_settings(settings)
+    _update({"coord_expr": (expr or "").strip() or DEFAULT_COORD_EXPR})
 
 
 def save_tpl_expr(expr: str) -> None:
-    settings = load_settings()
-    settings["tpl_expr"] = (expr or "").strip() or DEFAULT_TPL_EXPR
-    _write_settings(settings)
+    _update({"tpl_expr": (expr or "").strip() or DEFAULT_TPL_EXPR})
 
 
 def save_swipe_expr(expr: str) -> None:
-    settings = load_settings()
-    settings["swipe_expr"] = (expr or "").strip() or DEFAULT_SWIPE_EXPR
-    _write_settings(settings)
+    _update({"swipe_expr": (expr or "").strip() or DEFAULT_SWIPE_EXPR})
 
 
 def save_lock_ratio(keep: bool) -> None:
-    settings = load_settings()
-    settings["lock_ratio"] = bool(keep)
-    _write_settings(settings)
+    _update({"lock_ratio": bool(keep)})
 
 
 def save_window_size(width: int, height: int) -> None:
-    settings = load_settings()
-    settings["window_size"] = [int(width), int(height)]
-    _write_settings(settings)
+    _update({"window_size": [int(width), int(height)]})

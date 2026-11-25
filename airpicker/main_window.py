@@ -2,6 +2,7 @@
 """主窗口：编排抓帧渲染、窗口事件，交互能力由 interactions 中的 Mixin 提供。"""
 from __future__ import annotations
 
+import logging
 import time
 
 import numpy as np
@@ -25,6 +26,8 @@ from .interactions import (
 )
 from .screen_widget import ScreenWidget
 from .toolbar import FloatingToolbar
+
+logger = logging.getLogger(__name__)
 
 
 class MainWindow(
@@ -108,10 +111,10 @@ class MainWindow(
 
         if device is not None:
             method = getattr(getattr(device, "screen_proxy", None), "method_name", "MINICAP")
-            print(f"[信息] 设备连接成功（{method}）")
-            print("[信息] 默认模式：单击=点击设备，拖拽=滑动设备；工具栏可切换框选 / 取点")
+            logger.info(f"设备连接成功（{method}）")
+            logger.info("[信息] 默认模式：单击=点击设备，拖拽=滑动设备；工具栏可切换框选 / 取点")
         else:
-            print("[信息] 未连接设备，可在设置中连接或开启自动连接")
+            logger.info("[信息] 未连接设备，可在设置中连接或开启自动连接")
 
     # -------- 预览与窗口事件 --------
     def start(self) -> None:
@@ -222,13 +225,13 @@ class MainWindow(
         self._update_title()
 
     def _on_capture_failed(self, detail: str) -> None:
-        print(f"[警告] 截图异常：{detail}")
+        logger.warning(f"截图异常：{detail}")
 
     def _on_device_waiting(self) -> None:
-        print("[信息] 连续截图失败，已降频等待设备恢复")
+        logger.info("[信息] 连续截图失败，已降频等待设备恢复")
 
     def _on_device_recovered(self) -> None:
-        print("[信息] 设备画面已恢复，继续预览")
+        logger.info("[信息] 设备画面已恢复，继续预览")
 
     def _fps(self) -> int:
         if len(self.frame_times) < 2:

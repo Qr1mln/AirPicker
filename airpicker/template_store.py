@@ -2,6 +2,7 @@
 """模板图片落盘、Airtest 代码生成与剪贴板写入。"""
 from __future__ import annotations
 
+import logging
 import os
 from datetime import datetime
 from pathlib import Path
@@ -11,6 +12,8 @@ import numpy as np
 from PIL import Image
 
 from .config import PICS_DIR, SCRIPTS_DIR
+
+logger = logging.getLogger(__name__)
 
 try:
     import pyperclip
@@ -23,9 +26,9 @@ def copy_text(text: str, tip: str) -> None:
         if pyperclip is None:
             raise RuntimeError("pyperclip 未安装")
         pyperclip.copy(text)
-        print(tip)
+        logger.info(tip)
     except Exception as exc:
-        print(f"剪贴板不可用（{exc}），请手动复制：{text}")
+        logger.warning(f"剪贴板不可用（{exc}），请手动复制：{text}")
 
 def save_template(
     crop_bgr: np.ndarray,
@@ -55,10 +58,10 @@ def save_template(
         .replace("{rh}", str(m.get("rh", 0)))
     )
 
-    print(f"模板已保存：{path.as_posix()}")
-    print(f"Template：{template_code}")
-    print(f"完整命令：{full_code}")
-    print(f"回写表达式：{expr}")
+    logger.info(f"模板已保存：{path.as_posix()}")
+    logger.info(f"Template：{template_code}")
+    logger.info(f"完整命令：{full_code}")
+    logger.info(f"回写表达式：{expr}")
     copy_text(code, "已复制到剪贴板")
     return path
 
@@ -71,7 +74,7 @@ def copy_swipe(x1: int, y1: int, x2: int, y2: int, expr: str) -> str:
         .replace("{x2}", str(x2))
         .replace("{y2}", str(y2))
     )
-    print(f"[滑动] {x1}, {y1} -> {x2}, {y2}")
-    print(f"回写：{code}")
+    logger.info(f"[滑动] {x1}, {y1} -> {x2}, {y2}")
+    logger.info(f"回写：{code}")
     copy_text(code, "swipe 代码已复制到剪贴板")
     return code

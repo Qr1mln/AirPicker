@@ -2,6 +2,10 @@
 """工具栏设备按键：向设备发送 BACK / HOME。"""
 from __future__ import annotations
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 class DeviceKeyMixin:
     def device_back(self) -> None:
@@ -15,6 +19,6 @@ class DeviceKeyMixin:
             return
         try:
             self.device.keyevent(key)
-            print(f"[按键] {label}")
+            logger.info(f"[按键] {label}")
         except Exception as exc:
-            print(f"[警告] {label}失败：{exc}")
+            logger.warning(f"{label}失败：{exc}")

@@ -112,17 +112,6 @@ class AIPanel(SceneCardsMixin, SceneEditorMixin, QObject):
         self.recognize_button = QPushButton("识别界面")
         self.recognize_button.setToolTip("分析当前画面，返回可见的界面元素信息")
         layout.addWidget(self.recognize_button)
-
-        actions = QHBoxLayout()
-        start = QPushButton("▶ 开始")
-        stop = QPushButton("■ 停止")
-        for button in (start, stop):
-            button.setEnabled(False)
-            button.setToolTip("P2 阶段接入")
-        actions.addStretch(1)
-        actions.addWidget(start)
-        actions.addWidget(stop)
-        layout.addLayout(actions)
         layout.addStretch(1)
 
     def _build_scene_pane(self) -> None:
@@ -157,22 +146,27 @@ class AIPanel(SceneCardsMixin, SceneEditorMixin, QObject):
         layout.addLayout(row)
 
         loop_row = QHBoxLayout()
-        self.auto_loop_check = QCheckBox("自动循环")
-        self.auto_loop_check.setToolTip("开启后按间隔反复执行「匹配场景」")
+        self._auto_loop_running = False
         cfg = config.load()
-        self.auto_loop_check.setChecked(bool(cfg["auto_loop"]))
+        self.loop_start_button = QPushButton("▶ 开始")
+        self.loop_start_button.setToolTip("开启后按间隔反复执行「匹配场景」")
+        self.loop_start_button.clicked.connect(lambda: self._set_auto_loop(True))
+        self.loop_stop_button = QPushButton("■ 停止")
+        self.loop_stop_button.setToolTip("停止自动循环（当前轮自然结束）")
+        self.loop_stop_button.clicked.connect(lambda: self._set_auto_loop(False))
         self.loop_interval_spin = QSpinBox()
         self.loop_interval_spin.setRange(200, 60000)
         self.loop_interval_spin.setSingleStep(100)
         self.loop_interval_spin.setValue(int(cfg["auto_loop_interval_ms"]))
         self.loop_interval_spin.setSuffix(" ms")
         self.loop_interval_spin.setToolTip("每轮匹配结束后的等待时间")
-        self.auto_loop_check.toggled.connect(self._on_auto_loop_toggled)
         self.loop_interval_spin.valueChanged.connect(self._on_loop_interval_changed)
-        loop_row.addWidget(self.auto_loop_check)
+        loop_row.addWidget(self.loop_start_button)
+        loop_row.addWidget(self.loop_stop_button)
         loop_row.addWidget(self.loop_interval_spin)
         loop_row.addStretch(1)
         layout.addLayout(loop_row)
+        self._update_loop_buttons()
         self._refresh_scene_list()
 
     def _build_log_pane(self) -> None:
@@ -232,9 +226,23 @@ class AIPanel(SceneCardsMixin, SceneEditorMixin, QObject):
     def _on_match_execute_toggled(self, checked: bool) -> None:
         config.save(match_execute_action=bool(checked))
 
-    def _on_auto_loop_toggled(self, checked: bool) -> None:
-        config.save(auto_loop=bool(checked))
-        self.auto_loop_toggled.emit(bool(checked))
+    @property
+    def auto_loop_running(self) -> bool:
+        """自动循环当前是否处于开启状态（供 addon 作为运行标志读取）。"""
+        return self._auto_loop_running
+
+    def _set_auto_loop(self, enabled: bool) -> None:
+        """开始 / 停止按钮入口：更新运行标志、持久化并通知 addon。"""
+        if enabled == self._auto_loop_running:
+            return
+        self._auto_loop_running = bool(enabled)
+        config.save(auto_loop=self._auto_loop_running)
+        self._update_loop_buttons()
+        self.auto_loop_toggled.emit(self._auto_loop_running)
+
+    def _update_loop_buttons(self) -> None:
+        self.loop_start_button.setEnabled(not self._auto_loop_running)
+        self.loop_stop_button.setEnabled(self._auto_loop_running)
 
     def _on_loop_interval_changed(self, value: int) -> None:
         config.save(auto_loop_interval_ms=int(value))

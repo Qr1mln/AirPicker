@@ -464,18 +464,23 @@ AirPicker/
 - `airpicker/device.py`：设备连接与 ADB 自愈；
 - `airpicker/main_window.py`：主窗口，通过多继承组合 `interactions/` 下的 Mixin；
 - `airpicker/interactions/`：交互逻辑（手势、框选、取点、滑动、设备按键、设置）；
-- `airpicker/toolbar/`：悬浮工具栏 UI 与设置弹窗。
+- `airpicker/toolbar/`：悬浮工具栏 UI 与设置弹窗；
+- `airpicker/ai/`：AI 场景识别扩展（可选，通过 `AIAddon` 挂载，不侵入主窗口）；
+- `tests/`：单元测试（覆盖连接参数、设置持久化、命名表达式、匹配仲裁等纯逻辑模块）。
 
 新增交互能力时，建议新建一个 Mixin 放入 `interactions/`，并在 `main_window.py` 的 `MainWindow` 继承列表中接入。
 
-运行与提交前检查：
+运行测试与提交前检查：
 
 ```bash
-uv run python -m py_compile airpicker/device.py
+pytest                        # 运行单元测试
+ruff check airpicker tests    # 代码检查
 ```
+
+贡献流程与代码约定见 [CONTRIBUTING.md](CONTRIBUTING.md)；显著变更记录于 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
 ## 许可证
 
-项目依赖的 Airtest、PySide6、OpenCV 等分别遵循各自的开源许可证，使用时请遵守其条款。
+本项目以 [MIT License](LICENSE) 开源。项目依赖的 Airtest、PySide6、OpenCV 等分别遵循各自的开源许可证，使用时请遵守其条款。

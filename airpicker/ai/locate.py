@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 import re
-import time
 
 import numpy as np
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import Signal
 
-from .client import _chat
+from ..worker import TaskWorker
+from .client import chat
 
 
 def parse_point(text: str, size: tuple[int, int]) -> tuple[int, int]:
@@ -63,18 +63,17 @@ def locate(
         f"请定位目标：{target.strip()}\n"
         "返回目标中心的设备原图像素坐标，只输出 JSON：{\"x\":整数,\"y\":整数}，不要其他文字。"
     )
-    answer = _chat(
+    answer = chat(
         prompt, frame, api_url, model, timeout, token, max_tokens,
         temperature, retry_temperature,
     )
     return parse_point(answer, (w, h))
 
 
-class LocateWorker(QThread):
+class LocateWorker(TaskWorker):
     """后台执行智能取码请求，返回目标像素坐标。"""
 
     located = Signal(int, int, float)
-    failed = Signal(str)
 
     def __init__(
         self,
@@ -100,15 +99,12 @@ class LocateWorker(QThread):
         self._temperature = temperature
         self._retry_temperature = retry_temperature
 
-    def run(self) -> None:
-        started = time.perf_counter()
-        try:
-            x, y = locate(
-                self._frame, self._target, self._api_url, self._model,
-                self._timeout, self._token, self._max_tokens,
-                self._temperature, self._retry_temperature,
-            )
-        except Exception as exc:
-            self.failed.emit(str(exc).strip() or type(exc).__name__)
-            return
-        self.located.emit(x, y, time.perf_counter() - started)
+    def _run_task(self) -> tuple[int, int]:
+        return locate(
+            self._frame, self._target, self._api_url, self._model,
+            self._timeout, self._token, self._max_tokens,
+            self._temperature, self._retry_temperature,
+        )
+
+    def _emit_result(self, result: tuple[int, int], elapsed: float) -> None:
+        self.located.emit(result[0], result[1], elapsed)

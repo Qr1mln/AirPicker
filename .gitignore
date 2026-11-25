@@ -1,10 +1,25 @@
+# 虚拟环境与缓存
 .venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
+.merkle-snapshot.json
+
+# 构建产物
+build/
+dist/
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+
+# 运行时产物（随项目生成的数据不入库）
 /pics/
 /logs/
-.merkle-snapshot.json
+/screenshots/
+
+# 本地配置（含密钥/环境地址，示例模板 *.example.json 保留入库）
 /config/settings.json
 /config/ai_settings.json
-/screenshots/

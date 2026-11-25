@@ -54,7 +54,7 @@ def _encode_png(frame: np.ndarray) -> str:
     return base64.b64encode(buffer.tobytes()).decode("ascii")
 
 
-def _chat(
+def chat(
     prompt: str,
     frame: np.ndarray | None,
     api_url: str,

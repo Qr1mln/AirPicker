@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import re
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
 from ..config import CONFIG_DIR
+
+logger = logging.getLogger(__name__)
 
 CONFIG_PATH = CONFIG_DIR / "ai_settings.json"
 SCENE_IMAGE_DIR = CONFIG_DIR / "scenes"
@@ -137,7 +140,7 @@ DEFAULTS: dict[str, Any] = {
     "match_execute_action": False,
     "auto_loop": False,
     "auto_loop_interval_ms": 2000,
-    "api_url": "http://192.168.162.1:1234/v1/chat/completions",
+    "api_url": "http://127.0.0.1:1234/v1/chat/completions",
     "api_token": "",
     "model": "ui-box-scorer-qwen2.5-vl-7b",
     "timeout": 30,
@@ -161,7 +164,7 @@ def load() -> dict[str, Any]:
     try:
         raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     except Exception as exc:
-        print(f"[警告] 读取 AI 配置失败，使用默认值：{exc}")
+        logger.warning("读取 AI 配置失败，使用默认值：%s", exc)
         return config
     if not isinstance(raw, dict):
         return config
@@ -314,4 +317,4 @@ def save(**updates: Any) -> None:
             encoding="utf-8",
         )
     except Exception as exc:
-        print(f"[警告] 保存 AI 配置失败：{exc}")
+        logger.warning("保存 AI 配置失败：%s", exc)

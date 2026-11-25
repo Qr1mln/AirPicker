@@ -1,4 +1,7 @@
+# 与 pyproject.toml 的 dependencies 保持一致；日常安装请优先 `pip install -e .`
 airtest>=1.3
+numpy>=1.24
 opencv-python>=4.8
 pillow>=10
 pyperclip>=1.9
+pyside6>=6.12.0

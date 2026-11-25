@@ -1,14 +1,67 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "airpicker"
 version = "0.1.0"
+description = "Android 投屏取点工具：实时投屏、框选模板、坐标拾取，可选 AI 场景识别扩展"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "AirPicker Contributors" }]
+keywords = ["android", "adb", "screen-mirror", "airtest", "pyside6", "ai"]
 requires-python = ">=3.10"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Multimedia :: Graphics",
+]
 dependencies = [
     "airtest>=1.3",
+    "numpy>=1.24",
     "opencv-python>=4.8",
     "pillow>=10",
     "pyperclip>=1.9",
     "pyside6>=6.12.0",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/airpicker/airpicker"
+Changelog = "https://github.com/airpicker/airpicker/blob/main/CHANGELOG.md"
+
+[project.scripts]
+airpicker = "airpicker.__main__:main"
+
 [tool.setuptools.packages.find]
 include = ["airpicker*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# __main__ 需先把项目根插入 sys.path 再导入包（PyCharm 直接运行兼容），导入顺序是故意的
+"airpicker/__main__.py" = ["E402"]

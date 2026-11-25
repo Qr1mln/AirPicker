@@ -2,9 +2,13 @@
 """交互模式切换：统一清理上一模式状态并设置光标/标题提示。"""
 from __future__ import annotations
 
+import logging
+
 from PySide6.QtCore import Qt
 
 from ..config import MODE_GESTURE, MODE_PICK_COORD, MODE_SELECT, MODE_SWIPE
+
+logger = logging.getLogger(__name__)
 
 
 class InteractionModeMixin:
@@ -36,12 +40,12 @@ class InteractionModeMixin:
 
     def start_select_mode(self) -> None:
         if self.latest_bgr is None:
-            print("[提示] 画面尚未就绪，暂时无法框选")
+            logger.info("[提示] 画面尚未就绪，暂时无法框选")
             return
         self.set_interaction_mode(MODE_SELECT)
 
     def start_swipe_mode(self) -> None:
         if self.latest_bgr is None:
-            print("[提示] 画面尚未就绪，暂时无法滑动取码")
+            logger.info("[提示] 画面尚未就绪，暂时无法滑动取码")
             return
         self.set_interaction_mode(MODE_SWIPE)

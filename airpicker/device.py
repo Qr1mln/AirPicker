@@ -2,12 +2,15 @@
 """Android 设备连接与屏幕信息。"""
 from __future__ import annotations
 
+import logging
 import subprocess
 import time
 
 from . import settings as app_settings
 from .config import MINICAP_QUALITY
 from .connection import build_uri as build_android_uri
+
+logger = logging.getLogger(__name__)
 
 
 def build_uri() -> str:
@@ -47,7 +50,7 @@ def _force_restart_adb(adb_path: str = "") -> bool:
     global _last_adb_restart
     now = time.monotonic()
     if now - _last_adb_restart < ADB_RESTART_COOLDOWN:
-        print("[信息] ADB 重启处于冷却期，跳过（避免反复结束 adb.exe）")
+        logger.info("[信息] ADB 重启处于冷却期，跳过（避免反复结束 adb.exe）")
         return False
     _last_adb_restart = now
 
@@ -89,8 +92,8 @@ def diagnose_failure(detail: str, connection: dict | None = None) -> list[str]:
 
 def connect():
     """连接设备并配置 MINICAP 画质；失败时强制重启 adb 后重试一次。"""
-    from airtest.core.api import connect_device
     from airtest.core.android.cap_methods.minicap import Minicap
+    from airtest.core.api import connect_device
 
     quality_flag = f"-Q {MINICAP_QUALITY}"
     if quality_flag not in Minicap.CMD:
@@ -98,33 +101,33 @@ def connect():
 
     connection = app_settings.get_connection(app_settings.load_settings())
     uri = build_uri()
-    print(f"[信息] 连接 URI：{uri}")
+    logger.info(f"连接 URI：{uri}")
     if connection.get("adb_port") != 5037:
-        print(
-            f"[警告] ADB server 端口为 {connection.get('adb_port')}，默认应为 5037；"
+        logger.warning(
+            f"ADB server 端口为 {connection.get('adb_port')}，默认应为 5037；"
             "5555 通常是模拟器调试端口，应填在设备序列号中"
         )
     try:
         return connect_device(uri)
     except Exception as first_exc:
-        print(f"[警告] 首次连接失败：{first_exc}")
+        logger.warning(f"首次连接失败：{first_exc}")
         if "device not ready" in str(first_exc).lower():
-            print("[信息] 设备尚未就绪，重启 ADB 无效，请确认模拟器/设备已启动完成")
+            logger.info("[信息] 设备尚未就绪，重启 ADB 无效，请确认模拟器/设备已启动完成")
             raise
-        print("[信息] 正在强制结束 adb.exe 并重新连接...")
+        logger.info("[信息] 正在强制结束 adb.exe 并重新连接...")
         try:
             restarted = _force_restart_adb(connection.get("adb_path", ""))
         except Exception as restart_exc:
-            print(f"[警告] 重启 adb 失败：{restart_exc}")
+            logger.warning(f"重启 adb 失败：{restart_exc}")
             raise first_exc
         if not restarted:
             raise
         try:
             device = connect_device(uri)
         except Exception:
-            print("[错误] 重启 adb 后仍连接失败")
+            logger.info("[错误] 重启 adb 后仍连接失败")
             raise
-        print("[信息] 强制重启 adb 后连接成功")
+        logger.info("[信息] 强制重启 adb 后连接成功")
         return device
 
 
@@ -135,7 +138,7 @@ def disconnect(device) -> None:
     try:
         device.disconnect()
     except Exception as exc:
-        print(f"[警告] 释放设备资源失败：{exc}")
+        logger.warning(f"释放设备资源失败：{exc}")
     try:
         from airtest.core.helper import G
 
@@ -144,4 +147,4 @@ def disconnect(device) -> None:
         if G.__dict__.get("_DEVICE") is device:
             G.DEVICE = G.DEVICE_LIST[-1] if G.DEVICE_LIST else None
     except Exception as exc:
-        print(f"[警告] 清理设备列表失败：{exc}")
+        logger.warning(f"清理设备列表失败：{exc}")

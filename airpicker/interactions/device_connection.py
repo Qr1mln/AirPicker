@@ -2,15 +2,21 @@
 """设备连接的异步执行与主窗口连接状态管理。"""
 from __future__ import annotations
 
+import logging
+
 from PySide6.QtCore import QThread, Signal
 
 from .. import settings as app_settings
 from ..device import (
     connect,
-    disconnect as release_device,
     device_screen_wh,
     diagnose_failure,
 )
+from ..device import (
+    disconnect as release_device,
+)
+
+logger = logging.getLogger(__name__)
 
 
 class DeviceConnectWorker(QThread):
@@ -52,7 +58,7 @@ class DeviceConnectionMixin:
     def toggle_connection(self) -> None:
         """工具栏单一按钮：未连接则连接，已连接则断开。"""
         if self._connecting:
-            print("[信息] 正在连接设备，请稍候")
+            logger.info("[信息] 正在连接设备，请稍候")
             return
         if self.device is None:
             self.connect_device()
@@ -66,10 +72,10 @@ class DeviceConnectionMixin:
     def disconnect_device(self) -> None:
         """断开当前设备：停止预览、释放 airtest 资源并清空画面。"""
         if self._connecting:
-            print("[信息] 正在连接设备，请稍候")
+            logger.info("[信息] 正在连接设备，请稍候")
             return
         if self.device is None:
-            print("[信息] 当前未连接设备")
+            logger.info("[信息] 当前未连接设备")
             return
         device = self.device
         self.device = None
@@ -79,7 +85,7 @@ class DeviceConnectionMixin:
         self.screen.setText("未连接设备\n请在设置中点击「连接设备」")
         self.setWindowTitle("AirPicker · 未连接设备")
         release_device(device)
-        print("[信息] 设备已断开")
+        logger.info("[信息] 设备已断开")
         self._emit_connection_state()
 
     def connect_device(self) -> None:
@@ -89,7 +95,7 @@ class DeviceConnectionMixin:
         self._connecting = True
         self.screen.setText("正在连接设备...")
         self._emit_connection_state()
-        print("[信息] 正在连接设备：...")
+        logger.info("[信息] 正在连接设备：...")
         worker = DeviceConnectWorker(self)
         worker.connected.connect(self._on_device_connected)
         worker.failed.connect(self._on_device_connect_failed)
@@ -110,10 +116,10 @@ class DeviceConnectionMixin:
         if screen_wh:
             self._screen_wh = tuple(screen_wh)
         method = getattr(getattr(device, "screen_proxy", None), "method_name", "MINICAP")
-        print(f"[信息] 设备连接成功（{method}）")
+        logger.info(f"设备连接成功（{method}）")
         if screen_wh:
-            print(f"[信息] 设备屏幕：{screen_wh[0]} x {screen_wh[1]}")
-        print("[信息] 默认模式：单击=点击设备，拖拽=滑动设备；工具栏可切换框选 / 取点")
+            logger.info(f"设备屏幕：{screen_wh[0]} x {screen_wh[1]}")
+        logger.info("[信息] 默认模式：单击=点击设备，拖拽=滑动设备；工具栏可切换框选 / 取点")
         self._connecting = False
         self._emit_connection_state()
         self._maybe_start_preview()
@@ -124,10 +130,10 @@ class DeviceConnectionMixin:
         self._connecting = False
         self.screen.setText("设备连接失败\n可在设置中重试")
         self._emit_connection_state()
-        print(f"[错误] 设备连接失败：{detail}")
+        logger.error(f"设备连接失败：{detail}")
         cfg = app_settings.get_connection(app_settings.load_settings())
         for tip in diagnose_failure(detail, cfg):
-            print(f"[提示] {tip}")
+            logger.info(f"{tip}")
 
     def _on_connect_finished(self) -> None:
         worker = self._connect_worker
@@ -137,6 +143,6 @@ class DeviceConnectionMixin:
 
     def _require_device(self) -> bool:
         if self.device is None:
-            print("[警告] 尚未连接设备，请在设置中点击「连接设备」")
+            logger.info("[警告] 尚未连接设备，请在设置中点击「连接设备」")
             return False
         return True

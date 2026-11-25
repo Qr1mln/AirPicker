@@ -2,10 +2,14 @@
 """默认鼠标模拟触控，以及滑动取码模式。"""
 from __future__ import annotations
 
+import logging
+
 from PySide6.QtCore import QPoint
 
 from .. import settings, template_store
 from ..config import SWIPE_DURATION, TAP_SLOP
+
+logger = logging.getLogger(__name__)
 
 
 class GestureMixin:
@@ -72,15 +76,15 @@ class GestureMixin:
             return
         try:
             self.device.touch(pos)
-            print(f"[手势] 点击设备 {pos}")
+            logger.info(f"[手势] 点击设备 {pos}")
         except Exception as exc:
-            print(f"[警告] 模拟点击失败：{exc}")
+            logger.warning(f"模拟点击失败：{exc}")
 
     def _swipe_device(self, start: tuple[int, int], end: tuple[int, int]) -> None:
         if not self._require_device():
             return
         try:
             self.device.swipe(start, end, duration=SWIPE_DURATION)
-            print(f"[手势] 滑动设备 {start} -> {end}")
+            logger.info(f"[手势] 滑动设备 {start} -> {end}")
         except Exception as exc:
-            print(f"[警告] 模拟滑动失败：{exc}")
+            logger.warning(f"模拟滑动失败：{exc}")

@@ -2,6 +2,7 @@
 """全屏截图：按设备原图分辨率保存到独立目录，并触发画面高亮反馈。"""
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import cv2
@@ -10,12 +11,14 @@ from PIL import Image
 
 from .. import image_utils, screenshot_names, settings
 
+logger = logging.getLogger(__name__)
+
 
 class ScreenshotMixin:
     def capture_screenshot(self) -> None:
         frame = self._screenshot_frame()
         if frame is None:
-            print("[警告] 暂无画面，截图失败")
+            logger.info("[警告] 暂无画面，截图失败")
             return
         cur = settings.load_settings()
         out_dir = settings.get_screenshot_dir(cur)
@@ -27,10 +30,10 @@ class ScreenshotMixin:
             if next_number is not None:
                 settings.save_screenshot_seq_next(next_number)
         except Exception as exc:
-            print(f"[警告] 截图保存失败：{exc}")
+            logger.warning(f"截图保存失败：{exc}")
             return
         self.screen.flash_screenshot()
-        print(f"[截图] 全屏截图已保存：{path.as_posix()}")
+        logger.info(f"[截图] 全屏截图已保存：{path.as_posix()}")
 
     @staticmethod
     def _screenshot_name(cur: dict, out_dir: Path) -> tuple[str, int | None]:
@@ -63,5 +66,5 @@ class ScreenshotMixin:
             if frame is not None:
                 return frame
         except Exception as exc:
-            print(f"[警告] 实时抓帧失败，改用最近一帧：{exc}")
+            logger.warning(f"实时抓帧失败，改用最近一帧：{exc}")
         return self.latest_bgr

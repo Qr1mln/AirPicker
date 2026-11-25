@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 
-from PySide6.QtCore import QByteArray, QEvent, QObject, QPoint, QThread, QTimer, Qt
+from PySide6.QtCore import QByteArray, QEvent, QObject, QPoint, Qt, QThread, QTimer
 from PySide6.QtWidgets import QDockWidget
 
 from . import config
@@ -39,7 +39,7 @@ class AIAddon(QObject):
         self.panel.match_requested.connect(self.start_matching)
         self.panel.auto_loop_toggled.connect(self._on_auto_loop_toggled)
         self.panel.loop_interval_changed.connect(self._on_loop_interval_changed)
-        if self.panel.auto_loop_check.isChecked():
+        if self.panel.auto_loop_running:
             QTimer.singleShot(0, self._start_loop)
         for dock in self.docks:
             dock.visibilityChanged.connect(self._on_dock_visibility)
@@ -163,7 +163,7 @@ class AIAddon(QObject):
             self._loop_timer.start()
 
     def _start_loop(self) -> None:
-        if not self.panel.auto_loop_check.isChecked():
+        if not self.panel.auto_loop_running:
             return
         self.panel.append_log(
             f"[自动循环] 已开启，间隔 {self._loop_timer.interval()} ms\n" + "-" * 28
@@ -172,21 +172,21 @@ class AIAddon(QObject):
 
     def _loop_tick(self) -> None:
         """每轮结束后触发：空闲则发起一次匹配，结束后再排下一轮。"""
-        if not self.panel.auto_loop_check.isChecked():
+        if not self.panel.auto_loop_running:
             return
         if self._worker is not None and self._worker.isRunning():
             return
         self.start_matching()
 
     def _schedule_next_loop(self) -> None:
-        if self.panel.auto_loop_check.isChecked():
+        if self.panel.auto_loop_running:
             self._loop_timer.start()
 
     # -------- 第一步：识别界面 --------
     def start_recognition(self) -> None:
         if self._worker is not None and self._worker.isRunning():
             return
-        started = recognize_screen(
+        self._worker = recognize_screen(
             self.window,
             parent=self,
             on_frame=self._keep_frame,
@@ -195,13 +195,9 @@ class AIAddon(QObject):
             on_failed=self._on_failed,
             on_finished=self._on_finished,
         )
-        if started is None:
-            self.panel.append_log("[识别失败] 暂无画面，无法识别界面")
-            return
-        self._worker = started
         self.panel.recognize_button.setEnabled(False)
         self.panel.recognize_button.setText("识别中…")
-        self.panel.append_log("已截取当前帧，正在识别界面元素…")
+        self.panel.append_log("正在后台截取当前帧并识别界面元素…")
 
     def _keep_frame(self, snapshot) -> None:
         """保存识别帧，供场景编辑对话框的「插入识别图片」使用。"""
@@ -225,7 +221,8 @@ class AIAddon(QObject):
             self.panel.append_log("[提示] 场景配置为空，请填写场景名称和描述")
             self._schedule_next_loop()
             return
-        worker = recognize_screen(
+        self._pending_scenes = scenes
+        self._worker = recognize_screen(
             self.window,
             parent=self,
             on_frame=self._keep_frame,
@@ -234,16 +231,10 @@ class AIAddon(QObject):
             on_failed=self._on_failed,
             on_finished=self._on_finished,
         )
-        if worker is None:
-            self.panel.append_log("[识别失败] 暂无画面，无法识别界面")
-            self._schedule_next_loop()
-            return
-        self._pending_scenes = scenes
-        self._worker = worker
         self.panel.recognize_button.setEnabled(False)
         self.panel.match_button.setEnabled(False)
         self.panel.match_button.setText("识别中…")
-        self.panel.append_log("已截取当前帧，正在重新识别界面后匹配场景…")
+        self.panel.append_log("正在后台截取当前帧，重新识别界面后匹配场景…")
 
     def _run_match(self, scenes: list[dict[str, str]]) -> None:
         cfg = config.load()
