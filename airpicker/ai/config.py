@@ -160,6 +160,7 @@ DEFAULTS: dict[str, Any] = {
     "max_tokens": 800,
     "temperature": 0.2,
     "retry_temperature": 0.6,
+    "enable_thinking": False,
     "analyze_prompt": DEFAULT_ANALYZE_PROMPT,
     "match_prompt": DEFAULT_MATCH_PROMPT,
     "scenes": deepcopy(DEFAULT_SCENES),
@@ -220,6 +221,9 @@ def load() -> dict[str, Any]:
         value = raw.get(key)
         if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 2:
             config[key] = float(value)
+    thinking = raw.get("enable_thinking")
+    if isinstance(thinking, bool):
+        config["enable_thinking"] = thinking
     for key, default in (("analyze_prompt", DEFAULT_ANALYZE_PROMPT), ("match_prompt", DEFAULT_MATCH_PROMPT)):
         value = raw.get(key)
         if isinstance(value, str) and value.strip():

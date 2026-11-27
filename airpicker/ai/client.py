@@ -8,6 +8,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
+from urllib.parse import urlparse
 from typing import Any
 
 import cv2
@@ -47,6 +48,93 @@ def _compact_error(raw: str) -> str:
     return text[:300] + ("…" if len(text) > 300 else "")
 
 
+def _message_text(value: Any) -> str:
+    """把 content / reasoning_content 统一成文本。"""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, list):
+        fragments = [
+            str(item.get("text", ""))
+            for item in value
+            if isinstance(item, dict) and item.get("type") == "text"
+        ]
+        return "\n".join(part for part in fragments if part).strip()
+    return "" if value is None else str(value).strip()
+
+
+def _extract_answer(raw: dict[str, Any]) -> str:
+    """读取模型回答；兼容把内容放在 reasoning_content 的接口。"""
+    try:
+        choice = raw["choices"][0]
+        message = choice["message"]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise RuntimeError(
+            f"API 响应格式异常：{json.dumps(raw, ensure_ascii=False)[:300]}"
+        ) from exc
+    content = _message_text(message.get("content"))
+    if content:
+        return content
+    reasoning = _message_text(message.get("reasoning_content") or message.get("reasoning"))
+    finish_reason = choice.get("finish_reason")
+    if finish_reason == "length":
+        usage = raw.get("usage") if isinstance(raw.get("usage"), dict) else {}
+        details = usage.get("completion_tokens_details") if isinstance(usage, dict) else {}
+        reasoning_tokens = details.get("reasoning_tokens") if isinstance(details, dict) else None
+        hint = f"；其中思考 {reasoning_tokens} token" if reasoning_tokens else ""
+        raise RuntimeError(
+            f"模型输出在思考阶段被 max_tokens 截断（finish_reason=length{hint}），"
+            "请在 AI 设置里调大「最大返回 Token」后重试"
+        )
+    if reasoning:
+        return reasoning
+    raise RuntimeError(
+        f"API 返回内容为空（finish_reason={finish_reason or '未知'}）；"
+        "若开启了 think，请调大「最大返回 Token」"
+    )
+
+
+def _is_native_chat(api_url: str) -> bool:
+    """LM Studio 原生 /api/v1/chat 支持逐请求关闭思考。"""
+    return urlparse(api_url).path.rstrip("/").endswith("/api/v1/chat")
+
+
+def _extract_native_answer(raw: dict[str, Any], max_tokens: int) -> str:
+    """解析 LM Studio 原生响应：output[] 中 type=message 为最终回答。"""
+    outputs = raw.get("output")
+    if not isinstance(outputs, list):
+        raise RuntimeError(
+            f"API 响应格式异常：{json.dumps(raw, ensure_ascii=False)[:300]}"
+        )
+    messages = [
+        _message_text(item.get("content"))
+        for item in outputs
+        if isinstance(item, dict) and item.get("type") == "message"
+    ]
+    text = "\n".join(part for part in messages if part).strip()
+    if text:
+        return text
+    reasoning = "\n".join(
+        _message_text(item.get("content"))
+        for item in outputs
+        if isinstance(item, dict) and item.get("type") == "reasoning"
+    ).strip()
+    stats = raw.get("stats") if isinstance(raw.get("stats"), dict) else {}
+    reasoning_tokens = stats.get("reasoning_output_tokens")
+    total_tokens = stats.get("total_output_tokens")
+    hint = ""
+    if isinstance(reasoning_tokens, int):
+        hint = f"（思考 {reasoning_tokens} token"
+        if isinstance(total_tokens, int):
+            hint += f"，总输出 {total_tokens}/{max_tokens}"
+        hint += "）"
+    if reasoning:
+        raise RuntimeError(
+            f"模型只输出了思考内容，没有最终回答{hint}；"
+            "请调大「最大返回 Token」，或确认服务端已按 reasoning:off 关闭思考"
+        )
+    raise RuntimeError("API 返回内容为空（output 中没有 message 内容）")
+
+
 def _encode_png(frame: np.ndarray) -> str:
     ok, buffer = cv2.imencode(".png", frame)
     if not ok:
@@ -64,6 +152,7 @@ def chat(
     max_tokens: int,
     temperature: float = 0.2,
     retry_temperature: float = 0.6,
+    enable_thinking: bool = False,
 ) -> str:
     attempts: list[tuple[int | None, float]] = (
         [(None, temperature)]
@@ -79,24 +168,39 @@ def chat(
                 current, (width, max(1, int(current.shape[0] * scale))),
                 interpolation=cv2.INTER_AREA,
             )
-        parts: list[dict[str, Any]] = [{"type": "text", "text": prompt}]
-        if current is not None:
-            parts.append(
-                {
-                    "type": "image_url",
-                    "image_url": {"url": f"data:image/png;base64,{_encode_png(current)}"},
-                }
-            )
-        payload: dict[str, Any] = {
-            "model": model,
-            "messages": [{"role": "user", "content": parts}],
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-            "cache_prompt": False,
-            "repeat_penalty": 1.1,
-        }
-        if index:
-            payload["seed"] = int(time.time())
+        image_url = f"data:image/png;base64,{_encode_png(current)}" if current is not None else ""
+        native = _is_native_chat(api_url)
+        if native:
+            native_input: list[dict[str, Any]] = [{"type": "text", "content": prompt}]
+            if image_url:
+                native_input.append({"type": "image", "data_url": image_url})
+            payload: dict[str, Any] = {
+                "model": model,
+                "input": native_input,
+                "temperature": temperature,
+                "max_output_tokens": max_tokens,
+                "repeat_penalty": 1.1,
+                "reasoning": "on" if enable_thinking else "off",
+                "store": False,
+            }
+        else:
+            parts: list[dict[str, Any]] = [{"type": "text", "text": prompt}]
+            if image_url:
+                parts.append({"type": "image_url", "image_url": {"url": image_url}})
+            payload = {
+                "model": model,
+                "messages": [{"role": "user", "content": parts}],
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+                "cache_prompt": False,
+                "repeat_penalty": 1.1,
+            }
+            if enable_thinking:
+                payload["think"] = True
+                payload["enable_thinking"] = True
+                payload["chat_template_kwargs"] = {"enable_thinking": True}
+            if index:
+                payload["seed"] = int(time.time())
         headers = {"Content-Type": "application/json"}
         if token.strip():
             headers["Authorization"] = f"Bearer {token.strip()}"
@@ -121,24 +225,7 @@ def chat(
             raise RuntimeError(
                 f"API 返回错误：{_compact_error(json.dumps(raw['error'], ensure_ascii=False))}"
             )
-        try:
-            answer = raw["choices"][0]["message"]["content"]
-        except (KeyError, IndexError, TypeError) as exc:
-            raise RuntimeError(
-                f"API 响应格式异常：{json.dumps(raw, ensure_ascii=False)[:300]}"
-            ) from exc
-
-        if isinstance(answer, str):
-            text = answer.strip()
-        elif isinstance(answer, list):
-            fragments = [
-                str(item.get("text", ""))
-                for item in answer
-                if isinstance(item, dict) and item.get("type") == "text"
-            ]
-            text = "\n".join(part for part in fragments if part).strip()
-        else:
-            text = str(answer).strip()
+        text = _extract_native_answer(raw, max_tokens) if native else _extract_answer(raw)
         if not _is_degenerate(text):
             return text
         last_error = RuntimeError("模型输出异常（大量重复字符），请重试")

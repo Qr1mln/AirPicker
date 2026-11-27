@@ -116,6 +116,12 @@ class TestConfigLoadSave:
         assert data["timeout"] == 15
         assert data["api_token"] == ""
 
+    def test_enable_thinking_defaults_off_and_roundtrips(self, monkeypatch, tmp_path):
+        patch_config_paths(monkeypatch, tmp_path)
+        assert ai_config.load()["enable_thinking"] is False
+        ai_config.save(enable_thinking=True)
+        assert ai_config.load()["enable_thinking"] is True
+
     def test_save_does_not_duplicate_scene_images(self, monkeypatch, tmp_path):
         patch_config_paths(monkeypatch, tmp_path)
         image = "data:image/png;base64," + "A" * 1000

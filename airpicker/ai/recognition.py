@@ -47,11 +47,12 @@ def ask(
     max_tokens: int = 800,
     temperature: float = 0.2,
     retry_temperature: float = 0.6,
+    enable_thinking: bool = False,
 ) -> str:
     """把单帧截图和识别提示词发给 VLM，返回模型文本。失败时抛异常。"""
     return chat(
         build_analyze_prompt(), frame, api_url, model, timeout, token, max_tokens,
-        temperature, retry_temperature,
+        temperature, retry_temperature, enable_thinking,
     )
 
 
@@ -78,6 +79,7 @@ def recognize_screen(
         lambda: window._screenshot_frame(),
         cfg["api_url"], cfg["model"], cfg["timeout"], cfg["api_token"],
         cfg["max_tokens"], cfg["temperature"], cfg["retry_temperature"], parent,
+        enable_thinking=cfg["enable_thinking"],
     )
     if on_frame is not None:
         worker.frame_ready.connect(on_frame)
@@ -111,6 +113,7 @@ class RecognitionWorker(TaskWorker):
         temperature: float = 0.2,
         retry_temperature: float = 0.6,
         parent=None,
+        enable_thinking: bool = False,
     ):
         super().__init__(parent)
         self._frame_provider = frame_provider
@@ -121,6 +124,7 @@ class RecognitionWorker(TaskWorker):
         self._max_tokens = max_tokens
         self._temperature = temperature
         self._retry_temperature = retry_temperature
+        self._enable_thinking = enable_thinking
 
     def _before_task(self) -> None:
         self.prompt_ready.emit(build_analyze_prompt())
@@ -133,7 +137,7 @@ class RecognitionWorker(TaskWorker):
         return normalize_analysis(ask(
             frame, self._api_url, self._model,
             self._timeout, self._token, self._max_tokens,
-            self._temperature, self._retry_temperature,
+            self._temperature, self._retry_temperature, self._enable_thinking,
         ))
 
     def _emit_result(self, result: str, elapsed: float) -> None:

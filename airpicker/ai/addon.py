@@ -246,6 +246,7 @@ class AIAddon(QObject):
             self._last_analysis, scenes,
             cfg["api_url"], cfg["model"], cfg["timeout"], cfg["api_token"],
             cfg["max_tokens"], cfg["temperature"], self,
+            enable_thinking=cfg["enable_thinking"],
         )
         worker.prompt_ready.connect(lambda text: self._log_prompt("场景匹配", text))
         worker.matched.connect(self._on_matched)

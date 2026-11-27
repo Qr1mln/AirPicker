@@ -55,6 +55,7 @@ def locate(
     max_tokens: int = 800,
     temperature: float = 0.2,
     retry_temperature: float = 0.6,
+    enable_thinking: bool = False,
 ) -> tuple[int, int]:
     """让 VLM 返回目标中心的设备原图坐标。失败时抛异常。"""
     h, w = frame.shape[:2]
@@ -65,7 +66,7 @@ def locate(
     )
     answer = chat(
         prompt, frame, api_url, model, timeout, token, max_tokens,
-        temperature, retry_temperature,
+        temperature, retry_temperature, enable_thinking,
     )
     return parse_point(answer, (w, h))
 
@@ -87,6 +88,7 @@ class LocateWorker(TaskWorker):
         temperature: float = 0.2,
         retry_temperature: float = 0.6,
         parent=None,
+        enable_thinking: bool = False,
     ):
         super().__init__(parent)
         self._frame = frame
@@ -98,12 +100,13 @@ class LocateWorker(TaskWorker):
         self._max_tokens = max_tokens
         self._temperature = temperature
         self._retry_temperature = retry_temperature
+        self._enable_thinking = enable_thinking
 
     def _run_task(self) -> tuple[int, int]:
         return locate(
             self._frame, self._target, self._api_url, self._model,
             self._timeout, self._token, self._max_tokens,
-            self._temperature, self._retry_temperature,
+            self._temperature, self._retry_temperature, self._enable_thinking,
         )
 
     def _emit_result(self, result: tuple[int, int], elapsed: float) -> None:

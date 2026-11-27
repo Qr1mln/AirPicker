@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
@@ -37,7 +38,11 @@ class AISettingsTab(QWidget):
         form.setVerticalSpacing(8)
 
         self.api_url_edit = QLineEdit(cfg["api_url"])
-        self.api_url_edit.setPlaceholderText("http://127.0.0.1:1234/v1/chat/completions")
+        self.api_url_edit.setPlaceholderText("http://127.0.0.1:1234/api/v1/chat")
+        self.api_url_edit.setToolTip(
+            "以 /api/v1/chat 结尾：LM Studio 原生接口，勾选 think=on、否则 reasoning=off（可真正关闭思考）；"
+            "其他地址：OpenAI 兼容 /v1/chat/completions"
+        )
         form.addRow("API 地址", self.api_url_edit)
 
         self.token_edit = QLineEdit(cfg["api_token"])
@@ -49,6 +54,14 @@ class AISettingsTab(QWidget):
         self.model_edit.setPlaceholderText("模型名称")
         form.addRow("模型名", self.model_edit)
 
+        self.enable_thinking_check = QCheckBox("think（允许思考）")
+        self.enable_thinking_check.setChecked(bool(cfg["enable_thinking"]))
+        self.enable_thinking_check.setToolTip(
+            "默认关闭；勾选后请求会附带 think 参数，允许模型输出思考内容。"
+            "模型不支持时可能忽略，是否生效由模型决定；思考过程会额外消耗 token，建议同时调大「最大返回 Token」"
+        )
+        form.addRow("", self.enable_thinking_check)
+
         self.timeout_spin = QSpinBox()
         self.timeout_spin.setRange(1, 600)
         self.timeout_spin.setValue(int(cfg["timeout"]))
@@ -58,7 +71,9 @@ class AISettingsTab(QWidget):
         self.max_tokens_spin = QSpinBox()
         self.max_tokens_spin.setRange(1, 32768)
         self.max_tokens_spin.setValue(int(cfg["max_tokens"]))
-        self.max_tokens_spin.setToolTip("单次请求允许模型返回的最大 token 数，作为 max_tokens 发送给大模型")
+        self.max_tokens_spin.setToolTip(
+            "单次请求允许模型返回的最大 token 数；开启 think 后思考过程也计入该额度，建议至少 4096"
+        )
         form.addRow("最大返回 Token", self.max_tokens_spin)
 
         self.temperature_spin = QDoubleSpinBox()
@@ -106,6 +121,7 @@ class AISettingsTab(QWidget):
         self.api_url_edit.textChanged.connect(self._save)
         self.token_edit.textChanged.connect(self._save)
         self.model_edit.textChanged.connect(self._save)
+        self.enable_thinking_check.toggled.connect(self._save)
         self.timeout_spin.valueChanged.connect(self._save)
         self.max_tokens_spin.valueChanged.connect(self._save)
         self.temperature_spin.valueChanged.connect(self._save)
@@ -118,6 +134,7 @@ class AISettingsTab(QWidget):
             api_url=self.api_url_edit.text().strip(),
             api_token=self.token_edit.text().strip(),
             model=self.model_edit.text().strip(),
+            enable_thinking=self.enable_thinking_check.isChecked(),
             timeout=self.timeout_spin.value(),
             max_tokens=self.max_tokens_spin.value(),
             temperature=self.temperature_spin.value(),

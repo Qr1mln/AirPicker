@@ -3,17 +3,17 @@
   "feature": [
     {
       "text": "反馈",
-      "weight": 33.33
+      "weight": 40
     },
     {
       "text": "13s后获取奖励",
-      "weight": 33.33
+      "weight": 25
     },
     {
       "text": "跳过",
-      "weight": 33.34
+      "weight": 35
     }
   ],
   "image": "003.png",
-  "action": ""
+  "action": "touch((1012, 64))"
 }

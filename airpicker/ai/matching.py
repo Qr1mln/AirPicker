@@ -84,11 +84,12 @@ def match_scene(
     max_tokens: int = 800,
     hint: str = "",
     temperature: float = 0.2,
+    enable_thinking: bool = False,
 ) -> str:
     """第二步：根据界面分析结果与场景配置匹配，返回场景名（不匹配返回空串）。"""
     answer = chat(
         build_match_prompt(analysis, scenes, hint), None, api_url, model, timeout, token,
-        max_tokens, temperature,
+        max_tokens, temperature, enable_thinking=enable_thinking,
     )
     cleaned = answer.strip().strip("`\"'。 ")
 
@@ -132,6 +133,7 @@ class MatchWorker(TaskWorker):
         max_tokens: int = 800,
         temperature: float = 0.2,
         parent=None,
+        enable_thinking: bool = False,
     ):
         super().__init__(parent)
         self._analysis = analysis
@@ -142,6 +144,7 @@ class MatchWorker(TaskWorker):
         self._token = token
         self._max_tokens = max_tokens
         self._temperature = temperature
+        self._enable_thinking = enable_thinking
 
     def _before_task(self) -> None:
         self.prompt_ready.emit(build_match_prompt(self._analysis, self._scenes))
@@ -150,7 +153,7 @@ class MatchWorker(TaskWorker):
         return match_scene(
             self._analysis, self._scenes, self._api_url, self._model,
             self._timeout, self._token, self._max_tokens,
-            temperature=self._temperature,
+            temperature=self._temperature, enable_thinking=self._enable_thinking,
         )
 
     def _emit_result(self, result: str, elapsed: float) -> None:
