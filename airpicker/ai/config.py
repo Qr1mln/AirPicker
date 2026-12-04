@@ -37,6 +37,11 @@ DEFAULT_SCENES: list[dict] = [
 ]
 
 
+def _repair_vlm_element_json(text: str) -> str:
+    """修复 VLM 识别结果中常见的键名笔误："text:"+0.80元" → "text":"+0.80元"。"""
+    return re.sub(r'"text:"([^"]*)"', r'"text":"\1"', text)
+
+
 def parse_desc(desc: str) -> list[dict[str, float | str]]:
     """把场景描述解析成 [{text, weight}]；兼容旧「词*权重」文本格式。"""
     if not isinstance(desc, str) or not desc.strip():
@@ -45,7 +50,7 @@ def parse_desc(desc: str) -> list[dict[str, float | str]]:
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned).strip()
     try:
-        data = json.loads(cleaned)
+        data = json.loads(_repair_vlm_element_json(cleaned))
     except (ValueError, TypeError):
         data = None
     if isinstance(data, list):
@@ -54,6 +59,8 @@ def parse_desc(desc: str) -> list[dict[str, float | str]]:
             if not isinstance(item, dict):
                 continue
             text = item.get("text")
+            if not isinstance(text, str):
+                text = item.get("text:")
             if not isinstance(text, str) or not text.strip():
                 continue
             weight = item.get("weight", 1)

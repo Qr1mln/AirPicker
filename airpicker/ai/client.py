@@ -18,6 +18,39 @@ IMAGE_WIDTH = 720
 RETRY_IMAGE_WIDTH = 540
 
 
+class ApiHttpError(RuntimeError):
+    """带状态码的 HTTP 错误，便于按错误类型决定是否重试。"""
+
+    def __init__(self, code: int, detail: str):
+        super().__init__(f"API HTTP {code}：{detail}")
+        self.code = code
+        self.detail = detail
+
+
+def _post_json(
+    api_url: str,
+    payload: dict[str, Any],
+    headers: dict[str, str],
+    timeout: float,
+) -> dict[str, Any]:
+    request = urllib.request.Request(
+        api_url,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read().decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as exc:
+        detail = _compact_error(exc.read().decode("utf-8", errors="replace"))
+        raise ApiHttpError(exc.code, detail) from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"API 连接失败：{exc.reason}") from exc
+    except (TimeoutError, OSError) as exc:
+        raise RuntimeError(f"API 请求超时或失败：{exc}") from exc
+
+
 def _is_degenerate(text: str) -> bool:
     """识别模型卡住后大量重复同一字符的输出。"""
     if len(text) < 200:
@@ -204,22 +237,21 @@ def chat(
         headers = {"Content-Type": "application/json"}
         if token.strip():
             headers["Authorization"] = f"Bearer {token.strip()}"
-        request = urllib.request.Request(
-            api_url,
-            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            headers=headers,
-            method="POST",
-        )
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
-                raw = json.loads(response.read().decode("utf-8", errors="replace"))
-        except urllib.error.HTTPError as exc:
-            detail = _compact_error(exc.read().decode("utf-8", errors="replace"))
-            raise RuntimeError(f"API HTTP {exc.code}：{detail}") from exc
-        except urllib.error.URLError as exc:
-            raise RuntimeError(f"API 连接失败：{exc.reason}") from exc
-        except (TimeoutError, OSError) as exc:
-            raise RuntimeError(f"API 请求超时或失败：{exc}") from exc
+            raw = _post_json(api_url, payload, headers, timeout)
+        except ApiHttpError as exc:
+            # 部分模型不暴露 reasoning 配置，去掉该字段再试一次；
+            # 支持思考的模型仍保留 reasoning: on/off 的逐请求控制。
+            if (
+                native
+                and exc.code == 400
+                and "reasoning" in exc.detail.lower()
+                and "reasoning" in payload
+            ):
+                payload.pop("reasoning")
+                raw = _post_json(api_url, payload, headers, timeout)
+            else:
+                raise
 
         if raw.get("error"):
             raise RuntimeError(

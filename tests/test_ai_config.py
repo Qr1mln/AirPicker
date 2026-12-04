@@ -34,6 +34,18 @@ class TestParseDesc:
         rows = ai_config.parse_desc('[{"text":"首页","weight":"bad"}]')
         assert rows == [{"text": "首页", "weight": 1.0}]
 
+    def test_vlm_typo_text_key_repaired(self):
+        raw = '[{"id":1,"text":"余额:1.50元","type":"文字"},' \
+              '{"id":2,"text:"+0.80元","type":"文字"}]'
+        rows = ai_config.parse_desc(raw)
+        assert [row["text"] for row in rows] == ["余额:1.50元", "+0.80元"]
+
+    def test_vlm_element_array_keeps_every_text(self):
+        raw = '[{"id":1,"text":"提现","type":"按钮"},' \
+              '{"id":2,"text":"点击参与","type":"按钮"}]'
+        rows = ai_config.parse_desc(raw)
+        assert [row["text"] for row in rows] == ["提现", "点击参与"]
+
 
 class TestFormatDesc:
     def test_filters_empty_text(self):

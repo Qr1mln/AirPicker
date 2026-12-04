@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """ai.client 测试：思考模型响应兼容与 think 请求参数。"""
 import json
+import urllib.error
+from io import BytesIO
 
 import numpy as np
 import pytest
@@ -143,3 +145,40 @@ class TestNativeChat:
         }
         with pytest.raises(RuntimeError, match="思考 547 token"):
             client._extract_native_answer(raw, 550)
+
+
+class TestNativeReasoningFallback:
+    def test_retries_without_reasoning_when_model_rejects_it(self, monkeypatch):
+        payloads = []
+
+        def fake_urlopen(request, timeout=None):
+            payloads.append(json.loads(request.data.decode("utf-8")))
+            if len(payloads) == 1:
+                body = json.dumps({"error": {
+                    "message": "Model 'qwen2.5-vl-3b-instruct' does not expose reasoning configuration.",
+                    "code": "invalid_value",
+                }}).encode("utf-8")
+                raise urllib.error.HTTPError(
+                    request.full_url, 400, "Bad Request", {}, BytesIO(body)
+                )
+            return _FakeResponse({"output": [{"type": "message", "content": "ok"}]})
+
+        monkeypatch.setattr(client.urllib.request, "urlopen", fake_urlopen)
+        assert client.chat(
+            "p", None, "http://x/api/v1/chat", "m", 5, "", 100,
+            enable_thinking=False,
+        ) == "ok"
+        assert len(payloads) == 2
+        assert payloads[0]["reasoning"] == "off"
+        assert "reasoning" not in payloads[1]
+
+    def test_unrelated_400_is_not_retried(self, monkeypatch):
+        def fake_urlopen(request, timeout=None):
+            body = json.dumps({"error": {"message": "bad model", "code": "invalid_value"}}).encode()
+            raise urllib.error.HTTPError(
+                request.full_url, 400, "Bad Request", {}, BytesIO(body)
+            )
+
+        monkeypatch.setattr(client.urllib.request, "urlopen", fake_urlopen)
+        with pytest.raises(RuntimeError, match="API HTTP 400.*bad model"):
+            client.chat("p", None, "http://x/api/v1/chat", "m", 5, "", 100)

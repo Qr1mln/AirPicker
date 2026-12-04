@@ -70,6 +70,40 @@ def test_missing_weight_column_gets_auto_share(qapp):
     assert json.loads(dialog._json_edit.toPlainText()) == [{"text": "首页", "weight": 100}]
 
 
+def test_recognized_rows_can_be_deleted(qapp):
+    """识别填入的描述行可以逐行删除，且剩余权重仍合计 100%。"""
+    dialog = SceneEditorDialog(None, None, host=DummyHost())
+    answer = (
+        '[{"id":1,"text":"友博客服","type":"文字"},'
+        '{"id":2,"text":"提现","type":"按钮"}]'
+    )
+    dialog._on_recognized(answer, 0.1)
+    assert dialog._desc_table.rowCount() == 2
+
+    dialog._desc_table.cellWidget(0, dialog._delete_column()).click()
+    assert dialog._desc_table.rowCount() == 1
+    dialog._sync_table_to_json()
+    assert json.loads(dialog._json_edit.toPlainText()) == [{"text": "提现", "weight": 100}]
+    assert dialog._weight_total() == 100.0
+
+
+def test_delete_selected_rows_rebalances_weights(qapp):
+    dialog = make_weight_dialog(qapp)
+    dialog._desc_table.selectRow(0)
+    dialog._delete_selected_rows()
+    assert dialog._desc_table.rowCount() == 2
+    assert weight_texts(dialog) == ["50%", "50%"]
+    assert dialog._weight_total() == 100.0
+
+
+def test_clear_desc_rows(qapp):
+    dialog = make_weight_dialog(qapp)
+    dialog._clear_desc_rows()
+    assert dialog._desc_table.rowCount() == 0
+    assert json.loads(dialog._json_edit.toPlainText()) == []
+    assert dialog._weight_total() == 0.0
+
+
 def test_build_result_requires_name(qapp, monkeypatch):
     monkeypatch.setattr(
         "airpicker.ai.scene_editor_dialog.QMessageBox.warning", lambda *a, **k: None

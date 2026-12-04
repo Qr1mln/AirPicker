@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 import cv2
-from PySide6.QtCore import QRegularExpression, Qt, Signal
+from PySide6.QtCore import QEvent, QRegularExpression, Qt, Signal
 from PySide6.QtGui import QPixmap, QRegularExpressionValidator
 from PySide6.QtWidgets import (
     QDialog,
@@ -181,6 +181,9 @@ class SceneEditorDialog(QDialog):
 
         desc_table = QTableWidget(0, 0)
         desc_table.verticalHeader().setVisible(False)
+        desc_table.setSelectionBehavior(QTableWidget.SelectRows)
+        desc_table.setSelectionMode(QTableWidget.ExtendedSelection)
+        desc_table.installEventFilter(self)
         table_layout.addWidget(desc_table, 1)
         self._weight_delegate = _WeightDelegate(desc_table)
         self._weight_label = QLabel("权重合计：0%")
@@ -205,8 +208,16 @@ class SceneEditorDialog(QDialog):
 
         add_row_button = QPushButton("+ 添加一行")
         add_row_button.clicked.connect(lambda: self._add_desc_row())
+        delete_rows_button = QPushButton("删除选中行")
+        delete_rows_button.setToolTip("删除表格中选中的行（可按住 Ctrl/Shift 多选，或按 Delete 键）")
+        delete_rows_button.clicked.connect(self._delete_selected_rows)
+        clear_rows_button = QPushButton("清空描述")
+        clear_rows_button.setToolTip("清空全部描述行，便于重新识别后录入")
+        clear_rows_button.clicked.connect(self._clear_desc_rows)
         desc_actions = QHBoxLayout()
         desc_actions.addWidget(add_row_button)
+        desc_actions.addWidget(delete_rows_button)
+        desc_actions.addWidget(clear_rows_button)
         desc_actions.addStretch(1)
         hint = QLabel("表格列随 JSON 字段生成；锁定行后修改其他权重会按比例自动调整，保持合计 100%；两页双向同步")
         hint.setStyleSheet("color: #888888; font-size: 11px;")
@@ -305,8 +316,36 @@ class SceneEditorDialog(QDialog):
         for row in range(table.rowCount()):
             if table.cellWidget(row, table.columnCount() - 1) is button:
                 table.removeRow(row)
+                self._rebalance_after_delete()
                 self._refresh_weight_label()
                 break
+
+    def _delete_selected_rows(self) -> None:
+        """删除表格中全部选中行，剩余行按比例补足 100% 权重。"""
+        table = self._desc_table
+        rows = sorted({index.row() for index in table.selectedIndexes()}, reverse=True)
+        if not rows:
+            return
+        for row in rows:
+            table.removeRow(row)
+        self._rebalance_after_delete()
+        self._refresh_weight_label()
+
+    def _clear_desc_rows(self) -> None:
+        """清空全部描述行，便于识别后重新录入。"""
+        self._desc_table.setRowCount(0)
+        self._json_edit.setPlainText("[]")
+        self._refresh_weight_label()
+
+    def eventFilter(self, obj, event) -> bool:
+        if (
+            obj is getattr(self, "_desc_table", None)
+            and event.type() == QEvent.KeyPress
+            and event.key() in (Qt.Key_Delete, Qt.Key_Backspace)
+        ):
+            self._delete_selected_rows()
+            return True
+        return super().eventFilter(obj, event)
 
     def _add_desc_row(self, obj: dict | None = None) -> None:
         self._updating_table = True
@@ -389,9 +428,26 @@ class SceneEditorDialog(QDialog):
             else:
                 free_rows.append(row)
         remainder = round(100.0 - fixed, 2)
-        old_sum = sum(self._weight_at(row) for row in free_rows)
+        self._scale_free_rows(free_rows, remainder)
+
+    def _rebalance_after_delete(self) -> None:
+        """删除行后按剩余非锁定行的原比例补足权重，保持合计 100%。"""
+        if "weight" not in self._desc_fields:
+            return
+        fixed = 0.0
+        free_rows: list[int] = []
+        for row in range(self._desc_table.rowCount()):
+            if self._row_locked(row):
+                fixed += self._weight_at(row)
+            else:
+                free_rows.append(row)
+        self._scale_free_rows(free_rows, round(100.0 - fixed, 2))
+
+    def _scale_free_rows(self, free_rows: list[int], remainder: float) -> None:
+        """把 remainder 按原权重比例分配给可调整行，末行吸收四舍五入差额。"""
         if not free_rows:
             return
+        old_sum = sum(self._weight_at(row) for row in free_rows)
         if old_sum > 0:
             scaled = {
                 row: max(0.0, self._weight_at(row) * remainder / old_sum)
