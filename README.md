@@ -1,10 +1,12 @@
 # AirPicker
 
-> 从 Android 实时屏幕框选按钮 / 图标，自动生成 Airtest 模板代码并复制到剪贴板的桌面小工具。
+> 从 Android 实时屏幕框选按钮 / 图标，自动生成 Airtest 模板代码并复制到剪贴板的桌面小工具；同时支持以 Poco 控件树为基准的场景匹配与自动执行动作。
 >
 > **项目起点：** 在 **PyCharm + Airtest** 的开发模式下，用本工具取代 AirtestIDE 完成截图取码，形成完整的 Airtest 脚本开发闭环——不依赖 AirtestIDE，不写 PyCharm 插件，一个独立 Python 程序即可。
 
 ![AirPicker 界面](docs/UI界面参考.png)
+
+> 界面截图为早期版本示意：标题栏样式与工具栏按钮数量以当前运行程序为准（当前工具栏共 10 个按钮，见下方[工具栏参考](#界面与工具栏)）。
 
 ---
 
@@ -15,6 +17,7 @@
 - [安装](#安装)
 - [部署与启动](#部署与启动)
 - [使用指南](#使用指南)
+- [场景匹配](#场景匹配)
 - [Airtest 脚本开发工作流](#airtest-脚本开发工作流)
 - [配置参考](#配置参考)
 - [故障排查](#故障排查)
@@ -52,15 +55,16 @@ AirPicker 就是为此设计的，核心闭环：
 
 ## 核心特性
 
-- **实时投屏**：默认使用 scrcpy 5.0.1 原生 H.264 视频流（内置 server + PyAV 解码）取帧，触控仍走 Airtest `MINITOUCH`；连接失败时自动回退 Airtest 截图。抓帧默认 30 FPS，窗口缩放不影响裁剪精度（按原图分辨率保存）。可在 `config/settings.json` 的 `scrcpy.enabled` 关闭视频流。
+- **实时投屏**：默认使用 scrcpy 5.0.1 原生 H.264 视频流（内置 server + PyAV 解码）取帧，触控仍走 Airtest `MINITOUCH`。画面静止或流中断时自动重连 scrcpy，连续失败则回退 MINICAP 截图，恢复后自动切回；抓帧默认 30 FPS，窗口缩放不影响裁剪精度（按原图分辨率保存）。可在 `config/settings.json` 的 `scrcpy.enabled` 关闭视频流。
 - **鼠标模拟设备操作**：默认模式下，单击 = 点击设备，拖拽 = 滑动设备，坐标按设备原图换算。
 - **框选模板**：拖拽框选 → 保存 `pics/tpl_时间戳.png` → 生成 `Template(...)` 并复制到剪贴板。
 - **取点 / 滑动取码**：单击获取坐标、拖拽生成 `swipe(...)`，回写表达式完全可配置。
-- **设备按键**：悬浮工具栏提供返回、主页按钮，直接向设备下发按键。
+- **设备按键**：工具栏提供返回、主页按钮，直接向设备下发按键。
 - **全屏截图**：点击相机按钮按设备原图分辨率保存整屏 PNG 到独立目录，画面闪光 + 绿色提示确认。
-- **悬浮工具栏**：黑色面板 + 白色线性图标，可拖拽、可横竖切换，带悬停 / 按下 / 刷新旋转动画。
+- **悬浮工具栏**：黑色面板 + 白色线性图标，默认以独立窗口浮在画面右上角，可鼠标拖拽、可横竖切换、可设为固定到画面上方；带悬停 / 按下 / 刷新旋转动画。
+- **场景匹配**：以 Poco 控件树为基准管理多个场景，Jaccard 相似度匹配（全程本地计算），每次匹配打印 Top5 相似度；达阈值可自动执行场景动作。
 - **连接自愈**：ADB 连接失败时自动强制结束 `adb.exe` 并重启 ADB Server 重试一次。
-- **设置持久化**：Android 连接协议参数、自动连接、工具栏方向、资源 / 项目目录、回写表达式、窗口大小等保存在 `config/settings.json`。
+- **设置持久化**：Android 连接参数、自动连接、工具栏方向 / 停靠、资源 / 项目目录、回写表达式、窗口大小等保存在 `config/settings.json`；场景相关设置独立保存在 `config/scene_settings.json`。
 
 ![工具栏参考](docs/工具栏参考.png)
 
@@ -84,6 +88,7 @@ AirPicker 就是为此设计的，核心闭环：
 - `pillow>=10`
 - `pyperclip>=1.9`
 - `pyside6>=6.12.0`
+- `av`（PyAV，scrcpy H.264 解码）
 
 ### 1. 安装 uv
 
@@ -123,7 +128,7 @@ adb devices
 ### 4. 验证安装
 
 ```bash
-uv run python -c "import airtest, cv2, PySide6, pyperclip; print('依赖 OK')"
+uv run python -c "import airtest, cv2, PySide6, pyperclip, av; print('依赖 OK')"
 ```
 
 ---
@@ -155,16 +160,17 @@ uv run python -m airpicker
 [信息] 未连接设备，可在设置中连接或开启自动连接
 ```
 
-窗口中央提示「未连接设备」。点击齿轮打开设置 → 「连接设置」→「连接设备」即可连接；勾选「启动界面加载完成后自动连接设备」后，下次启动会在界面加载完成时自动尝试连接（后台执行，不阻塞界面）。连接成功后控制台输出：
+窗口中央提示「未连接设备」。点击齿轮打开设置 → 「设备连接」→「连接设备」即可连接；勾选「启动界面加载完成后自动连接设备」后，下次启动会在界面加载完成时自动尝试连接（后台执行，不阻塞界面）。连接成功后控制台输出类似：
 
 ```text
 [信息] 正在连接设备：...
-[信息] 设备连接成功（MINICAP）
+[scrcpy] 视频流已启动（设备）
+设备连接成功（scrcpy 5.0.1 视频流 + MINITOUCH 触控）
 [信息] 设备屏幕：1080 x 2400
 [信息] 默认模式：单击=点击设备，拖拽=滑动设备；工具栏可切换框选 / 取点
 ```
 
-右上角（或上方）为可拖拽的悬浮工具栏。
+若 scrcpy 视频流启动失败，会自动回退 MINICAP 截图并给出提示；连接状态显示对应方式。画面右上角为可拖拽的悬浮工具栏。
 
 ### 可选：打包为独立 exe
 
@@ -183,14 +189,16 @@ uv run pyinstaller --noconfirm --onefile --windowed main.py -n AirPicker
 
 ### 连接设备
 
-程序启动时不连接设备。点击工具栏齿轮打开设置，切换到「设备连接」页；也可以直接点工具栏的链环按钮，按当前配置立即连接：
+程序启动时不连接设备。点击工具栏齿轮打开设置，切换到「设备连接」页；也可以直接点工具栏的连接按钮，按当前配置立即连接：
 
 - **连接设置**：显示当前状态并提供「连接设备」/「断开」按钮；连接过程在后台线程执行，界面不会卡住。断开会停止投屏并释放 Airtest 的推流 / 触控资源，画面回到「未连接设备」提示。勾选「启动界面加载完成后自动连接设备」后，每次启动都会在界面加载完成后自动尝试连接（勾选即时保存到 `config/settings.json`）。
-- **Android 连接参数**：按 Airtest 的 Android URI 协议配置，界面只展示 Android。其中「连接方式」是单选预设，选「推荐 / 兼容 / 截图兼容」会自动填好截图方式（`cap_method`）、触控方式（`touch_method`）、输入方式（`ime_method`）、屏幕方向（`ori_method`）；选「自定义」才展开这 4 个下拉逐项设置。另有设备序列号、ADB 地址/端口，以及高级项 `display_id` / `input_event` / `adb_path`。修改任意项后下方实时显示最终连接 URI，例如：
+- **Android 连接参数**：按 Airtest 的 Android URI 协议配置，界面只展示 Android。可填设备序列号、ADB 地址 / 端口、`adb_path`；下方实时显示最终连接 URI，例如：
 
 ```text
-Android://127.0.0.1:5037/emulator-5554?cap_method=JAVACAP&touch_method=MINITOUCH&ime_method=YOSEMITEIME&ori_method=MINICAPORI
+Android://127.0.0.1:5037/emulator-5554
 ```
+
+连接方式固定为 Airtest 默认组合（`MINICAP` + `MINITOUCH` + `YOSEMITEIME` + `MINICAPORI`），URI 不再携带方式参数。画面默认走 scrcpy 视频流，截图能力由 `services/device.py` 在连接前预部署 MINICAP 保障。
 
 连接参数与自动连接开关都是**修改即保存**，改完直接点「连接设备」即使用当前参数，无需先点「确定」。
 
@@ -198,7 +206,7 @@ Android://127.0.0.1:5037/emulator-5554?cap_method=JAVACAP&touch_method=MINITOUCH
 
 ### 界面与工具栏
 
-窗口主体是 Android 实时画面，悬浮工具栏包含 9 个按钮：
+窗口主体是 Android 实时画面，悬浮工具栏共 **10 个按钮**：
 
 | 按钮 | 作用 |
 | --- | --- |
@@ -207,12 +215,13 @@ Android://127.0.0.1:5037/emulator-5554?cap_method=JAVACAP&touch_method=MINITOUCH
 | 返回（左箭头） | 向设备下发返回键 |
 | 主页（房子） | 向设备下发 Home 键 |
 | 截图（相机） | 保存全屏原图到截图目录，画面闪光提示 |
-| 设置（齿轮） | 打开设置弹窗 |
-| 四角框 | 进入框选模板模式 |
-| 准星 | 进入取点模式 |
-| 斜向箭头 | 进入滑动取码模式 |
+| 设置（八齿齿轮） | 打开设置弹窗 |
+| 取点（准星） | 进入取点模式 |
+| 框选（四角框） | 进入框选模板模式 |
+| 滑动（斜向箭头） | 进入滑动取码模式 |
+| 场景（层级控件树） | 显示 / 隐藏右侧场景面板 |
 
-工具栏可用鼠标拖拽移动，方向在设置中切换横 / 竖。
+工具栏默认以独立窗口浮在画面右上角，可用鼠标拖拽移动；在设置中可切换横 / 竖方向，或设为「固定到实时画面上方」（固定后不再自由拖动）。
 
 ### 默认模式：鼠标模拟触控
 
@@ -225,7 +234,7 @@ Android://127.0.0.1:5037/emulator-5554?cap_method=JAVACAP&touch_method=MINITOUCH
 
 ### 框选模板
 
-1. 点击工具栏「四角框」进入框选模式（标题栏会提示）。
+1. 点击工具栏「四角框」进入框选模式。
 2. 在画面上按住左键拖拽出目标区域。
 3. 松开鼠标后自动完成：
    - 原图分辨率裁剪结果保存到资源目录（默认 `pics/tpl_时间戳.png`）；
@@ -279,13 +288,9 @@ Template(r"{path}", record_pos=({rx}, {ry}), resolution=({rw}, {rh}))
 | 启动界面加载完成后自动连接设备 | 开启后每次启动自动尝试连接，默认关闭 |
 | 设备序列号 | 留空自动选择唯一设备，多设备填序列号 |
 | ADB 地址 / 端口 | 默认 `127.0.0.1:5037` |
-| 连接方式 | 单选预设：推荐 / 兼容 / 截图兼容；选「自定义」才展开下面 4 项 |
-| 截图方式 `cap_method` | `MINICAP` / `JAVACAP` / `ADBCAP`（仅自定义时显示） |
-| 触控方式 `touch_method` | `MINITOUCH` / `MAXTOUCH` / `ADBTOUCH`（仅自定义时显示） |
-| 输入方式 `ime_method` | `YOSEMITEIME` / `ADBIME`（仅自定义时显示） |
-| 屏幕方向 `ori_method` | `MINICAPORI` / `ADBORI`（仅自定义时显示） |
-| `display_id` / `input_event` / `adb_path` | 高级项，一般留空 |
-| 工具栏横 / 竖 | 布局方向 |
+| `adb_path` | 高级项，留空使用 Airtest 自带 adb |
+| 连接 URI | 只读预览，按上方参数实时更新 |
+| 工具栏方向 | 横 / 竖排布；另可切换独立窗口 / 固定到画面上方 |
 | 资源目录 | 模板图片保存目录，默认项目 `pics/` |
 | 截图目录 | 全屏截图保存目录，与资源目录独立，默认项目 `screenshots/` |
 | 截图类型 | 随机（默认）或序号，决定下方显示哪条表达式 |
@@ -297,8 +302,54 @@ Template(r"{path}", record_pos=({rx}, {ry}), resolution=({rw}, {rh}))
 | 滑动回写表达式 | 变量 `{x1}` `{y1}` `{x2}` `{y2}` |
 | 锁定画面比例 | 画面在显示区内等比缩放（比例不符处留黑边）；取消则拉伸填满画面区 |
 | 窗口大小 | 自动记忆，下次启动恢复 |
+| 场景设置（独立页） | 相似度阈值、层级路径特征、dump 深度、两个子窗口显隐，见[场景匹配](#场景匹配) |
 
-所有设置保存到 `config/settings.json`，文件缺失或损坏时自动回退默认值。
+所有主设置保存到 `config/settings.json`，场景设置保存到 `config/scene_settings.json`；文件缺失或损坏时自动回退默认值。
+
+---
+
+## 场景匹配
+
+点击工具栏「场景」按钮显示右侧「场景配置」和「状态日志」两个停靠面板。场景以 Poco 控件树为匹配基准，所有计算都在本地完成，不访问网络。
+
+### 添加 / 编辑场景
+
+点击「+ 添加场景」打开编辑器：
+
+- **名称**：新增时默认填 `广告场景N`（N 自动递增，避开已有编号）；
+- **图片**：点击「截图」抓取当前设备画面作为预览；
+- **采集操作**（同一行）：截图 → 刷新控件树 → 采集为基准 → 清除图片，右侧显示基准控件树节点数；
+- **动作**：每行一条，提供 `插入 touch` / `插入 swipe` / `插入 keyevent` / `插入 sleep` 四个按钮；前三个插入参数留空的骨架，keyevent 默认 `keyevent("BACK")`；
+
+动作语法（每行一条，参数未填的骨架不会报格式错误）：
+
+```text
+touch((540, 1200))
+swipe((540, 1500), (540, 600))
+swipe((540, 1500), (540, 600), duration=0.5)
+keyevent("BACK")
+sleep(0.5)
+```
+
+`sleep(0.5)` 表示延迟 **0.5 秒**（支持小数），只等待不下发设备。若后面还有动作，会再叠加动作间默认 0.3 秒的间隔。
+
+### 匹配与执行
+
+- 点击「匹配场景」：dump 当前控件树，与各场景基准计算 Jaccard 相似度，**无论是否达到阈值都会打印 Top5 相似度榜单**，达阈值的条目标注 `[达标]`。
+- 勾选「匹配后执行动作」后，达到阈值时自动执行排名第一场景的动作。
+- 「▶ 开始 / ■ 停止」可按设定间隔（默认 2000 ms）循环执行匹配。
+- 相似度阈值 / 层级路径特征 / dump 深度在设置弹窗「场景」页调整，修改即保存。
+
+### 场景配置存储
+
+每个场景自包含在 `config/scenes/NNN/` 目录：
+
+```text
+config/scenes/001/scene.json   名称与特征描述
+config/scenes/001/image.png    预览图（可选）
+config/scenes/001/dump.json    Poco 控件树基准（可选）
+config/scenes/001/action.py     动作代码（可选）
+```
 
 ---
 
@@ -348,15 +399,13 @@ assert_exists(Template(r"../pics/tpl_success.png", record_pos=(0.0, 0.2), resolu
 
 ## 配置参考
 
-### `airpicker/constants.py`
+### `airpicker/core/constants.py`
 
 适合修改后重启生效的底层参数：
 
 | 常量 | 说明 | 默认值 |
 | --- | --- | --- |
 | `MINICAP_QUALITY` | MINICAP 画质（1~100） | `100` |
-
-> 设备连接参数统一放在 `config/settings.json` 的 `connection` 段，在设置弹窗「设备连接」页配置。
 | `MAX_W` / `MAX_H` | 窗口最大宽高 | `1280` / `1200` |
 | `DISPLAY_SHARPEN` | 显示锐化 | `True` |
 | `FPS` | 投屏帧率 | `30` |
@@ -364,6 +413,8 @@ assert_exists(Template(r"../pics/tpl_success.png", record_pos=(0.0, 0.2), resolu
 | `MIN_SELECT` | 框选最小尺寸（像素） | `4` |
 | `TAP_SLOP` | 鼠标位移小于该值视为点击，否则视为滑动 | `6` |
 | `SWIPE_DURATION` | 模拟滑动持续时间（秒） | `0.3` |
+
+> 设备连接参数统一放在 `config/settings.json` 的 `connection` 段，在设置弹窗「设备连接」页配置。
 
 ### 回写表达式变量
 
@@ -397,15 +448,15 @@ assert_exists(Template(r"../pics/tpl_success.png", record_pos=(0.0, 0.2), resolu
 
 程序会按失败原因给出针对性提示，不再一律建议改 MINICAP。
 
-### MINICAP 不可用
+### scrcpy 视频流中断 / 画面卡住
 
-仅当失败信息涉及 MINICAP / 截图能力时，控制台才会提示改用 JAVACAP：
+画面默认走 scrcpy 视频流。流中断时解码线程会自动尝试重连，连续失败时日志提示：
 
 ```text
-Android:///?cap_method=JAVACAP&touch_method=MINITOUCH
+[画面] 实时视频流中断，已回退 MINICAP 截图：scrcpy 解码线程已停止
 ```
 
-在设置弹窗「设备连接」页把「截图方式」改为 `JAVACAP` 后重新连接即可，无需改代码或重启；下方 URI 预览会同步显示新的连接串。多设备时同时填写设备序列号。
+此时画面自动切到 MINICAP 继续更新，scrcpy 恢复后再自动切回。若日志出现 `[信息] 连续截图失败，已降频等待设备恢复`，说明 MINICAP 也取不到画面，需检查设备 / ADB 连接。若希望完全关闭视频流，在 `config/settings.json` 把 `scrcpy.enabled` 设为 `false`。
 
 ### 模板路径不对
 
@@ -413,7 +464,7 @@ Android:///?cap_method=JAVACAP&touch_method=MINITOUCH
 
 ### 窗口画面卡顿
 
-把 `constants.py` 的 `FPS` 降到 20；确认 `DISPLAY_SHARPEN` 是否必要。
+把 `airpicker/core/constants.py` 的 `FPS` 降到 20；确认 `DISPLAY_SHARPEN` 是否必要；或在 `config/settings.json` 关闭 `scrcpy.enabled` 改用 MINICAP 截图对比。
 
 ### 设备断开时日志刷屏
 
@@ -432,35 +483,28 @@ AirPicker/
 ├── main.py                             PyCharm 入口
 ├── config/                             配置目录
 │   ├── settings.json                   界面与路径设置
+│   ├── settings.example.json           脱敏配置模板
 │   ├── scene_settings.json             场景匹配设置
-│   ├── scenes/                         场景目录（每个场景自包含）
-│   │   └── NNN/                        001/、002/ …
-│   │       ├── scene.json              名称与特征描述
-│   │       ├── image.png               预览图（可选）
-│   │       ├── dump.json               Poco 控件树基准（可选）
-│   │       └── action.py               动作代码（可选）
-│   └── dumps/                          历史控件树 dump 资料（不参与场景加载）
+│   └── scenes/                         场景目录（每个场景自包含）
+│       └── NNN/                        001/、002/ …
+│           ├── scene.json              名称与特征描述
+│           ├── image.png               预览图（可选）
+│           ├── dump.json               Poco 控件树基准（可选）
+│           └── action.py               动作代码（可选）
 ├── pyproject.toml / uv.lock             uv 项目元数据与锁定依赖
 ├── airpicker/                           Python 包
+│   ├── __init__.py                     包入口
 │   ├── __main__.py                     启动入口（python -m airpicker）
-│   ├── constants.py                    底层配置常量
-│   ├── settings.py                     主设置读写与默认值
-│   ├── screenshot_naming.py            截图命名表达式与序号预览
-│   ├── image_utils.py                  Qt 图像适配与坐标换算
-│   ├── template_store.py               模板保存与剪贴板
-│   ├── screen_widget.py                投屏控件
-│   ├── preview.py                      主窗口预览 Mixin（抓帧 / 渲染 / FPS）
-│   ├── window_geometry.py              初始窗口尺寸工具（首次连接按设备比例）
-│   ├── core/                           纯逻辑层（无 Qt）：帧数学 / Poco 树 / 相似度 / 动作解析 / 设置存储
-│   ├── services/                       服务层：设备连接、ADB 自愈、后台线程基类
+│   ├── core/                           纯逻辑与配置（无 Qt）：常量 / 连接 URI / 设置 / 截图命名 / 帧数学 / Poco 树 / 相似度 / 动作解析 / 设置存储
+│   ├── ui/                             界面层：主窗口 / 实时画面控件 / 抓帧线程 / 预览 Mixin / 窗口几何 / Qt 图像适配
+│   ├── services/                       服务层：设备连接 / ADB 自愈 / scrcpy 视频流 / 模板保存 / 后台线程基类
 │   ├── interactions/                   交互 Mixin（模式 / 手势 / 框选 / 取点 / 按键 / 截图）
 │   ├── toolbar/                        悬浮工具栏（图标 / 按钮 / 面板 / 设置弹窗）
-│   ├── scene/                          场景匹配扩展（面板 / 编辑器 / 卡片 / 自动循环 / 状态）
-│   └── main_window.py                  主窗口装配与生命周期
+│   └── scene/                          场景匹配扩展（面板 / 编辑器 / 卡片 / 自动循环 / 状态）
 ├── docs/                               设计文档与界面参考图
 │   ├── Air_Picker_MVP.md               项目 MVP 规划（期初设计）
-│   ├── UI界面参考.png
-│   └── 工具栏参考.png
+│   ├── UI界面参考.png                  界面参考（早期版本示意）
+│   └── 工具栏参考.png                  当前工具栏按钮与图标
 ├── scripts/                            默认相对路径基准目录（按需生成）
 ├── pics/                               默认模板图片目录（按需生成）
 └── logs/                               Airtest 日志（运行时生成）
@@ -472,14 +516,15 @@ AirPicker/
 
 代码按职责分层：
 
-- `airpicker/core/`：纯逻辑层，不依赖 Qt，可直接单测（帧数学、Poco 节点解析、Jaccard 相似度、动作语法、设置文件读写）；
-- `airpicker/services/`：设备连接、ADB 自愈与后台线程基类；
-- `airpicker/main_window.py`：主窗口只负责装配与生命周期，预览 / 交互分别由 `preview.py`、`interactions/` 的 Mixin 提供；窗口尺寸由用户拖拽决定、自动记忆，画面比例由 `fit_frame` 控制；
+- `airpicker/core/`：纯逻辑与配置层，不依赖 Qt，可直接单测（常量、连接 URI、设置读写、帧数学、Poco 节点解析、Jaccard 相似度、动作语法、截图命名）；
+- `airpicker/ui/`：依赖 Qt 的界面层（主窗口、实时画面控件、抓帧线程、预览 Mixin、窗口几何、图像适配）；
+- `airpicker/services/`：设备连接、ADB 自愈、scrcpy 视频流、模板保存与后台线程基类；
+- `airpicker/interactions/`：鼠标交互 Mixin（模式 / 手势 / 框选 / 取点 / 按键 / 截图），由主窗口多重继承接入；
 - `airpicker/toolbar/`：悬浮工具栏 UI 与设置弹窗；
 - `airpicker/scene/`：场景匹配扩展（通过 `SceneAddon` 挂载，不侵入主窗口）；
-- `tests/`：单元测试（覆盖连接参数、设置持久化、命名表达式、动作解析、控件树匹配等纯逻辑模块）。
+- `tests/`：单元测试（覆盖连接参数、设置持久化、命名表达式、动作解析、控件树匹配、坐标换算、窗口几何等模块）。
 
-新增交互能力时，建议新建一个 Mixin 放入 `interactions/`，并在 `main_window.py` 的 `MainWindow` 继承列表中接入；纯计算逻辑优先放进 `core/`。
+新增交互能力时，建议新建一个 Mixin 放入 `interactions/`，并在 `airpicker/ui/main_window.py` 的 `MainWindow` 继承列表中接入；纯计算逻辑优先放进 `core/`，依赖 Qt 的显示逻辑放进 `ui/`。
 
 运行测试与提交前检查：
 
