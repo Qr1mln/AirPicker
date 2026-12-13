@@ -14,7 +14,8 @@ flowchart TD
     E --> F[worker.start 开始抓帧]
     F --> G[_on_frame_ready 收到帧]
     G --> H[更新 latest_bgr 与 QPixmap]
-    H --> I[同步窗口宽高比与标题FPS]
-    J[设备拖拽或窗口移动] --> K[set_preview_paused 暂停/恢复抓帧]
+    H --> I[更新标题FPS]
+    J[设备拖拽或工具栏拖拽] --> K[set_preview_paused 暂停/恢复抓帧]
     L[disconnect_device] --> M[_stop_capture 停止线程]
+    N[帧源失败/恢复信号] --> O[记录画面源切换日志]
 ```

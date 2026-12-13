@@ -21,13 +21,18 @@ flowchart TD
     E --> F[读 dummy 字节与设备名]
     F --> G[读 codec_id 确认为 h264]
     G --> H[启动 _decode_loop 解码线程]
-    H --> I[读12字节包头]
+    H --> I[读12字节包头 超时容错继续等]
     I --> J{首字节高位为1?}
     J -- 是 session --> K[重置解码器 读宽高]
     J -- 否 frame --> L[读 payload 送 PyAV 解码]
     L --> M[得到 BGR 帧更新 _latest]
     M --> I
-    N[snapshot] --> O{首帧已到?}
+    I -- 连接中断 --> U[_reconnect 重建server/forward/socket 最多3次]
+    U -- 成功 --> I
+    U -- 失败 --> V[线程退出 snapshot 报错 上层回退 MINICAP]
+    N[snapshot] --> N0{解码线程存活?}
+    N0 -- 否 --> V
+    N0 -- 是 --> O{首帧已到?}
     O -- 否 --> P[等待最多2秒]
     O -- 是 --> Q[返回帧副本]
     R[close] --> S[停线程 结束server 清forward]
@@ -116,7 +121,13 @@ class ScrcpyStream:
         logger.info(f"[scrcpy] 视频流已启动（{self._device_name or '设备'}）")
 
     def snapshot(self) -> np.ndarray:
-        """返回最新一帧的副本；首帧未到时短暂等待，避免启动瞬间误报截图异常。"""
+        """返回最新一帧的副本；首帧未到时短暂等待，避免启动瞬间误报截图异常。
+
+        解码线程已退出时直接报错，让上层回退到 MINICAP，而不是一直返回旧帧
+        导致画面静默冻结（看到的是旧界面，点击坐标对不上当前界面）。
+        """
+        if self._thread is not None and not self._thread.is_alive():
+            raise ScrcpyStreamError("scrcpy 解码线程已停止")
         deadline = time.monotonic() + 2.0
         while time.monotonic() < deadline and not self._stop.is_set():
             with self._lock:
@@ -129,7 +140,16 @@ class ScrcpyStream:
     def close(self) -> None:
         """停止解码线程、结束设备端 server 并清理 adb forward。"""
         self._stop.set()
+        self._close_connection()
+        if self._thread is not None:
+            self._thread.join(timeout=2)
+        adb.run_quietly(self._base + ["shell", f"rm -f {REMOTE_SERVER}"])
+        logger.info("[scrcpy] 视频流已停止")
+
+    def _close_connection(self) -> None:
+        """关闭当前 socket / server 进程 / 日志句柄 / forward，供重连复用。"""
         sock = self._sock
+        self._sock = None
         if sock is not None:
             try:
                 sock.shutdown(socket.SHUT_RDWR)
@@ -139,9 +159,8 @@ class ScrcpyStream:
                 sock.close()
             except OSError:
                 pass
-        if self._thread is not None:
-            self._thread.join(timeout=2)
         proc = self._proc
+        self._proc = None
         if proc is not None and proc.poll() is None:
             proc.terminate()
             try:
@@ -155,8 +174,6 @@ class ScrcpyStream:
                 pass
             self._log_file = None
         adb.run_quietly(self._base + ["forward", "--remove", f"tcp:{self._port}"])
-        adb.run_quietly(self._base + ["shell", f"rm -f {REMOTE_SERVER}"])
-        logger.info("[scrcpy] 视频流已停止")
 
     # ---------- 启动阶段 ----------
 
@@ -241,10 +258,16 @@ class ScrcpyStream:
         raise ScrcpyStreamError(f"连接 scrcpy video socket 失败：{last_exc}{suffix}")
 
     @staticmethod
-    def _recv_exact(sock: socket.socket, size: int) -> bytes:
+    def _recv_exact(sock: socket.socket, size: int, tolerate_timeout: bool = False) -> bytes:
         buf = bytearray()
         while len(buf) < size:
-            chunk = sock.recv(size - len(buf))
+            try:
+                chunk = sock.recv(size - len(buf))
+            except socket.timeout:
+                if tolerate_timeout:
+                    # 画面静止时 scrcpy 可能长时间不发帧，继续等待而不是中断解码
+                    continue
+                raise
             if not chunk:
                 raise ScrcpyStreamError("scrcpy 视频连接已关闭")
             buf.extend(chunk)
@@ -259,28 +282,50 @@ class ScrcpyStream:
             return
         try:
             while not self._stop.is_set():
-                header = self._recv_exact(sock, 12)
-                if header[0] & 0x80:
-                    # session packet：u32 flags + u32 width + u32 height，无 payload
-                    width, height = struct.unpack(">II", header[4:12])
-                    logger.info(f"[scrcpy] 新视频会话：{width} x {height}")
-                    codec = av.CodecContext.create("h264", "r")
-                    continue
-                payload_size = struct.unpack(">I", header[8:12])[0]
-                if payload_size <= 0:
-                    continue
-                payload = self._recv_exact(sock, payload_size)
                 try:
-                    packets = codec.parse(payload)
-                    for packet in packets:
-                        for frame in codec.decode(packet):
-                            arr = frame.to_ndarray(format="bgr24")
-                            with self._lock:
-                                self._latest = arr
-                except av.AVError as exc:
-                    logger.debug(f"[scrcpy] 解码帧异常：{exc}")
-        except (ScrcpyStreamError, OSError) as exc:
-            if not self._stop.is_set():
-                logger.warning(f"[scrcpy] 视频流中断：{exc}")
+                    header = self._recv_exact(sock, 12, tolerate_timeout=True)
+                    if header[0] & 0x80:
+                        # session packet：u32 flags + u32 width + u32 height，无 payload
+                        width, height = struct.unpack(">II", header[4:12])
+                        logger.info(f"[scrcpy] 新视频会话：{width} x {height}")
+                        codec = av.CodecContext.create("h264", "r")
+                        continue
+                    payload_size = struct.unpack(">I", header[8:12])[0]
+                    if payload_size <= 0:
+                        continue
+                    payload = self._recv_exact(sock, payload_size, tolerate_timeout=True)
+                    try:
+                        packets = codec.parse(payload)
+                        for packet in packets:
+                            for frame in codec.decode(packet):
+                                arr = frame.to_ndarray(format="bgr24")
+                                with self._lock:
+                                    self._latest = arr
+                    except av.AVError as exc:
+                        logger.debug(f"[scrcpy] 解码帧异常：{exc}")
+                except (ScrcpyStreamError, OSError) as exc:
+                    if self._stop.is_set():
+                        return
+                    logger.warning(f"[scrcpy] 视频流中断：{exc}，尝试重连")
+                    if not self._reconnect():
+                        return
+                    sock = self._sock
         finally:
             logger.debug("[scrcpy] 解码线程结束")
+
+    def _reconnect(self) -> bool:
+        """重建 server / forward / socket；返回是否成功，失败交由上层回退 MINICAP。"""
+        for attempt in range(1, 4):
+            if self._stop.is_set():
+                return False
+            try:
+                self._close_connection()
+                self._forward()
+                self._launch_server()
+                self._connect_video()
+                logger.info(f"[scrcpy] 视频流已自动重连（第 {attempt} 次尝试）")
+                return True
+            except Exception as exc:
+                logger.warning(f"[scrcpy] 第 {attempt}/3 次重连失败：{exc}")
+                time.sleep(attempt)
+        return False

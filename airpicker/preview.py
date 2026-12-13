@@ -13,9 +13,10 @@ flowchart TD
     E --> F[worker.start 开始抓帧]
     F --> G[_on_frame_ready 收到帧]
     G --> H[更新 latest_bgr 与 QPixmap]
-    H --> I[同步窗口宽高比与标题FPS]
-    J[设备拖拽或窗口移动] --> K[set_preview_paused 暂停/恢复抓帧]
+    H --> I[更新标题FPS]
+    J[设备拖拽或工具栏拖拽] --> K[set_preview_paused 暂停/恢复抓帧]
     L[disconnect_device] --> M[_stop_capture 停止线程]
+    N[帧源失败/恢复信号] --> O[记录画面源切换日志]
 ```
 """
 from __future__ import annotations
@@ -62,6 +63,8 @@ class PreviewMixin:
             worker.capture_failed.connect(self._on_capture_failed)
             worker.device_waiting.connect(self._on_device_waiting)
             worker.device_recovered.connect(self._on_device_recovered)
+            worker.frame_source_failed.connect(self._on_frame_source_failed)
+            worker.frame_source_recovered.connect(self._on_frame_source_recovered)
             self._capture_worker = worker
             self._sync_view_params()
             worker.start()
@@ -89,7 +92,7 @@ class PreviewMixin:
             self._maybe_resume_preview()
 
     def _maybe_resume_preview(self) -> None:
-        if not self._toolbar_dragging and not self._window_moving:
+        if not self._toolbar_dragging:
             self.set_preview_paused(False)
 
     def _on_frame_ready(self, bgr, display, dpr: float) -> None:
@@ -98,8 +101,6 @@ class PreviewMixin:
             return
         self.latest_bgr = bgr
         self.screen.setPixmap(image_utils.to_pixmap(display, dpr))
-        h, w = bgr.shape[:2]
-        self._sync_window_aspect(w, h)
 
         self.frame_times.append(time.perf_counter())
         self.frame_times = self.frame_times[-20:]
@@ -113,6 +114,12 @@ class PreviewMixin:
 
     def _on_device_recovered(self) -> None:
         logger.info("[信息] 设备画面已恢复，继续预览")
+
+    def _on_frame_source_failed(self, detail: str) -> None:
+        logger.warning(f"[画面] 实时视频流中断，已回退 MINICAP 截图：{detail}")
+
+    def _on_frame_source_recovered(self) -> None:
+        logger.info("[画面] 实时视频流已恢复，切回视频流取帧")
 
     def _fps(self) -> int:
         if len(self.frame_times) < 2:

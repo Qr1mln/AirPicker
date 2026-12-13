@@ -21,13 +21,18 @@ flowchart TD
     E --> F[读 dummy 字节与设备名]
     F --> G[读 codec_id 确认为 h264]
     G --> H[启动 _decode_loop 解码线程]
-    H --> I[读12字节包头]
+    H --> I[读12字节包头 超时容错继续等]
     I --> J{首字节高位为1?}
     J -- 是 session --> K[重置解码器 读宽高]
     J -- 否 frame --> L[读 payload 送 PyAV 解码]
     L --> M[得到 BGR 帧更新 _latest]
     M --> I
-    N[snapshot] --> O{首帧已到?}
+    I -- 连接中断 --> U[_reconnect 重建server/forward/socket 最多3次]
+    U -- 成功 --> I
+    U -- 失败 --> V[线程退出 snapshot 报错 上层回退 MINICAP]
+    N[snapshot] --> N0{解码线程存活?}
+    N0 -- 否 --> V
+    N0 -- 是 --> O{首帧已到?}
     O -- 否 --> P[等待最多2秒]
     O -- 是 --> Q[返回帧副本]
     R[close] --> S[停线程 结束server 清forward]
