@@ -1,4 +1,4 @@
-# airpicker/window_geometry.py
+# airpicker/ui/window_geometry.py
 
 > 主窗口尺寸持久化 Mixin。窗口尺寸完全由用户拖拽决定，程序不校正窗口比例；拖面板分隔条改变画面区尺寸时同步给抓帧线程。
 

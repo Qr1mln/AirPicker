@@ -1,4 +1,4 @@
-# airpicker/settings.py
+# airpicker/core/settings.py
 
 > 应用设置持久化：config/settings.json。
 

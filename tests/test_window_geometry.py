@@ -2,7 +2,7 @@
 """窗口几何与画面缩放测试：窗口尺寸不校正，画面比例由 fit_frame 控制。"""
 import numpy as np
 
-import airpicker.window_geometry as wg
+import airpicker.ui.window_geometry as wg
 from airpicker.core.image_math import fit_frame
 
 
@@ -40,7 +40,7 @@ class TestScreenWidgetResizeSync:
         from PySide6.QtGui import QResizeEvent
         from PySide6.QtCore import QSize
         from PySide6.QtWidgets import QApplication, QWidget
-        from airpicker.screen_widget import ScreenWidget
+        from airpicker.ui.screen_widget import ScreenWidget
 
         QApplication.instance() or QApplication([])
         host = QWidget()

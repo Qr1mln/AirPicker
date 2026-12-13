@@ -1,4 +1,4 @@
-# airpicker/capture_worker.py
+# airpicker/ui/capture_worker.py
 
 > 后台抓帧线程：把阻塞的 device.snapshot() 移出 UI 线程。
 

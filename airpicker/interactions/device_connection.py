@@ -25,7 +25,7 @@ import logging
 
 from PySide6.QtCore import QThread, Signal
 
-from .. import settings as app_settings
+from ..core import settings as app_settings
 from ..services.device import (
     connect,
     device_screen_wh,

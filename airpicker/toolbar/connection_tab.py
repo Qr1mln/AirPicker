@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..connection import build_uri, merge_defaults
+from ..core.connection import build_uri, merge_defaults
 
 
 class ConnectionTab(QWidget):

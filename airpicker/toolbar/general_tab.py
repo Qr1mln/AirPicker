@@ -33,8 +33,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import screenshot_naming
-from ..constants import ROOT, SCREENSHOT_DIR
+from ..core import screenshot_naming
+from ..core.constants import ROOT, SCREENSHOT_DIR
 
 
 class GeneralTab(QWidget):

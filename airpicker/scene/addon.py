@@ -80,7 +80,7 @@ class SceneAddon(AutoLoopMixin, SceneStateMixin, QObject):
             return
         serial = ""
         try:
-            from airpicker.settings import get_connection, load_settings
+            from ..core.settings import get_connection, load_settings
             serial = str(get_connection(load_settings()).get("serial") or "")
         except Exception:
             pass

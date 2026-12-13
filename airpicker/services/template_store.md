@@ -1,4 +1,4 @@
-# airpicker/template_store.py
+# airpicker/services/template_store.py
 
 > 模板图片落盘、Airtest 代码生成与剪贴板写入。
 

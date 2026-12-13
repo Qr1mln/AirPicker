@@ -2,7 +2,7 @@
 """settings 模块测试：读取回退、字段校验与保存去重后的行为。"""
 import json
 
-import airpicker.settings as settings
+import airpicker.core.settings as settings
 from airpicker.core import settings_store
 
 

@@ -36,7 +36,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from ..constants import CONFIG_DIR
+from ..core.constants import CONFIG_DIR
 from ..core.settings_store import read_settings, write_settings
 
 CONFIG_PATH = CONFIG_DIR / "scene_settings.json"

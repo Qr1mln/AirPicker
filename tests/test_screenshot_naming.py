@@ -3,7 +3,7 @@
 from datetime import datetime
 from pathlib import Path
 
-from airpicker import screenshot_naming as sn
+from airpicker.core import screenshot_naming as sn
 
 
 class TestRenderName:

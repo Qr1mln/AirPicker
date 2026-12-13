@@ -15,7 +15,7 @@ flowchart TD
 """
 from __future__ import annotations
 
-from .constants import MAX_H, MAX_W
+from ..core.constants import MAX_H, MAX_W
 
 
 class WindowGeometryMixin:

@@ -36,7 +36,7 @@ from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QLabel
 
 from . import image_utils
-from .constants import MODE_GESTURE, MODE_PICK_COORD, MODE_SELECT, MODE_SWIPE
+from ..core.constants import MODE_GESTURE, MODE_PICK_COORD, MODE_SELECT, MODE_SWIPE
 
 if TYPE_CHECKING:
     from .main_window import MainWindow

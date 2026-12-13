@@ -10,7 +10,7 @@ flowchart TD
     C --> D[导出 ROOT 与 __version__]
 ```
 """
-from .constants import ROOT
+from .core.constants import ROOT
 
 __version__ = "0.1.0"
 

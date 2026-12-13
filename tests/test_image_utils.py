@@ -2,7 +2,7 @@
 """image_utils 测试：帧格式转换与显示缩放。"""
 import numpy as np
 
-from airpicker import image_utils
+from airpicker.ui import image_utils
 
 
 class TestToBgr:

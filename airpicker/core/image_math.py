@@ -23,7 +23,7 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from ..constants import DISPLAY_SHARPEN
+from .constants import DISPLAY_SHARPEN
 
 
 def to_bgr(raw) -> np.ndarray | None:

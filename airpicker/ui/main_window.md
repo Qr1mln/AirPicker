@@ -1,4 +1,4 @@
-# airpicker/main_window.py
+# airpicker/ui/main_window.py
 
 > 主窗口：装配工具栏、交互 Mixin 与场景扩展，自身只保留初始化与生命周期。
 

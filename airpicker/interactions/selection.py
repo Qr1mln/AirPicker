@@ -20,8 +20,10 @@ from __future__ import annotations
 
 from PySide6.QtCore import QPoint
 
-from .. import image_utils, settings, template_store
-from ..constants import MIN_SELECT
+from ..ui import image_utils
+from ..core import settings
+from ..services import template_store
+from ..core.constants import MIN_SELECT
 from ..services.device import device_screen_wh
 
 

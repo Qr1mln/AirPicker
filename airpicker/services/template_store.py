@@ -24,7 +24,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from .constants import PICS_DIR, SCRIPTS_DIR
+from ..core.constants import PICS_DIR, SCRIPTS_DIR
 
 logger = logging.getLogger(__name__)
 

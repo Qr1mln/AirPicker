@@ -27,7 +27,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from .. import image_utils, screenshot_naming, settings
+from ..ui import image_utils
+from ..core import screenshot_naming, settings
 
 logger = logging.getLogger(__name__)
 

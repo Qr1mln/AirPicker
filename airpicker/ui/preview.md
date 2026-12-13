@@ -1,4 +1,4 @@
-# airpicker/preview.py
+# airpicker/ui/preview.py
 
 > 主窗口预览能力 Mixin：抓帧线程生命周期、帧渲染与标题栏 FPS。
 

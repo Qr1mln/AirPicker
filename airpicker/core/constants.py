@@ -44,7 +44,7 @@ MODE_SWIPE = "swipe"            # 滑动命令：拖拽生成 swipe 代码（此
 TAP_SLOP = 6          # 鼠标位移小于该像素视为点击，否则视为滑动
 SWIPE_DURATION = 0.3  # 模拟滑动持续时间（秒）
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent  # core/ 下两层回到项目根
 CONFIG_DIR = ROOT / "config"      # 配置文件目录（settings.json / scene_settings.json）
 ASSETS_DIR = ROOT / "assets"      # 应用资源目录（图标等）
 LIBRARY_DIR = ROOT / "library"    # 第三方二进制依赖目录（scrcpy-server 等）

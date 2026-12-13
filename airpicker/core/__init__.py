@@ -21,7 +21,7 @@ flowchart TD
 from .action_spec import Action, dispatch_command, parse_actions
 from .image_math import fit_frame, to_bgr
 from .poco_tree import NodeInfo, connect_poco, dump_timed, iter_tree, node_info
-from .similarity import compare, extract_features, jaccard, match_scene
+from .similarity import compare, extract_features, jaccard, match_scene, rank_scenes
 
 __all__ = [
     "to_bgr", "fit_frame",

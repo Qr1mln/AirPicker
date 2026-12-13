@@ -1,4 +1,4 @@
-# airpicker/image_utils.py
+# airpicker/ui/image_utils.py
 
 > Qt 图像适配层：复用 core.image_math 的纯帧运算，提供 QPixmap 转换与坐标换算。
 

@@ -1,4 +1,4 @@
-# airpicker/constants.py
+# airpicker/core/constants.py
 
 > AirPicker 全局配置常量（连接参数见 config/settings.json 的 connection 段）。
 

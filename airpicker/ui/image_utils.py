@@ -20,7 +20,7 @@ import numpy as np
 from PySide6.QtCore import QPoint
 from PySide6.QtGui import QImage, QPixmap
 
-from .core.image_math import fit_frame, to_bgr
+from ..core.image_math import fit_frame, to_bgr
 
 __all__ = ["to_bgr", "fit_frame", "to_pixmap", "view_to_source", "source_to_view"]
 

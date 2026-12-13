@@ -38,7 +38,7 @@ import time
 from PySide6.QtCore import QThread, Signal
 
 from . import image_utils
-from .constants import CAPTURE_MAX_FAILURES, CAPTURE_RETRY_MS, FRAME_INTERVAL_MS
+from ..core.constants import CAPTURE_MAX_FAILURES, CAPTURE_RETRY_MS, FRAME_INTERVAL_MS
 
 FRAME_SOURCE_RETRY_SEC = 3.0  # 回退 MINICAP 后每隔多久重试一次 scrcpy 帧源
 

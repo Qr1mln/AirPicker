@@ -1,4 +1,4 @@
-# airpicker/connection.py
+# airpicker/core/connection.py
 
 > Android 连接协议：Airtest URI 的默认值与构建。
 

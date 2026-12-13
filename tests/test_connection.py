@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """connection 模块测试：默认值合并与 URI 构建。"""
-from airpicker.connection import (
+from airpicker.core.connection import (
     DEFAULT_CONNECTION,
     build_uri,
     merge_defaults,

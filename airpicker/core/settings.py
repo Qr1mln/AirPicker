@@ -22,7 +22,7 @@ from typing import Any
 
 from .connection import DEFAULT_CONNECTION, merge_defaults
 from .constants import CONFIG_DIR, PICS_DIR, ROOT, SCREENSHOT_DIR, SCRIPTS_DIR
-from .core.settings_store import read_settings, write_settings
+from .settings_store import read_settings, write_settings
 from .screenshot_naming import (
     DEFAULT_RANDOM_EXPR,
     DEFAULT_SEQUENCE_EXPR,

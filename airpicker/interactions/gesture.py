@@ -24,8 +24,9 @@ import logging
 
 from PySide6.QtCore import QPoint
 
-from .. import settings, template_store
-from ..constants import SWIPE_DURATION, TAP_SLOP
+from ..core import settings
+from ..services import template_store
+from ..core.constants import SWIPE_DURATION, TAP_SLOP
 
 logger = logging.getLogger(__name__)
 

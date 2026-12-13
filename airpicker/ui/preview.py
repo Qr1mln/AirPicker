@@ -26,9 +26,10 @@ import time
 
 from PySide6.QtCore import QTimer
 
-from . import image_utils, settings
+from . import image_utils
+from ..core import settings
 from .capture_worker import CaptureWorker
-from .constants import MODE_GESTURE
+from ..core.constants import MODE_GESTURE
 
 logger = logging.getLogger(__name__)
 

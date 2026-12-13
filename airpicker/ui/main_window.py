@@ -26,9 +26,9 @@ from PySide6.QtCore import QPoint, QTimer, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QVBoxLayout, QWidget
 
-from . import settings
-from .constants import APP_ICON, MAX_H, MAX_W, MODE_GESTURE
-from .interactions import (
+from ..core import settings
+from ..core.constants import APP_ICON, MAX_H, MAX_W, MODE_GESTURE
+from ..interactions import (
     CoordPickMixin,
     DeviceConnectionMixin,
     DeviceKeyMixin,
@@ -38,9 +38,9 @@ from .interactions import (
     SelectionMixin,
 )
 from .preview import PreviewMixin
-from .scene import SceneAddon
+from ..scene import SceneAddon
 from .screen_widget import ScreenWidget
-from .toolbar import FloatingToolbar, ToolbarSettingsDialog
+from ..toolbar import FloatingToolbar, ToolbarSettingsDialog
 from .window_geometry import WindowGeometryMixin
 
 logger = logging.getLogger(__name__)

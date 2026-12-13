@@ -1,4 +1,4 @@
-# airpicker/screen_widget.py
+# airpicker/ui/screen_widget.py
 
 > 实时投屏画面显示：模式化鼠标交互、框选、取点与实时坐标标签。
 

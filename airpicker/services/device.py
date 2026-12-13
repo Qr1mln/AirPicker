@@ -25,9 +25,9 @@ from __future__ import annotations
 
 import logging
 
-from .. import settings as app_settings
-from ..connection import build_uri as build_android_uri
-from ..constants import MAX_W, MINICAP_QUALITY, SCRCPY_SERVER, SCRCPY_VERSION
+from ..core import settings as app_settings
+from ..core.connection import build_uri as build_android_uri
+from ..core.constants import MAX_W, MINICAP_QUALITY, SCRCPY_SERVER, SCRCPY_VERSION
 from . import adb
 
 logger = logging.getLogger(__name__)

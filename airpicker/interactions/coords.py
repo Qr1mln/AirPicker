@@ -20,8 +20,9 @@ import logging
 
 from PySide6.QtCore import QPoint
 
-from .. import settings, template_store
-from ..constants import MODE_PICK_COORD
+from ..core import settings
+from ..services import template_store
+from ..core.constants import MODE_PICK_COORD
 
 logger = logging.getLogger(__name__)
 

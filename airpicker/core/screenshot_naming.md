@@ -1,4 +1,4 @@
-# airpicker/screenshot_naming.py
+# airpicker/core/screenshot_naming.py
 
 > 截图文件名表达式：随机 / 序号两种模式共用同一套占位符。
 
