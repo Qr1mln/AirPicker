@@ -8,9 +8,10 @@ flowchart TD
     A[begin_selection 框选开始] --> B[冻结当前帧 frozen_bgr]
     B --> C[update_selection 更新选区矩形]
     C --> D[finish_selection 松开鼠标]
-    D --> E[to_source 换算为原图坐标]
+    D --> E[to_source 换算为帧坐标]
     E --> F[从冻结帧裁剪区域]
     F --> G[save_template 保存模板图片]
+    H2[to_device] --> I2[帧坐标放大到设备原生坐标供触控/取点]
     G --> H[生成 Template 代码并复制]
     I[cancel_selection 右键] --> J[清空选区状态]
 ```
@@ -21,6 +22,7 @@ from PySide6.QtCore import QPoint
 
 from .. import image_utils, settings, template_store
 from ..constants import MIN_SELECT
+from ..services.device import device_screen_wh
 
 
 class SelectionMixin:
@@ -59,6 +61,46 @@ class SelectionMixin:
         return image_utils.view_to_source(
             pos, frame, self.screen.pixmap(), self.screen.width(), self.screen.height()
         )
+
+    def to_device(self, pos: QPoint) -> tuple[int, int]:
+        """换算成设备原生坐标：帧尺寸或方向变化时重新读取设备分辨率。"""
+        x, y = self.to_source(pos)
+        frame = self.frozen_bgr if self.frozen_bgr is not None else self.latest_bgr
+        if frame is None:
+            return x, y
+        frame_h, frame_w = frame.shape[:2]
+        if frame_w <= 0 or frame_h <= 0:
+            return x, y
+
+        frame_wh = (frame_w, frame_h)
+        native = getattr(self, "_screen_wh", None)
+        if getattr(self, "_device_frame_wh", None) != frame_wh:
+            self._device_frame_wh = frame_wh
+            device = getattr(self, "device", None)
+            if device is not None:
+                try:
+                    refreshed = device_screen_wh(device)
+                except Exception:
+                    refreshed = None
+                if refreshed:
+                    native = tuple(refreshed)
+                    self._screen_wh = native
+
+        if not native:
+            return x, y
+        dev_w, dev_h = int(native[0]), int(native[1])
+        if (
+            frame_w != frame_h
+            and dev_w != dev_h
+            and (dev_w > dev_h) != (frame_w > frame_h)
+        ):
+            dev_w, dev_h = dev_h, dev_w
+        self._screen_wh = (dev_w, dev_h)
+        if dev_w <= 0 or dev_h <= 0:
+            return x, y
+        dx = max(0, min(dev_w - 1, int(round(x / frame_w * dev_w))))
+        dy = max(0, min(dev_h - 1, int(round(y / frame_h * dev_h))))
+        return dx, dy
 
     def save_template(self) -> None:
         if self.frozen_bgr is None or self.drag_start is None or self.drag_end is None:

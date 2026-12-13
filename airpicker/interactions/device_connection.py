@@ -101,6 +101,7 @@ class DeviceConnectionMixin:
         self._stop_capture()
         self.latest_bgr = None
         self.frozen_bgr = None
+        self._device_frame_wh = None
         self.screen.setText("未连接设备\n请在设置中点击「连接设备」")
         self.setWindowTitle("AirPicker · 未连接设备")
         release_device(device)

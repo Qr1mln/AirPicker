@@ -1,46 +1,67 @@
 # -*- coding: utf-8 -*-
-"""主窗口的无边框子部件：天然浮于父窗口之上、随之移动/最小化，可鼠标拖拽。
+"""设备实时画面上的独立悬浮工具栏窗口。
+
+以 Qt.Tool 顶层窗口形式附着在主窗口上：不占用画面布局，始终位于画面上方，
+可鼠标拖拽；主窗口移动/缩放时按相对锚点跟随实时画面，而不是跟整个窗口。
 
 执行逻辑流程图：
 
 ```mermaid
 flowchart TD
     A[FloatingToolbar 构造] --> B[创建各 IconButton]
-    B --> C[绑定点击回调到 MainWindow]
-    C --> D[_apply_orientation 横竖排布]
-    E[mousePressEvent 拖拽开始] --> F[记录起点]
-    G[mouseMoveEvent] --> H[移动工具栏位置]
-    H --> I[_clamp_pos 约束在窗口内]
-    J[mouseReleaseEvent] --> K[结束拖拽]
+    B --> C[以 Qt.Tool 独立窗口显示并用 Signal 暴露点击]
+    C --> D[_apply_orientation 横竖排布并锚定画面右上角]
+    E[宿主 Move/Resize/Show] --> F[跟随实时画面重新锚定]
+    G[mouseMoveEvent] --> H[桌面坐标自由拖动并更新相对锚点]
+    I[set_docked True] --> J[插入实时画面布局顶部并禁用拖拽]
+    K[set_docked False] --> D
     L[_toggle_connection] --> M[发 connection_toggled]
-    N[_toggle_scene_panel] --> O[切换场景面板显隐]
+    N[_toggle_scene_panel] --> O[发 scene_clicked]
 ```
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QEvent, QPoint, Qt, Signal
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QBoxLayout, QFrame, QVBoxLayout, QWidget
 
 from .icon_button import IconButton, ToolbarSeparator
 
+_SCREEN_MARGIN = 20
+_MAX_WIDGET_WIDTH = 16_777_215
+_FLOATING_FLAGS = Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+
 
 class FloatingToolbar(QFrame):
-    """黑色面板 + 白色线性图标的可拖拽悬浮工具栏。"""
+    """黑色面板 + 白色线性图标的可拖拽独立窗口工具栏。"""
 
-    def __init__(self, parent: QWidget):
-        super().__init__(parent, Qt.FramelessWindowHint)
+    drag_state_changed = Signal(bool)
+    settings_clicked = Signal()
+    connection_toggled = Signal()
+    screenshot_clicked = Signal()
+    coord_clicked = Signal()
+    select_clicked = Signal()
+    swipe_clicked = Signal()
+    back_clicked = Signal()
+    home_clicked = Signal()
+    scene_clicked = Signal()
+
+    def __init__(
+        self,
+        host: QWidget,
+        screen_widget: QWidget | None = None,
+        dock_layout: QBoxLayout | None = None,
+    ):
+        super().__init__(host, _FLOATING_FLAGS)
+        self.setAttribute(Qt.WA_ShowWithoutActivating, True)
+        self._host = host
+        self._screen_widget = screen_widget or getattr(self._host, "centralWidget", lambda: None)()
+        self._dock_layout = dock_layout
+        self._docked = False
         self._drag_pos: QPoint | None = None
-        self.drag_state_changed = None
-        self.settings_clicked = None
-        self.connection_toggled = None
-        self.screenshot_clicked = None
-        self.coord_clicked = None
-        self.select_clicked = None
-        self.swipe_clicked = None
-        self.back_clicked = None
-        self.home_clicked = None
-        self.scene_clicked = None
         self._horizontal = False
+        self._anchor_offset = QPoint(-56 - _SCREEN_MARGIN, _SCREEN_MARGIN)
+
         self.setStyleSheet(
             "FloatingToolbar { background: #1e1e1e; border: 1px solid #3a3a3a; }"
         )
@@ -85,49 +106,112 @@ class FloatingToolbar(QFrame):
                 self._scene_btn = btn
             self._inner_layout.addWidget(btn)
         self._apply_orientation()
+        self._host.installEventFilter(self)
+
+    def eventFilter(self, obj, event) -> bool:
+        if obj is self._host:
+            if event.type() in (QEvent.Move, QEvent.Resize):
+                self.anchor_to_screen()
+                self.ensure_visible()
+            elif event.type() in (QEvent.Show, QEvent.ActivationChange):
+                self.ensure_visible()
+            elif event.type() == QEvent.Hide:
+                self.hide()
+        return super().eventFilter(obj, event)
+
+    def ensure_visible(self) -> None:
+        """宿主重新激活后自愈：恢复显示并清掉可能卡住的拖拽状态。"""
+        self.cancel_drag()
+        if self._docked or not self._host.isVisible() or self.isVisible():
+            return
+        self.show()
+        self.raise_()
+
+    def cancel_drag(self) -> None:
+        if self._drag_pos is None:
+            return
+        self._drag_pos = None
+        self.unsetCursor()
+        self.drag_state_changed.emit(False)
+
+    def _screen_top_right(self) -> QPoint:
+        anchor = self._screen_widget or self._host
+        return anchor.mapToGlobal(QPoint(anchor.width(), 0))
+
+    def anchor_to_screen(self) -> None:
+        """把工具栏锚定到实时画面右上角；保留用户拖出的相对偏移。"""
+        if self._docked:
+            return
+        top_right = self._screen_top_right()
+        target = top_right + self._anchor_offset
+        screen = QGuiApplication.screenAt(top_right)
+        if screen is not None:
+            geo = screen.availableGeometry()
+            target.setX(max(geo.left(), min(target.x(), geo.right() - self.width())))
+            target.setY(max(geo.top(), min(target.y(), geo.bottom() - self.height())))
+        self.move(target)
+
+    def _sync_anchor_from_position(self) -> None:
+        self._anchor_offset = self.pos() - self._screen_top_right()
 
     def _toggle_connection(self) -> None:
-        if self.connection_toggled:
-            self.connection_toggled()
+        self.connection_toggled.emit()
 
     def set_connected(self, connected: bool) -> None:
         """根据连接状态切换按钮图标：已连接显示断开，未连接显示连接。"""
         self._connect_btn.set_kind("disconnect" if connected else "connect")
 
     def _go_back(self) -> None:
-        if self.back_clicked:
-            self.back_clicked()
+        self.back_clicked.emit()
 
     def _go_home(self) -> None:
-        if self.home_clicked:
-            self.home_clicked()
+        self.home_clicked.emit()
 
     def _capture_screenshot(self) -> None:
-        if self.screenshot_clicked:
-            self.screenshot_clicked()
+        self.screenshot_clicked.emit()
 
     def _open_settings(self) -> None:
-        if self.settings_clicked:
-            self.settings_clicked()
+        self.settings_clicked.emit()
 
     def _select_template(self) -> None:
-        if self.select_clicked:
-            self.select_clicked()
+        self.select_clicked.emit()
 
     def _pick_coord(self) -> None:
-        if self.coord_clicked:
-            self.coord_clicked()
+        self.coord_clicked.emit()
 
     def _start_swipe(self) -> None:
-        if self.swipe_clicked:
-            self.swipe_clicked()
+        self.swipe_clicked.emit()
 
     def _toggle_scene_panel(self) -> None:
-        if self.scene_clicked:
-            self.scene_clicked()
+        self.scene_clicked.emit()
 
     def set_scene_active(self, active: bool) -> None:
         self._scene_btn.set_active(active)
+
+    def is_docked(self) -> bool:
+        return self._docked
+
+    def set_docked(self, docked: bool) -> None:
+        """在独立悬浮窗口与“固定到实时画面上方”之间切换。"""
+        docked = bool(docked) and self._dock_layout is not None
+        if self._docked == docked:
+            return
+        self._docked = docked
+        if docked:
+            self._horizontal = True
+            self.setWindowFlags(Qt.Widget)
+            parent = self._dock_layout.parentWidget() or self._host
+            self.setParent(parent)
+            self._dock_layout.insertWidget(0, self)
+        else:
+            if self._dock_layout.indexOf(self) >= 0:
+                self._dock_layout.removeWidget(self)
+            self.setParent(self._host)
+            self.setWindowFlags(_FLOATING_FLAGS)
+            self.setAttribute(Qt.WA_ShowWithoutActivating, True)
+        self._apply_orientation()
+        self.show()
+        self.raise_()
 
     def is_horizontal(self) -> bool:
         return self._horizontal
@@ -142,41 +226,35 @@ class FloatingToolbar(QFrame):
         self._separator.set_horizontal(self._horizontal)
         if self._horizontal:
             self._inner_layout.setDirection(QBoxLayout.LeftToRight)
-            self.setFixedSize(432, 60)
+            if self._docked:
+                self.setMinimumWidth(0)
+                self.setMaximumWidth(_MAX_WIDGET_WIDTH)
+                self.setFixedHeight(60)
+            else:
+                self.setFixedSize(432, 60)
         else:
             self._inner_layout.setDirection(QBoxLayout.TopToBottom)
             self.setFixedSize(56, 476)
-
-    def _clamp_pos(self, pos: QPoint) -> QPoint:
-        parent = self.parentWidget()
-        if parent is None:
-            return pos
-        dock_w = getattr(parent, "_right_dock_width", 0) or 0
-        available_w = max(self.width(), parent.width() - dock_w)
-        x = max(0, min(pos.x(), available_w - self.width()))
-        y = max(0, min(pos.y(), parent.height() - self.height()))
-        return QPoint(x, y)
-
-    def constrain_to_window(self) -> None:
-        target = self._clamp_pos(self.pos())
-        if target != self.pos():
-            self.move(target)
-        self.raise_()
+        self._anchor_offset.setX(-self.width() - _SCREEN_MARGIN)
+        self.anchor_to_screen()
 
     def mousePressEvent(self, event) -> None:
+        if self._docked:
+            return
         if event.button() == Qt.LeftButton:
             self._drag_pos = event.globalPosition().toPoint() - self.pos()
             self.setCursor(Qt.ClosedHandCursor)
-            if self.drag_state_changed:
-                self.drag_state_changed(True)
+            self.drag_state_changed.emit(True)
 
     def mouseMoveEvent(self, event) -> None:
         if self._drag_pos is not None:
-            self.move(self._clamp_pos(event.globalPosition().toPoint() - self._drag_pos))
+            self.move(event.globalPosition().toPoint() - self._drag_pos)
 
     def mouseReleaseEvent(self, event) -> None:
+        if self._docked:
+            return
         if event.button() == Qt.LeftButton:
-            self._drag_pos = None
-            self.unsetCursor()
-            if self.drag_state_changed:
-                self.drag_state_changed(False)
+            was_dragging = self._drag_pos is not None
+            self.cancel_drag()
+            if was_dragging:
+                self._sync_anchor_from_position()

@@ -13,6 +13,7 @@ flowchart TD
     D -- 成功 --> E[与默认值合并]
     E --> F[_normalize 回调逐字段校验]
     F --> G[返回兜底后的配置]
-    H[write_settings 写入配置] --> I[原子写入临时文件]
-    I --> J[替换目标文件]
+    H[write_settings 写入配置] --> I[写入同目录临时文件]
+    I --> J[os.replace 原子替换目标文件]
+    J --> K[失败清理临时文件并记日志]
 ```

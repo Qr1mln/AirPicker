@@ -54,6 +54,7 @@ class GeneralTab(QWidget):
         tpl_expr: str = 'Template(r"{path}", record_pos=({rx}, {ry}), resolution=({rw}, {rh}))',
         swipe_expr: str = "swipe(({x1}, {y1}), ({x2}, {y2}))",
         lock_ratio: bool = True,
+        docked: bool = False,
         parent: QWidget | None = None,
     ):
         super().__init__(parent)
@@ -66,9 +67,11 @@ class GeneralTab(QWidget):
         form.setVerticalSpacing(10)
 
         self.combo = QComboBox()
-        self.combo.addItem("竖向", False)
-        self.combo.addItem("横向", True)
-        self.combo.setCurrentIndex(1 if horizontal else 0)
+        self.combo.addItem("竖向悬浮", "vertical")
+        self.combo.addItem("横向悬浮", "horizontal")
+        self.combo.addItem("固定到画面上方", "docked")
+        mode = "docked" if docked else ("horizontal" if horizontal else "vertical")
+        self.combo.setCurrentIndex(max(0, self.combo.findData(mode)))
         form.addRow("工具栏排列", self.combo)
 
         self.aspect_check = QCheckBox("设备画面保持宽高比（取消则拉伸填满画面区）")
@@ -207,7 +210,10 @@ class GeneralTab(QWidget):
         self._update_previews()
 
     def is_horizontal(self) -> bool:
-        return bool(self.combo.currentData())
+        return self.combo.currentData() in ("horizontal", "docked")
+
+    def is_docked(self) -> bool:
+        return self.combo.currentData() == "docked"
 
     def _browse(self, target: QLineEdit, title: str) -> None:
         start = target.text().strip()

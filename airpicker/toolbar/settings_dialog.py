@@ -56,6 +56,7 @@ class ToolbarSettingsDialog(QDialog):
         can_disconnect: bool = False,
         auto_connect: bool = False,
         connection: dict | None = None,
+        docked: bool = False,
         parent: QWidget | None = None,
     ):
         super().__init__(parent)
@@ -70,6 +71,7 @@ class ToolbarSettingsDialog(QDialog):
             horizontal, resource_dir, screenshot_dir, screenshot_name_mode,
             screenshot_random_expr, screenshot_seq_expr, screenshot_seq_next,
             project_dir, coord_expr, tpl_expr, swipe_expr, lock_ratio,
+            docked=docked,
         )
 
         self.connect_requested = self._conn_tab.connect_requested
@@ -102,6 +104,9 @@ class ToolbarSettingsDialog(QDialog):
 
     def is_horizontal(self) -> bool:
         return self._general_tab.is_horizontal()
+
+    def is_docked(self) -> bool:
+        return self._general_tab.is_docked()
 
     def set_connection_status(
         self, status: str, can_connect: bool, can_disconnect: bool

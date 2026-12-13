@@ -13,8 +13,8 @@ flowchart TD
     D --> G[update_gesture 跟随移动]
     G --> H{移动距离超阈值?}
     H -- 否 --> I[finish_gesture 视为点击]
-    I --> J[_tap_device 下发点击]
-    H -- 是 --> K[_swipe_device 下发滑动]
+    I --> J[_tap_device 按设备原生坐标下发点击]
+    H -- 是 --> K[_swipe_device 按设备原生坐标下发滑动]
     L[右键取消] --> M[cancel 清理状态]
 ```
 """
@@ -50,8 +50,8 @@ class GestureMixin:
             return
         start = self.gesture_start
         self.cancel_gesture()
-        x1, y1 = self.to_source(start)
-        x2, y2 = self.to_source(pos)
+        x1, y1 = self.to_device(start)
+        x2, y2 = self.to_device(pos)
         expr = settings.get_swipe_expr(settings.load_settings())
         template_store.copy_swipe(x1, y1, x2, y2, expr)
         self.reset_interaction_mode()
@@ -80,9 +80,9 @@ class GestureMixin:
         start = self.gesture_start
         self.cancel_gesture()
         if (pos - start).manhattanLength() < TAP_SLOP:
-            self._tap_device(self.to_source(start))
+            self._tap_device(self.to_device(start))
         else:
-            self._swipe_device(self.to_source(start), self.to_source(pos))
+            self._swipe_device(self.to_device(start), self.to_device(pos))
 
     def cancel_gesture(self) -> None:
         self.gesturing = False

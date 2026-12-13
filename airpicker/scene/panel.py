@@ -203,8 +203,33 @@ class ScenePanel(SceneCardsMixin, SceneEditorMixin, QObject):
     def any_visible(self) -> bool:
         return any(not dock.isHidden() for dock in self._docks)
 
+    def all_visible(self) -> bool:
+        return bool(self._docks) and all(not dock.isHidden() for dock in self._docks)
+
     def set_visible_all(self, visible: bool) -> None:
         for dock in self._docks:
+            dock.setVisible(bool(visible))
+
+    @staticmethod
+    def _dock_object_name(key: str) -> str | None:
+        return {
+            "scene_config_visible": "sceneConfigDock",
+            "scene_log_visible": "sceneLogDock",
+        }.get(key)
+
+    def _dock_for(self, key: str) -> QDockWidget | None:
+        object_name = self._dock_object_name(key)
+        if object_name is None:
+            return None
+        return next((dock for dock in self._docks if dock.objectName() == object_name), None)
+
+    def dock_visible(self, key: str) -> bool:
+        dock = self._dock_for(key)
+        return dock is not None and not dock.isHidden()
+
+    def set_dock_visible(self, key: str, visible: bool) -> None:
+        dock = self._dock_for(key)
+        if dock is not None:
             dock.setVisible(bool(visible))
 
     def scenes(self) -> list[dict]:

@@ -43,10 +43,10 @@ def to_bgr(raw) -> np.ndarray | None:
 def fit_frame(
     arr: np.ndarray, view_w: int, view_h: int, dpr: float, keep_ratio: bool = True
 ) -> np.ndarray:
-    """按显示区域缩放并可选锐化，始终填满画面区。
+    """按显示区域缩放并可选锐化。
 
-    keep_ratio=True 时等比放大或缩小到画面区可容纳的最大尺寸（配合窗口按比例
-    校正即可铺满，不留黑边）；keep_ratio=False 时直接拉伸铺满。
+    keep_ratio=True 时等比缩放到画面区可容纳的最大尺寸，比例不一致处留黑边；
+    keep_ratio=False 时直接拉伸铺满画面区（画面会变形）。
     """
     h, w = arr.shape[:2]
     if keep_ratio:

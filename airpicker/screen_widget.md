@@ -6,7 +6,8 @@
 
 ```mermaid
 flowchart TD
-    A[ScreenWidget 显示画面] --> B[mousePressEvent 鼠标按下]
+    A[ScreenWidget 显示画面] --> Z[拖面板分隔条 画面区尺寸变化] --> Z1[_sync_view_params 同步给抓帧线程]
+    A --> B[mousePressEvent 鼠标按下]
     B --> C{interaction_mode}
     C -- pick_coord --> D[pick_coord 取点]
     C -- select --> E[begin_selection 框选]

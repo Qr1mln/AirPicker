@@ -295,7 +295,7 @@ Template(r"{path}", record_pos=({rx}, {ry}), resolution=({rw}, {rh}))
 | 坐标回写表达式 | 变量 `{x}` `{y}` |
 | 模板回写表达式 | 变量 `{path}` `{name}` `{rx}` `{ry}` `{rw}` `{rh}` |
 | 滑动回写表达式 | 变量 `{x1}` `{y1}` `{x2}` `{y2}` |
-| 锁定画面比例 | 缩放窗口时是否按设备比例联动宽高 |
+| 锁定画面比例 | 画面在显示区内等比缩放（比例不符处留黑边）；取消则拉伸填满画面区 |
 | 窗口大小 | 自动记忆，下次启动恢复 |
 
 所有设置保存到 `config/settings.json`，文件缺失或损坏时自动回退默认值。
@@ -417,7 +417,7 @@ Android:///?cap_method=JAVACAP&touch_method=MINITOUCH
 
 ### 设备断开时日志刷屏
 
-关闭模拟器 / 断开设备后不再逐帧打印「截图异常」：首次异常提示一次，连续失败 3 次即暂停预览，之后每 2 秒静默探测设备，恢复后自动继续。关闭 AirPicker 窗口时所有定时器立即停止。
+关闭模拟器 / 断开设备后不再逐帧打印「截图异常」：首次异常提示一次，连续失败 3 次即暂停预览，之后每 2 秒静默探测设备，恢复后自动继续。
 
 ### 剪贴板失败
 
@@ -433,8 +433,13 @@ AirPicker/
 ├── config/                             配置目录
 │   ├── settings.json                   界面与路径设置
 │   ├── scene_settings.json             场景匹配设置
-│   ├── scenes/                         场景配置（名称/基准控件树/动作）
-│   └── dumps/                          控件树 dump 基准库
+│   ├── scenes/                         场景目录（每个场景自包含）
+│   │   └── NNN/                        001/、002/ …
+│   │       ├── scene.json              名称与特征描述
+│   │       ├── image.png               预览图（可选）
+│   │       ├── dump.json               Poco 控件树基准（可选）
+│   │       └── action.py               动作代码（可选）
+│   └── dumps/                          历史控件树 dump 资料（不参与场景加载）
 ├── pyproject.toml / uv.lock             uv 项目元数据与锁定依赖
 ├── airpicker/                           Python 包
 │   ├── __main__.py                     启动入口（python -m airpicker）
@@ -445,7 +450,7 @@ AirPicker/
 │   ├── template_store.py               模板保存与剪贴板
 │   ├── screen_widget.py                投屏控件
 │   ├── preview.py                      主窗口预览 Mixin（抓帧 / 渲染 / FPS）
-│   ├── window_geometry.py              主窗口尺寸比例 Mixin
+│   ├── window_geometry.py              初始窗口尺寸工具（首次连接按设备比例）
 │   ├── core/                           纯逻辑层（无 Qt）：帧数学 / Poco 树 / 相似度 / 动作解析 / 设置存储
 │   ├── services/                       服务层：设备连接、ADB 自愈、后台线程基类
 │   ├── interactions/                   交互 Mixin（模式 / 手势 / 框选 / 取点 / 按键 / 截图）
@@ -469,7 +474,7 @@ AirPicker/
 
 - `airpicker/core/`：纯逻辑层，不依赖 Qt，可直接单测（帧数学、Poco 节点解析、Jaccard 相似度、动作语法、设置文件读写）；
 - `airpicker/services/`：设备连接、ADB 自愈与后台线程基类；
-- `airpicker/main_window.py`：主窗口只负责装配与生命周期，预览 / 尺寸比例 / 交互分别由 `preview.py`、`window_geometry.py`、`interactions/` 的 Mixin 提供；
+- `airpicker/main_window.py`：主窗口只负责装配与生命周期，预览 / 交互分别由 `preview.py`、`interactions/` 的 Mixin 提供；窗口尺寸由用户拖拽决定、自动记忆，画面比例由 `fit_frame` 控制；
 - `airpicker/toolbar/`：悬浮工具栏 UI 与设置弹窗；
 - `airpicker/scene/`：场景匹配扩展（通过 `SceneAddon` 挂载，不侵入主窗口）；
 - `tests/`：单元测试（覆盖连接参数、设置持久化、命名表达式、动作解析、控件树匹配等纯逻辑模块）。

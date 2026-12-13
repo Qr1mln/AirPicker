@@ -9,8 +9,8 @@ flowchart TD
     B --> C[渲染自动连接开关]
     C --> D[渲染基础连接参数与 URI 预览]
     E[set_connection_status] --> F[更新状态文本与按钮]
-    G[_on_connection_changed] --> H[生成 URI 并回写配置]
-    K[_on_auto_connect_changed] --> L[保存自动连接开关]
+    G[_sync_uri_preview] --> H[仅刷新 URI 预览]
+    K[设置弹窗确认] --> L[由 main_window 统一批量保存]
 ```
 """
 from __future__ import annotations
@@ -29,8 +29,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import settings
-from ..connection import DEFAULT_CONNECTION, build_uri
+from ..connection import build_uri, merge_defaults
 
 
 class ConnectionTab(QWidget):
@@ -49,7 +48,7 @@ class ConnectionTab(QWidget):
         parent: QWidget | None = None,
     ):
         super().__init__(parent)
-        conn_cfg = {**DEFAULT_CONNECTION, **(connection or {})}
+        conn_cfg = merge_defaults(connection)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(12)
@@ -73,7 +72,6 @@ class ConnectionTab(QWidget):
         conn_layout.addLayout(conn_row)
         self.auto_connect_check = QCheckBox("启动界面加载完成后自动连接设备")
         self.auto_connect_check.setChecked(bool(auto_connect))
-        self.auto_connect_check.stateChanged.connect(self._on_auto_connect_changed)
         conn_layout.addWidget(self.auto_connect_check)
         outer.addWidget(conn_group)
 
@@ -120,9 +118,9 @@ class ConnectionTab(QWidget):
         outer.addStretch(1)
 
         for widget in (self.serial_edit, self.host_edit, self.adb_path_edit):
-            widget.textChanged.connect(self._on_connection_changed)
-        self.port_spin.valueChanged.connect(self._on_connection_changed)
-        self._on_connection_changed()
+            widget.textChanged.connect(self._sync_uri_preview)
+        self.port_spin.valueChanged.connect(self._sync_uri_preview)
+        self._sync_uri_preview()
 
     def set_connection_status(
         self, status: str, can_connect: bool, can_disconnect: bool
@@ -130,9 +128,6 @@ class ConnectionTab(QWidget):
         self.conn_status.setText(f"状态：{status}")
         self.conn_button.setEnabled(bool(can_connect))
         self.disconnect_button.setEnabled(bool(can_disconnect))
-
-    def _on_auto_connect_changed(self, state: int) -> None:
-        settings.save_auto_connect(bool(state))
 
     def auto_connect(self) -> bool:
         return self.auto_connect_check.isChecked()
@@ -145,7 +140,5 @@ class ConnectionTab(QWidget):
             "adb_path": self.adb_path_edit.text().strip(),
         }
 
-    def _on_connection_changed(self) -> None:
-        cfg = self.connection()
-        self.uri_preview.setText(build_uri(cfg))
-        settings.save_connection(cfg)
+    def _sync_uri_preview(self) -> None:
+        self.uri_preview.setText(build_uri(self.connection()))

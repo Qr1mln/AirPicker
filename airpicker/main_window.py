@@ -14,7 +14,7 @@ flowchart TD
     G -- 是 --> H[记录连接成功日志]
     G -- 否 --> I[提示未连接 可设置中连接]
     J[open_toolbar_settings] --> K[弹出设置窗并回写各项配置]
-    L[closeEvent] --> M[标记关闭并保存窗口状态]
+    L[关闭程序时] --> M[标记关闭并保存窗口状态]
 ```
 """
 from __future__ import annotations
@@ -22,9 +22,9 @@ from __future__ import annotations
 import logging
 
 import numpy as np
-from PySide6.QtCore import QPoint, Signal
+from PySide6.QtCore import QPoint, QTimer, Signal
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QDialog, QMainWindow
+from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QVBoxLayout, QWidget
 
 from . import settings
 from .constants import APP_ICON, MAX_H, MAX_W, MODE_GESTURE
@@ -80,9 +80,8 @@ class MainWindow(
         self._closing = False
         self._capture_worker = None
         self._toolbar_dragging = False
-        self._window_moving = False
         self._screen_wh = tuple(screen_wh) if screen_wh else None
-        self._resizing_aspect = False
+        self._device_frame_wh: tuple[int, int] | None = None
         self.interaction_mode = MODE_GESTURE
         self.cursor_pos: QPoint | None = None
 
@@ -92,7 +91,12 @@ class MainWindow(
         self.setWindowTitle("AirPicker · 未连接设备" if device is None else "AirPicker")
         self.setWindowIcon(QIcon(str(APP_ICON)))
         self.screen = ScreenWidget(self)
-        self.setCentralWidget(self.screen)
+        self._screen_host = QWidget(self)
+        self._screen_layout = QVBoxLayout(self._screen_host)
+        self._screen_layout.setContentsMargins(0, 0, 0, 0)
+        self._screen_layout.setSpacing(0)
+        self._screen_layout.addWidget(self.screen)
+        self.setCentralWidget(self._screen_host)
         if device is None:
             self.screen.setText("未连接设备\n请在设置中点击「连接设备」")
         saved_size = settings.get_window_size(cur_settings)
@@ -104,21 +108,23 @@ class MainWindow(
         else:
             self.resize(MAX_W, MAX_H)
 
-        self.toolbar = FloatingToolbar(self)
-        self.toolbar.set_horizontal(settings.get_toolbar_horizontal(cur_settings))
-        self.toolbar.drag_state_changed = self.set_toolbar_dragging
-        self.toolbar.settings_clicked = self.open_toolbar_settings
-        self.toolbar.connection_toggled = self.toggle_connection
+        docked = settings.get_toolbar_docked(cur_settings)
+        horizontal = True if docked else settings.get_toolbar_horizontal(cur_settings)
+        self.toolbar = FloatingToolbar(self, self.screen, self._screen_layout)
+        self.toolbar.set_horizontal(horizontal)
+        self.toolbar.set_docked(docked)
+        self.toolbar.drag_state_changed.connect(self.set_toolbar_dragging)
+        self.toolbar.settings_clicked.connect(self.open_toolbar_settings)
+        self.toolbar.connection_toggled.connect(self.toggle_connection)
         self.connectionStateChanged.connect(self._on_connection_state_for_toolbar)
-        self.toolbar.screenshot_clicked = self.capture_screenshot
-        self.toolbar.select_clicked = self.start_select_mode
-        self.toolbar.coord_clicked = self.start_pick_coord
-        self.toolbar.swipe_clicked = self.start_swipe_mode
-        self.toolbar.back_clicked = self.device_back
-        self.toolbar.home_clicked = self.device_home
+        self.toolbar.screenshot_clicked.connect(self.capture_screenshot)
+        self.toolbar.select_clicked.connect(self.start_select_mode)
+        self.toolbar.coord_clicked.connect(self.start_pick_coord)
+        self.toolbar.swipe_clicked.connect(self.start_swipe_mode)
+        self.toolbar.back_clicked.connect(self.device_back)
+        self.toolbar.home_clicked.connect(self.device_home)
 
         self.scene_addon = SceneAddon(self)
-        self._init_window_timers()
 
         if device is not None:
             method = getattr(getattr(device, "screen_proxy", None), "method_name", "MINICAP")
@@ -148,7 +154,8 @@ class MainWindow(
             self.can_disconnect,
             settings.get_auto_connect(cur),
             settings.get_connection(cur),
-            self,
+            docked=settings.get_toolbar_docked(cur),
+            parent=self,
         )
         dialog.connect_requested.connect(self.connect_device)
         dialog.disconnect_requested.connect(self.disconnect_device)
@@ -157,39 +164,47 @@ class MainWindow(
             accepted = dialog.exec() == QDialog.Accepted
         finally:
             self.connectionStateChanged.disconnect(dialog.set_connection_status)
+            self.toolbar.ensure_visible()
         if accepted:
             horizontal = dialog.is_horizontal()
-            self.toolbar.set_horizontal(horizontal)
-            settings.save_toolbar_horizontal(horizontal)
-            settings.save_auto_connect(dialog.auto_connect())
-            settings.save_connection(dialog.connection())
-            settings.save_resource_dir(dialog.resource_dir())
-            settings.save_screenshot_dir(dialog.screenshot_dir())
-            settings.save_screenshot_name_mode(dialog.screenshot_name_mode())
-            settings.save_screenshot_random_expr(dialog.screenshot_random_expr())
-            settings.save_screenshot_seq_expr(dialog.screenshot_seq_expr())
-            settings.save_screenshot_seq_next(dialog.screenshot_seq_next())
-            settings.save_project_dir(dialog.project_dir())
-            settings.save_coord_expr(dialog.coord_expr())
-            settings.save_tpl_expr(dialog.tpl_expr())
-            settings.save_swipe_expr(dialog.swipe_expr())
+            docked = dialog.is_docked()
             lock_ratio = dialog.lock_ratio()
-            settings.save_lock_ratio(lock_ratio)
+            settings.save_settings({
+                "toolbar": {"horizontal": horizontal, "docked": docked},
+                "auto_connect": dialog.auto_connect(),
+                "connection": dialog.connection(),
+                "resource_dir": dialog.resource_dir(),
+                "screenshot_dir": dialog.screenshot_dir(),
+                "screenshot_name_mode": dialog.screenshot_name_mode(),
+                "screenshot_random_expr": dialog.screenshot_random_expr(),
+                "screenshot_seq_expr": dialog.screenshot_seq_expr(),
+                "screenshot_seq_next": dialog.screenshot_seq_next(),
+                "project_dir": dialog.project_dir(),
+                "coord_expr": dialog.coord_expr(),
+                "tpl_expr": dialog.tpl_expr(),
+                "swipe_expr": dialog.swipe_expr(),
+                "lock_ratio": lock_ratio,
+            })
+            self.toolbar.set_docked(docked)
+            self.toolbar.set_horizontal(horizontal)
             self._lock_ratio = lock_ratio
             self._sync_view_params()
-            if lock_ratio:
-                self._apply_aspect_ratio()
-            if horizontal:
-                self.toolbar.move(self.width() - self.toolbar.width() - 20, 60)
-            self.toolbar.constrain_to_window()
 
     def closeEvent(self, event) -> None:
         self._closing = True
         self._preview_started = False
-        self._move_resume_timer.stop()
-        self._aspect_timer.stop()
         self._stop_capture()
-        if self._connect_worker is not None:
-            self._connect_worker.requestInterruption()
+        worker = self._connect_worker
+        if worker is not None:
+            worker.requestInterruption()
+            worker.wait(2000)
+        if self.device is not None:
+            self.disconnect_device()
+        toolbar = getattr(self, "toolbar", None)
+        if toolbar is not None:
+            toolbar.close()
         settings.save_window_size(max(1, self.width()), max(1, self.height()))
         super().closeEvent(event)
+        app = QApplication.instance()
+        if app is not None:
+            QTimer.singleShot(0, app.quit)

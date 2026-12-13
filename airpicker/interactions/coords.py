@@ -37,7 +37,7 @@ class CoordPickMixin:
         self.reset_interaction_mode()
 
     def pick_coord(self, pos: QPoint) -> None:
-        x, y = self.to_source(pos)
+        x, y = self.to_device(pos)
         expr = settings.get_coord_expr(settings.load_settings())
         text = expr.replace("{x}", str(x)).replace("{y}", str(y))
         logger.info(f"[坐标] {text}")

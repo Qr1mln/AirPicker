@@ -1,18 +1,18 @@
 # airpicker/toolbar/widget.py
 
-> 主窗口的无边框子部件：天然浮于父窗口之上、随之移动/最小化，可鼠标拖拽。
+> 设备实时画面上的独立悬浮工具栏窗口：Qt.Tool 顶层窗口，按画面锚点跟随主窗口，可拖拽。
 
 ## 执行逻辑流程图
 
 ```mermaid
 flowchart TD
     A[FloatingToolbar 构造] --> B[创建各 IconButton]
-    B --> C[绑定点击回调到 MainWindow]
-    C --> D[_apply_orientation 横竖排布]
-    E[mousePressEvent 拖拽开始] --> F[记录起点]
-    G[mouseMoveEvent] --> H[移动工具栏位置]
-    H --> I[_clamp_pos 约束在窗口内]
-    J[mouseReleaseEvent] --> K[结束拖拽]
+    B --> C[以 Qt.Tool 独立窗口显示并用 Signal 暴露点击]
+    C --> D[_apply_orientation 横竖排布并锚定画面右上角]
+    E[宿主 Move/Resize/Show] --> F[跟随实时画面重新锚定]
+    G[mouseMoveEvent] --> H[桌面坐标自由拖动并更新相对锚点]
+    I[set_docked True] --> J[插入实时画面布局顶部并禁用拖拽]
+    K[set_docked False] --> D
     L[_toggle_connection] --> M[发 connection_toggled]
-    N[_toggle_scene_panel] --> O[切换场景面板显隐]
+    N[_toggle_scene_panel] --> O[发 scene_clicked]
 ```

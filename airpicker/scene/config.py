@@ -1,7 +1,15 @@
 # -*- coding: utf-8 -*-
-"""场景模块独立配置：读写 config/scene_settings.json 与 config/scenes/*.json。
+"""场景模块独立配置：读写 config/scene_settings.json 与 config/scenes/NNN/。
 
-场景以 Poco 控件树作为匹配基准（字段 tree），不再使用截图 / 文本关键词特征。
+每个场景自包含在一个编号目录内：
+
+    config/scenes/001/scene.json   名称、特征描述等元数据
+    config/scenes/001/image.png    预览图（可选）
+    config/scenes/001/dump.json    Poco 控件树基准（可选）
+    config/scenes/001/action.py    动作代码（可选）
+
+内存中的场景字典保持 {name, feature, image, tree, action, _file} 结构：
+image 由 image.png 转成 data URL，tree 由 dump.json 载入，action 由 action.py 载入。
 
 
 执行逻辑流程图：
@@ -9,14 +17,14 @@
 ```mermaid
 flowchart TD
     A[load 读取场景设置] --> B[_normalize 校验字段]
-    B --> C[load_scenes 遍历 scenes 目录]
-    C --> D[读取每个场景 JSON]
-    D --> E[decode_image 还原缩略图]
-    E --> F[parse_desc 解析场景描述]
-    F --> G[_signature 生成特征签名]
-    H[save 保存场景] --> I[save_scenes 批量写回]
-    I --> J[image_to_data_url 图片转内嵌URL]
-    J --> K[原子写入场景文件]
+    B --> C[load_scenes 遍历 scenes/NNN 目录]
+    C --> D[读 scene.json 元数据]
+    D --> E[读 image.png 转 data URL]
+    E --> F[读 dump.json 载入控件树]
+    F --> G[读 action.py 载入动作代码]
+    H[save_scenes 写回] --> I[按编号建场景目录]
+    I --> J[拆写 scene.json / image.png / dump.json / action.py]
+    J --> K[清理多余旧目录与旧单文件]
 ```
 """
 from __future__ import annotations
@@ -24,6 +32,7 @@ from __future__ import annotations
 import base64
 import json
 import re
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -32,7 +41,11 @@ from ..core.settings_store import read_settings, write_settings
 
 CONFIG_PATH = CONFIG_DIR / "scene_settings.json"
 SCENE_DIR = CONFIG_DIR / "scenes"
-SCENE_IMAGE_DIR = SCENE_DIR
+SCENE_IMAGE_DIR = SCENE_DIR  # 兼容旧引用；图片现位于各场景目录内
+SCENE_META_NAME = "scene.json"
+SCENE_IMAGE_NAME = "image.png"
+SCENE_DUMP_NAME = "dump.json"
+SCENE_ACTION_NAME = "action.py"
 
 _SCENES_CACHE: list[dict] | None = None
 _SCENES_SIGNATURE: tuple | None = None
@@ -45,8 +58,12 @@ LOG_FIELDS: list[tuple[str, str, str]] = [
 ]
 LOG_FIELD_KEYS = [key for key, _label, _hint in LOG_FIELDS]
 
+DOCK_VISIBLE_KEYS = ("scene_config_visible", "scene_log_visible")
+
 DEFAULTS: dict[str, Any] = {
     "panel_visible": False,
+    "scene_config_visible": False,
+    "scene_log_visible": False,
     "log_fields": {"tree": True, "match": True, "action": True, "system": True},
     "match_execute_action": False,
     "auto_loop": False,
@@ -66,6 +83,12 @@ def _normalize(raw: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
     visible = raw.get("panel_visible")
     if isinstance(visible, bool):
         config["panel_visible"] = visible
+    for key in DOCK_VISIBLE_KEYS:
+        value = raw.get(key)
+        if isinstance(value, bool):
+            config[key] = value
+        elif isinstance(visible, bool):
+            config[key] = visible
     raw_fields = raw.get("log_fields")
     if isinstance(raw_fields, dict):
         for key in LOG_FIELD_KEYS:
@@ -111,11 +134,14 @@ def load() -> dict[str, Any]:
     return config
 
 
-def image_to_data_url(path: str | Path, mime: str = "image/png") -> str:
-    """把图片文件读成 data URL 文本，直接存进场景 JSON。"""
-    raw = Path(path).read_bytes()
+def _bytes_to_data_url(raw: bytes, mime: str = "image/png") -> str:
     prefix = mime.split("/")[-1].lower() or "png"
     return f"data:image/{prefix};base64,{base64.b64encode(raw).decode('ascii')}"
+
+
+def image_to_data_url(path: str | Path, mime: str = "image/png") -> str:
+    """把图片文件读成 data URL 文本。"""
+    return _bytes_to_data_url(Path(path).read_bytes(), mime)
 
 
 def decode_image(value: str) -> bytes | None:
@@ -132,6 +158,40 @@ def decode_image(value: str) -> bytes | None:
         return base64.b64decode(text, validate=True)
     except Exception:
         return None
+
+
+def _image_bytes(value: str) -> bytes | None:
+    """把内存 image 字段还原为字节：优先 data URL，兼容文件路径。"""
+    raw = decode_image(value)
+    if raw is not None:
+        return raw
+    if not isinstance(value, str) or not value.strip():
+        return None
+    candidate = Path(value.strip())
+    for path in (candidate, SCENE_DIR / candidate):
+        try:
+            if path.is_file():
+                return path.read_bytes()
+        except OSError:
+            continue
+    return None
+
+
+def _scene_dirs() -> list[Path]:
+    """返回包含 scene.json 的场景目录，按目录名排序。"""
+    if not SCENE_DIR.exists():
+        return []
+    return sorted(
+        (p for p in SCENE_DIR.iterdir() if p.is_dir() and (p / SCENE_META_NAME).is_file()),
+        key=lambda p: p.name,
+    )
+
+
+def _legacy_scene_files() -> list[Path]:
+    """旧版单文件场景（config/scenes/NNN.json），只在读取时兼容。"""
+    if not SCENE_DIR.exists():
+        return []
+    return sorted(p for p in SCENE_DIR.glob("*.json") if p.is_file())
 
 
 def parse_desc(desc: str) -> list[dict]:
@@ -168,80 +228,169 @@ def parse_desc(desc: str) -> list[dict]:
 
 
 def _signature() -> tuple:
-    return (
-        str(SCENE_DIR),
-        tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in _scene_files()),
-    )
+    parts: list[tuple] = []
+    for directory in _scene_dirs():
+        parts.append((directory.name, directory.stat().st_mtime_ns, -1))
+        for path in sorted(directory.iterdir()):
+            if path.is_file():
+                st = path.stat()
+                parts.append((path.name, st.st_mtime_ns, st.st_size))
+    for path in _legacy_scene_files():
+        st = path.stat()
+        parts.append((path.name, st.st_mtime_ns, st.st_size))
+    return (str(SCENE_DIR), tuple(parts))
 
 
-def _scene_files() -> list[Path]:
-    if not SCENE_DIR.exists():
-        return []
-    return sorted(p for p in SCENE_DIR.glob("*.json") if p.is_file())
+def _load_tree(directory: Path) -> dict | None:
+    path = directory / SCENE_DUMP_NAME
+    if not path.is_file():
+        return None
+    try:
+        tree = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    return tree if isinstance(tree, dict) else None
+
+
+def _load_action(directory: Path) -> str:
+    path = directory / SCENE_ACTION_NAME
+    if not path.is_file():
+        return ""
+    try:
+        return path.read_text(encoding="utf-8")
+    except Exception:
+        return ""
+
+
+def _load_image(directory: Path) -> str:
+    path = directory / SCENE_IMAGE_NAME
+    if not path.is_file():
+        return ""
+    try:
+        return _bytes_to_data_url(path.read_bytes())
+    except Exception:
+        return ""
+
+
+def _scene_from_dict(item: dict, file_id: str) -> dict | None:
+    """把一份场景数据规整成内存结构，供新目录与旧单文件共用。"""
+    name = item.get("name")
+    if not isinstance(name, str):
+        return None
+    feature = item.get("feature", [])
+    if isinstance(feature, str):
+        feature = parse_desc(feature)
+    if not isinstance(feature, list):
+        feature = []
+    tree = item.get("tree")
+    action = item.get("action", "")
+    image = item.get("image", "")
+    return {
+        "name": name,
+        "feature": feature,
+        "image": image if isinstance(image, str) else "",
+        "tree": tree if isinstance(tree, dict) else None,
+        "action": action if isinstance(action, str) else "",
+        "_file": file_id,
+    }
+
+
+def next_scene_name() -> str:
+    """生成新增场景的默认名称：广告场景N（N 递增，避开已存在的编号）。"""
+    pattern = re.compile(r"^广告场景(\d+)$")
+    numbers = []
+    for scene in load_scenes():
+        match = pattern.match(scene.get("name", ""))
+        if match:
+            numbers.append(int(match.group(1)))
+    return f"广告场景{max(numbers, default=0) + 1}"
 
 
 def load_scenes() -> list[dict]:
     """读取场景列表：{name, feature, image, tree, action, _file}。
 
-    feature / image 仅为列表展示用（关键词描述 + 预览图）；
-    tree 为 Poco dump 控件树基准（dict），未采集时为 None。
+    image 来自 image.png（data URL），tree 来自 dump.json，action 来自 action.py。
+    旧版单文件场景仍可读取，下次保存时自动迁移为目录结构。
     """
     global _SCENES_CACHE, _SCENES_SIGNATURE
     sig = _signature()
     if _SCENES_CACHE is not None and _SCENES_SIGNATURE == sig:
         return _SCENES_CACHE
     scenes: list[dict] = []
-    for path in _scene_files():
+    for directory in _scene_dirs():
+        try:
+            item = json.loads((directory / SCENE_META_NAME).read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(item, dict):
+            continue
+        data = _scene_from_dict(item, directory.name)
+        if data is None:
+            continue
+        data["image"] = _load_image(directory)
+        data["tree"] = _load_tree(directory)
+        data["action"] = _load_action(directory)
+        scenes.append(data)
+    for path in _legacy_scene_files():
         try:
             item = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
             continue
         if not isinstance(item, dict):
             continue
-        name = item.get("name")
-        if not isinstance(name, str):
-            continue
-        feature = item.get("feature", [])
-        if isinstance(feature, str):
-            feature = parse_desc(feature)
-        if not isinstance(feature, list):
-            feature = []
-        tree = item.get("tree")
-        action = item.get("action", "")
-        image = item.get("image", "")
-        scenes.append({
-            "name": name,
-            "feature": feature,
-            "image": image if isinstance(image, str) else "",
-            "tree": tree if isinstance(tree, dict) else None,
-            "action": action if isinstance(action, str) else "",
-            "_file": path.name,
-        })
+        data = _scene_from_dict(item, path.name)
+        if data is not None:
+            scenes.append(data)
     _SCENES_CACHE = scenes
     _SCENES_SIGNATURE = sig
     return scenes
 
 
+def _sync_file(path: Path, content: str | bytes | None) -> None:
+    """按内容同步单个文件：有内容写入，无内容删除。"""
+    if content is None or content == "" or content == b"":
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(content, bytes):
+        if not path.is_file() or path.read_bytes() != content:
+            path.write_bytes(content)
+    else:
+        if not path.is_file() or path.read_text(encoding="utf-8") != content:
+            path.write_text(content, encoding="utf-8")
+
+
 def save_scenes(scenes: list[dict]) -> None:
-    """按 001.json... 编号写入场景，删除多余旧文件。"""
+    """按 001/ 002/ ... 编号写入场景目录，清理多余旧目录与旧单文件。"""
     global _SCENES_CACHE, _SCENES_SIGNATURE
     SCENE_DIR.mkdir(parents=True, exist_ok=True)
-    old_files = {p.name for p in _scene_files()}
-    new_files: set[str] = set()
+    old_dirs = {p.name for p in _scene_dirs()}
+    old_files = {p.name for p in _legacy_scene_files()}
+    new_dirs: set[str] = set()
     for index, scene in enumerate(scenes, 1):
-        filename = f"{index:03d}.json"
-        new_files.add(filename)
-        payload = {
+        dirname = f"{index:03d}"
+        new_dirs.add(dirname)
+        directory = SCENE_DIR / dirname
+        directory.mkdir(parents=True, exist_ok=True)
+        meta = {
             "name": scene.get("name", ""),
             "feature": scene.get("feature", []),
-            "image": scene.get("image", ""),
-            "tree": scene.get("tree"),
-            "action": scene.get("action", ""),
         }
-        (SCENE_DIR / filename).write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        _sync_file(
+            directory / SCENE_META_NAME,
+            json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
         )
-    for filename in old_files - new_files:
+        _sync_file(directory / SCENE_IMAGE_NAME, _image_bytes(scene.get("image", "")))
+        tree = scene.get("tree")
+        _sync_file(
+            directory / SCENE_DUMP_NAME,
+            json.dumps(tree, ensure_ascii=False, indent=2) + "\n" if isinstance(tree, dict) else None,
+        )
+        action = scene.get("action", "")
+        _sync_file(directory / SCENE_ACTION_NAME, action if isinstance(action, str) else "")
+    for dirname in old_dirs - new_dirs:
+        shutil.rmtree(SCENE_DIR / dirname, ignore_errors=True)
+    for filename in old_files:
         (SCENE_DIR / filename).unlink(missing_ok=True)
     _SCENES_CACHE = None
     _SCENES_SIGNATURE = None

@@ -45,11 +45,10 @@ def main() -> None:
         "AirPicker 已启动，暂不连接设备；可在设置中连接或开启自动连接"
     )
     app = QApplication([])
+    app.setQuitOnLastWindowClosed(True)
     app.setWindowIcon(QIcon(str(APP_ICON)))
     window = MainWindow()
     window.show()
-    window.toolbar.move(20, 60)
-    window.toolbar.constrain_to_window()
     QTimer.singleShot(0, window.start)
     app.exec()
 

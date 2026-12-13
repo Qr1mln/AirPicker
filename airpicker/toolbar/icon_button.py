@@ -153,7 +153,10 @@ class IconButton(QWidget):
                             QEasingCurve.InOutQuad,
                         )
                     if self.clicked:
-                        self.clicked()
+                        try:
+                            self.clicked()
+                        finally:
+                            event.ignore()
             self._press_pos = None
         event.ignore()
 

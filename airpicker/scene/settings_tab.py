@@ -10,6 +10,7 @@ flowchart TD
     C --> D[用户修改参数]
     D --> E[_save 校验并写回 scene_settings.json]
     E --> F[场景 Worker 下次使用新配置]
+    L[两个子窗口独立开关] --> M[保存并单独控制面板显隐]
 ```
 """
 from __future__ import annotations
@@ -38,6 +39,22 @@ class SceneSettingsTab(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(12)
+
+        display_group = QGroupBox("界面显示")
+        display_form = QFormLayout(display_group)
+        display_form.setLabelAlignment(Qt.AlignRight)
+        display_form.setHorizontalSpacing(12)
+        display_form.setVerticalSpacing(8)
+        self.config_visible_check = QCheckBox("显示「场景配置」子窗口")
+        self.config_visible_check.setChecked(bool(cfg["scene_config_visible"]))
+        self.config_visible_check.setToolTip("单独控制右侧「场景配置」停靠面板")
+        display_form.addRow("", self.config_visible_check)
+
+        self.log_visible_check = QCheckBox("显示「状态日志」子窗口")
+        self.log_visible_check.setChecked(bool(cfg["scene_log_visible"]))
+        self.log_visible_check.setToolTip("单独控制右侧「状态日志」停靠面板")
+        display_form.addRow("", self.log_visible_check)
+        root.addWidget(display_group)
 
         group = QGroupBox("控件树匹配")
         form = QFormLayout(group)
@@ -81,6 +98,19 @@ class SceneSettingsTab(QWidget):
         self.threshold_spin.valueChanged.connect(self._save)
         self.with_path_check.toggled.connect(self._save)
         self.dump_depth_spin.valueChanged.connect(self._save)
+        self.config_visible_check.toggled.connect(
+            lambda visible: self._on_dock_visible("scene_config_visible", visible)
+        )
+        self.log_visible_check.toggled.connect(
+            lambda visible: self._on_dock_visible("scene_log_visible", visible)
+        )
+
+    def _on_dock_visible(self, key: str, visible: bool) -> None:
+        addon = getattr(self.window(), "scene_addon", None)
+        if addon is not None:
+            addon.set_dock_visible(key, visible)
+        else:
+            config.save(**{key: bool(visible)})
 
     def _save(self) -> None:
         config.save(

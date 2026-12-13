@@ -5,7 +5,8 @@
 
 ```mermaid
 flowchart TD
-    A[ScreenWidget 显示画面] --> B[mousePressEvent 鼠标按下]
+    A[ScreenWidget 显示画面] --> Z[拖面板分隔条 画面区尺寸变化] --> Z1[_sync_view_params 同步给抓帧线程]
+    A --> B[mousePressEvent 鼠标按下]
     B --> C{interaction_mode}
     C -- pick_coord --> D[pick_coord 取点]
     C -- select --> E[begin_selection 框选]
@@ -65,6 +66,13 @@ class ScreenWidget(QLabel):
         self._highlight_timer.setSingleShot(True)
         self._highlight_timer.timeout.connect(self._clear_highlight)
 
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        # 画面区尺寸变化（拖主窗口边框、拖场景面板分隔条）都要同步给抓帧线程，
+        # 否则 worker 仍按旧尺寸缩放，画面不会跟着重新等比适配。
+        if callable(getattr(self.app, "_sync_view_params", None)):
+            self.app._sync_view_params()
+
     def show_target(self, x: int, y: int, duration_ms: int = 1500) -> None:
         """在原图坐标处画绿色高亮框，持续一段时间后自动清除。"""
         self._highlight_point = (x, y)
@@ -93,6 +101,9 @@ class ScreenWidget(QLabel):
         self.update()
 
     def mousePressEvent(self, event) -> None:
+        toolbar = getattr(self.app, "toolbar", None)
+        if toolbar is not None:
+            toolbar.cancel_drag()
         mode = self.app.interaction_mode
         if mode == MODE_PICK_COORD:
             if event.button() == Qt.LeftButton:
@@ -193,7 +204,7 @@ class ScreenWidget(QLabel):
             painter.drawRect(target_rect)
         pos = self.app.cursor_pos
         if pos is not None and self.app.latest_bgr is not None:
-            x, y = self.app.to_source(pos)
+            x, y = self.app.to_device(pos)
             mode = self.app.interaction_mode
             coord_text = f"{x}, {y}"
             hint_text = ""
