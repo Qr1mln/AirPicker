@@ -66,14 +66,14 @@ def connect():
 
     if use_scrcpy:
         # 画面由 scrcpy 提供，airtest 只负责触控/截图兜底，无需启动 MINICAP
-        uri = build_uri({**connection, "cap_method": "JAVACAP"})
+        uri = build_android_uri({**connection, "cap_method": "JAVACAP"})
     else:
         from airtest.core.android.cap_methods.minicap import Minicap
 
         quality_flag = f"-Q {MINICAP_QUALITY}"
         if quality_flag not in Minicap.CMD:
             Minicap.CMD = f"{Minicap.CMD} {quality_flag}"
-        uri = build_uri(connection)
+        uri = build_android_uri(connection)
         adb.ensure_minicap_installed(connection)
 
     logger.info(f"连接 URI：{uri}")

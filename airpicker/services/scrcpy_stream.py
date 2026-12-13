@@ -55,8 +55,8 @@ class ScrcpyStream:
         self._server_path = Path(server_path)
         self._max_size = max(1, int(max_size))
         self._bit_rate = max(1, int(video_bit_rate))
-        # server 用 Integer.parseInt 解析 scid，必须是十进制纯数字，socket 名 = scrcpy_<scid>
-        self._scid = random.randint(10_000_000, 99_999_999)
+        # server 用 Integer.parseInt(value, 16) 解析 scid，socket 名 = scrcpy_<传入的十六进制字符串>
+        self._scid = f"{random.getrandbits(31):08x}"
         # 用系统临时端口，避免固定端口落入 TIME_WAIT 导致 adb forward 绑定失败
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
             probe.bind(("127.0.0.1", 0))
