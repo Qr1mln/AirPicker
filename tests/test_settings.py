@@ -3,6 +3,7 @@
 import json
 
 import airpicker.settings as settings
+from airpicker.core import settings_store
 
 
 def patch_path(monkeypatch, tmp_path):
@@ -86,6 +87,45 @@ class TestSaveSettings:
         settings.save_toolbar_horizontal(True)
         assert settings.get_toolbar_horizontal(settings.load_settings()) is True
 
+    def test_toolbar_docked_nested_preserved(self, monkeypatch, tmp_path):
+        patch_path(monkeypatch, tmp_path)
+        settings.save_settings({"toolbar": {"horizontal": True, "docked": True}})
+        data = settings.load_settings()
+        assert settings.get_toolbar_horizontal(data) is True
+        assert settings.get_toolbar_docked(data) is True
+
+        settings.save_toolbar_horizontal(False)
+        data = settings.load_settings()
+        assert settings.get_toolbar_horizontal(data) is False
+        assert settings.get_toolbar_docked(data) is True
+
+
+class TestBatchSave:
+    def test_save_settings_writes_once(self, monkeypatch, tmp_path):
+        patch_path(monkeypatch, tmp_path)
+        writes = []
+        monkeypatch.setattr(settings, "_write_settings", writes.append)
+
+        settings.save_settings({
+            "auto_connect": True,
+            "coord_expr": "  ({x},{y})  ",
+            "screenshot_seq_next": -1,
+            "window_size": [800, 600],
+        })
+
+        assert len(writes) == 1
+        saved = writes[0]
+        assert saved["auto_connect"] is True
+        assert saved["coord_expr"] == "({x},{y})"
+        assert saved["screenshot_seq_next"] is None
+        assert saved["window_size"] == [800, 600]
+        assert saved["lock_ratio"] is True
+
+    def test_save_settings_rejects_invalid_window_size(self, monkeypatch, tmp_path):
+        patch_path(monkeypatch, tmp_path)
+        settings.save_settings({"window_size": [0, 600]})
+        assert settings.load_settings()["window_size"] is None
+
 
 class TestGetters:
     def test_get_window_size(self):
@@ -99,3 +139,24 @@ class TestGetters:
     def test_relative_dir_resolved_against_root(self):
         path = settings.get_resource_dir({"resource_dir": "pics"})
         assert path == settings.ROOT / "pics"
+
+
+class TestAtomicWrite:
+    def test_write_replaces_target(self, tmp_path):
+        path = tmp_path / "settings.json"
+        settings_store.write_settings(path, {"value": 2})
+        assert json.loads(path.read_text(encoding="utf-8")) == {"value": 2}
+        assert not list(tmp_path.glob(".*.tmp"))
+
+    def test_failed_replace_keeps_original_and_cleans_temp(self, monkeypatch, tmp_path):
+        path = tmp_path / "settings.json"
+        path.write_text('{"value": 1}', encoding="utf-8")
+
+        def fail_replace(src, dst):
+            raise OSError("replace failed")
+
+        monkeypatch.setattr(settings_store.os, "replace", fail_replace)
+        settings_store.write_settings(path, {"value": 2})
+
+        assert path.read_text(encoding="utf-8") == '{"value": 1}'
+        assert not list(tmp_path.glob(".*.tmp"))

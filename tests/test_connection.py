@@ -1,44 +1,31 @@
 # -*- coding: utf-8 -*-
-"""connection 模块测试：连接配置规整与 URI 构建。"""
+"""connection 模块测试：默认值合并与 URI 构建。"""
 from airpicker.connection import (
     DEFAULT_CONNECTION,
     build_uri,
-    normalize,
+    merge_defaults,
 )
 
 
-class TestNormalize:
-    def test_none_returns_defaults(self):
-        assert normalize(None) == DEFAULT_CONNECTION
+class TestMergeDefaults:
+    def test_none_yields_defaults(self):
+        assert merge_defaults(None) == DEFAULT_CONNECTION
 
-    def test_invalid_types_fall_back(self):
-        cfg = normalize({"adb_host": 123, "adb_port": "bad", "serial": 5})
+    def test_merges_missing_fields(self):
+        cfg = merge_defaults({"serial": "s"})
+        assert cfg == {**DEFAULT_CONNECTION, "serial": "s"}
+
+    def test_keeps_extra_keys(self):
+        cfg = merge_defaults({"serial": "s", "cap_method": "ADBCAP"})
+        assert cfg["cap_method"] == "ADBCAP"
         assert cfg["adb_host"] == DEFAULT_CONNECTION["adb_host"]
-        assert cfg["adb_port"] == DEFAULT_CONNECTION["adb_port"]
-        assert cfg["serial"] == ""
 
-    def test_valid_fields_kept(self):
-        cfg = normalize({
-            "adb_host": " 10.0.0.2 ",
-            "adb_port": 5555,
-            "serial": " emu-5554 ",
-            "adb_path": " /custom/adb.exe ",
-            "cap_method": "ADBCAP",
-        })
-        assert cfg["adb_host"] == "10.0.0.2"
-        assert cfg["adb_port"] == 5555
-        assert cfg["serial"] == "emu-5554"
-        assert cfg["adb_path"] == "/custom/adb.exe"
-        assert "cap_method" not in cfg
-
-    def test_port_out_of_range(self):
-        assert normalize({"adb_port": 0})["adb_port"] == 5037
-        assert normalize({"adb_port": 65536})["adb_port"] == 5037
-
-    def test_does_not_mutate_input(self):
-        data = {"adb_host": "h"}
-        normalize(data)
-        assert data == {"adb_host": "h"}
+    def test_returns_new_dict(self):
+        data = {"serial": "s"}
+        cfg = merge_defaults(data)
+        cfg["serial"] = "x"
+        assert data["serial"] == "s"
+        assert "serial" not in DEFAULT_CONNECTION or DEFAULT_CONNECTION["serial"] == ""
 
 
 class TestBuildUri:

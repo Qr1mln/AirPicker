@@ -1,5 +1,7 @@
 {
   "panel_visible": true,
+  "scene_config_visible": true,
+  "scene_log_visible": true,
   "log_fields": {
     "tree": true,
     "match": true,
@@ -8,8 +10,8 @@
   },
   "match_execute_action": true,
   "auto_loop": false,
-  "auto_loop_interval_ms": 2000,
-  "similarity_threshold": 0.6,
+  "auto_loop_interval_ms": 500,
+  "similarity_threshold": 0.8,
   "with_path": true,
   "dump_max_depth": 40,
   "scene_columns": [
@@ -21,5 +23,5 @@
     260
   ],
   "window_geometry": null,
-  "window_state": "AAAA/wAAAAD9AAAAAQAAAAEAAALZAAADUfwCAAAAA/sAAAAaAHMAYwBlAG4AZQBUAHIAZQBlAEQAbwBjAGsBAAAAAAAAAr8AAAAAAAAAAPsAAAAeAHMAYwBlAG4AZQBDAG8AbgBmAGkAZwBEAG8AYwBrAQAAAAAAAAKiAAAAxwD////7AAAAGABzAGMAZQBuAGUATABvAGcARABvAGMAawEAAAKmAAAAqwAAAF0A////AAACIAAAA1EAAAAEAAAABAAAAAgAAAAI/AAAAAA="
+  "window_state": "AAAA/wAAAAD9AAAAAQAAAAEAAAMIAAAEPvwCAAAAA/sAAAAeAHMAYwBlAG4AZQBDAG8AbgBmAGkAZwBEAG8AYwBrAQAAAAAAAAIjAAAAxwD////7AAAAGABzAGMAZQBuAGUATABvAGcARABvAGMAawEAAAInAAACFwAAAF0A////+wAAABoAcwBjAGUAbgBlAFQAcgBlAGUARABvAGMAawEAAAAAAAACvwAAAAAAAAAAAAAC2QAABD4AAAAEAAAABAAAAAgAAAAI/AAAAAA="
 }

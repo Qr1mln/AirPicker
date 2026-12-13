@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
 """scene.actions 测试：动作解析与设备下发。"""
+import numpy as np
+from PySide6.QtCore import QPoint
+
+from airpicker.interactions.selection import SelectionMixin
 from airpicker.scene.actions import Action, dispatch_command, execute_actions, parse_actions
 
 
@@ -85,3 +89,37 @@ class TestDispatchCommand:
 
     def test_keyevent(self):
         assert dispatch_command(Action("keyevent", key="HOME")) == "device.keyevent('HOME')"
+
+
+class TestDeviceCoordinates:
+    @staticmethod
+    def make_host(native):
+        class Host(SelectionMixin):
+            def __init__(self):
+                self.latest_bgr = np.zeros((720, 1280, 3), dtype=np.uint8)
+                self.frozen_bgr = None
+                self._screen_wh = native
+
+            def to_source(self, _pos):
+                return 640, 360
+
+        return Host()
+
+    def test_scales_scrcpy_frame_to_native(self):
+        assert self.make_host((1920, 1080)).to_device(QPoint(0, 0)) == (960, 540)
+
+    def test_falls_back_without_native_size(self):
+        assert self.make_host(None).to_device(QPoint(0, 0)) == (640, 360)
+
+    def test_corrects_stale_portrait_native_for_landscape_frame(self):
+        assert self.make_host((1080, 1920)).to_device(QPoint(0, 0)) == (960, 540)
+
+    def test_refreshes_native_size_on_orientation_change(self, monkeypatch):
+        host = self.make_host((1080, 1920))
+        host.device = object()
+        monkeypatch.setattr(
+            "airpicker.interactions.selection.device_screen_wh",
+            lambda _device: (1920, 1080),
+        )
+        assert host.to_device(QPoint(0, 0)) == (960, 540)
+        assert host._screen_wh == (1920, 1080)
