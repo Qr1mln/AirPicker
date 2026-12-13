@@ -1,43 +1,43 @@
 # -*- coding: utf-8 -*-
-"""主窗口：编排抓帧渲染、窗口事件，交互能力由 interactions 中的 Mixin 提供。"""
+"""主窗口：装配工具栏、交互 Mixin 与场景扩展，自身只保留初始化与生命周期。"""
 from __future__ import annotations
 
 import logging
-import time
 
 import numpy as np
-from PySide6.QtCore import QPoint, QTimer, Signal
+from PySide6.QtCore import QPoint, Signal
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QMainWindow
+from PySide6.QtWidgets import QDialog, QMainWindow
 
-from . import image_utils, settings
-from .ai import AIAddon
-from .capture_worker import CaptureWorker
-from .config import APP_ICON, MAX_H, MAX_W, MODE_GESTURE
+from . import settings
+from .constants import APP_ICON, MAX_H, MAX_W, MODE_GESTURE
 from .interactions import (
     CoordPickMixin,
     DeviceConnectionMixin,
     DeviceKeyMixin,
     GestureMixin,
     InteractionModeMixin,
-    PreferencesMixin,
     ScreenshotMixin,
     SelectionMixin,
 )
+from .preview import PreviewMixin
+from .scene import SceneAddon
 from .screen_widget import ScreenWidget
-from .toolbar import FloatingToolbar
+from .toolbar import FloatingToolbar, ToolbarSettingsDialog
+from .window_geometry import WindowGeometryMixin
 
 logger = logging.getLogger(__name__)
 
 
 class MainWindow(
+    PreviewMixin,
+    WindowGeometryMixin,
     InteractionModeMixin,
     GestureMixin,
     SelectionMixin,
     CoordPickMixin,
     DeviceConnectionMixin,
     DeviceKeyMixin,
-    PreferencesMixin,
     ScreenshotMixin,
     QMainWindow,
 ):
@@ -61,7 +61,7 @@ class MainWindow(
         self._preview_started = False
         self._preview_paused = False
         self._closing = False
-        self._capture_worker: CaptureWorker | None = None
+        self._capture_worker = None
         self._toolbar_dragging = False
         self._window_moving = False
         self._screen_wh = tuple(screen_wh) if screen_wh else None
@@ -100,14 +100,8 @@ class MainWindow(
         self.toolbar.back_clicked = self.device_back
         self.toolbar.home_clicked = self.device_home
 
-        self.ai_addon = AIAddon(self)
-
-        self._move_resume_timer = QTimer(self)
-        self._move_resume_timer.setSingleShot(True)
-        self._move_resume_timer.timeout.connect(self._on_move_resume)
-        self._aspect_timer = QTimer(self)
-        self._aspect_timer.setSingleShot(True)
-        self._aspect_timer.timeout.connect(self._apply_aspect_ratio)
+        self.scene_addon = SceneAddon(self)
+        self._init_window_timers()
 
         if device is not None:
             method = getattr(getattr(device, "screen_proxy", None), "method_name", "MINICAP")
@@ -116,146 +110,61 @@ class MainWindow(
         else:
             logger.info("[信息] 未连接设备，可在设置中连接或开启自动连接")
 
-    # -------- 预览与窗口事件 --------
-    def start(self) -> None:
-        """界面加载完成后调用：按需启动预览并尝试自动连接。"""
-        self._preview_started = True
-        self._maybe_start_preview()
-        if settings.get_auto_connect(settings.load_settings()):
-            QTimer.singleShot(0, self.connect_device)
-
-    def _sync_view_params(self) -> None:
-        if self._capture_worker is not None:
-            self._capture_worker.set_view_params(
-                self.screen.width(), self.screen.height(),
-                self.screen.devicePixelRatioF() or 1.0, self._lock_ratio,
-            )
-
-    def _maybe_start_preview(self) -> None:
-        if (
-            self._preview_started
-            and self.device is not None
-            and not self._preview_paused
-            and not self._closing
-            and self._capture_worker is None
-        ):
-            worker = CaptureWorker(self.device, self)
-            worker.frame_ready.connect(self._on_frame_ready)
-            worker.capture_failed.connect(self._on_capture_failed)
-            worker.device_waiting.connect(self._on_device_waiting)
-            worker.device_recovered.connect(self._on_device_recovered)
-            self._capture_worker = worker
-            self._sync_view_params()
-            worker.start()
-
-    def _stop_capture(self) -> None:
-        worker = self._capture_worker
-        self._capture_worker = None
-        if worker is not None:
-            worker.requestInterruption()
-            # snapshot 可能正阻塞在 minicap recv，超时后由 worker 自行退出
-            worker.wait(3000)
-
-    def set_preview_paused(self, paused: bool) -> None:
-        if not paused and self._closing:
-            return
-        self._preview_paused = paused
-        if self._capture_worker is not None:
-            self._capture_worker.set_paused(paused)
-
-    def set_toolbar_dragging(self, dragging: bool) -> None:
-        self._toolbar_dragging = dragging
-        if dragging:
-            self.set_preview_paused(True)
-        else:
-            self._maybe_resume_preview()
-
-    def _maybe_resume_preview(self) -> None:
-        if not self._toolbar_dragging and not self._window_moving:
-            self.set_preview_paused(False)
-
-    def moveEvent(self, event) -> None:
-        if self._preview_started:
-            self._window_moving = True
-            self.set_preview_paused(True)
-            self._move_resume_timer.start(200)
-        super().moveEvent(event)
-
-    def resizeEvent(self, event) -> None:
-        super().resizeEvent(event)
-        if hasattr(self, "toolbar"):
-            self.toolbar.constrain_to_window()
-        self._sync_view_params()
-        if self._resizing_aspect:
-            return
-        self._aspect_timer.start(120)
-
-    def _apply_aspect_ratio(self) -> None:
-        """保存用户手动调整后的窗口尺寸；停靠面板模式下不再强制校正比例。"""
-        cw, ch = self.width(), self.height()
-        if cw <= 0 or ch <= 0:
-            return
-        settings.save_window_size(cw, ch)
-
-    def _aspect_size(self, w: int, h: int) -> tuple[int, int]:
-        scale = min(MAX_W / w, MAX_H / h)
-        return max(1, int(round(w * scale))), max(1, int(round(h * scale)))
-
-    def _sync_window_aspect(self, w: int, h: int) -> None:
-        if self._screen_wh == (w, h):
-            return
-        self._screen_wh = (w, h)
-
-    def _on_move_resume(self) -> None:
-        self._window_moving = False
-        self._maybe_resume_preview()
-
-    # -------- 抓帧与渲染 --------
-    def _on_frame_ready(self, bgr, display, dpr: float) -> None:
-        """worker 已完成 snapshot 与缩放，UI 线程只做 QPixmap 渲染。"""
-        if self._closing or self._preview_paused:
-            return
-        self.latest_bgr = bgr
-        self.screen.setPixmap(image_utils.to_pixmap(display, dpr))
-        h, w = bgr.shape[:2]
-        self._sync_window_aspect(w, h)
-
-        self.frame_times.append(time.perf_counter())
-        self.frame_times = self.frame_times[-20:]
-        self._update_title()
-
-    def _on_capture_failed(self, detail: str) -> None:
-        logger.warning(f"截图异常：{detail}")
-
-    def _on_device_waiting(self) -> None:
-        logger.info("[信息] 连续截图失败，已降频等待设备恢复")
-
-    def _on_device_recovered(self) -> None:
-        logger.info("[信息] 设备画面已恢复，继续预览")
-
-    def _fps(self) -> int:
-        if len(self.frame_times) < 2:
-            return 0
-        span = self.frame_times[-1] - self.frame_times[0]
-        return int((len(self.frame_times) - 1) / span) if span > 0 else 0
-
-    def _update_title(self) -> None:
-        if self.latest_bgr is None or self.interaction_mode != MODE_GESTURE:
-            return
-        h, w = self.latest_bgr.shape[:2]
-        pm = self.screen.pixmap()
-        if pm:
-            dpr = pm.devicePixelRatioF() or 1.0
-            dw, dh = pm.width() / dpr, pm.height() / dpr
-        else:
-            dw, dh = w, h
-        title = (
-            f"AirPicker · 原图 {w} x {h} · "
-            f"显示 {int(round(dw))} x {int(round(dh))} · {self._fps()} FPS"
+    # -------- 设置弹窗 --------
+    def open_toolbar_settings(self) -> None:
+        cur = settings.load_settings()
+        dialog = ToolbarSettingsDialog(
+            self.toolbar.is_horizontal(),
+            settings.get_resource_dir(cur),
+            settings.get_screenshot_dir(cur),
+            settings.get_screenshot_name_mode(cur),
+            settings.get_screenshot_random_expr(cur),
+            settings.get_screenshot_seq_expr(cur),
+            settings.get_screenshot_seq_next(cur),
+            settings.get_project_dir(cur),
+            settings.get_coord_expr(cur),
+            settings.get_tpl_expr(cur),
+            settings.get_swipe_expr(cur),
+            settings.get_lock_ratio(cur),
+            self.connection_status,
+            self.can_connect,
+            self.can_disconnect,
+            settings.get_auto_connect(cur),
+            settings.get_connection(cur),
+            self,
         )
-        if title != self._last_title:
-            self.setWindowTitle(title)
-            self._last_title = title
+        dialog.connect_requested.connect(self.connect_device)
+        dialog.disconnect_requested.connect(self.disconnect_device)
+        self.connectionStateChanged.connect(dialog.set_connection_status)
+        try:
+            accepted = dialog.exec() == QDialog.Accepted
+        finally:
+            self.connectionStateChanged.disconnect(dialog.set_connection_status)
+        if accepted:
+            horizontal = dialog.is_horizontal()
+            self.toolbar.set_horizontal(horizontal)
+            settings.save_toolbar_horizontal(horizontal)
+            settings.save_auto_connect(dialog.auto_connect())
+            settings.save_connection(dialog.connection())
+            settings.save_resource_dir(dialog.resource_dir())
+            settings.save_screenshot_dir(dialog.screenshot_dir())
+            settings.save_screenshot_name_mode(dialog.screenshot_name_mode())
+            settings.save_screenshot_random_expr(dialog.screenshot_random_expr())
+            settings.save_screenshot_seq_expr(dialog.screenshot_seq_expr())
+            settings.save_screenshot_seq_next(dialog.screenshot_seq_next())
+            settings.save_project_dir(dialog.project_dir())
+            settings.save_coord_expr(dialog.coord_expr())
+            settings.save_tpl_expr(dialog.tpl_expr())
+            settings.save_swipe_expr(dialog.swipe_expr())
+            lock_ratio = dialog.lock_ratio()
+            settings.save_lock_ratio(lock_ratio)
+            self._lock_ratio = lock_ratio
+            self._sync_view_params()
+            if lock_ratio:
+                self._apply_aspect_ratio()
+            if horizontal:
+                self.toolbar.move(self.width() - self.toolbar.width() - 20, 60)
+            self.toolbar.constrain_to_window()
 
     def closeEvent(self, event) -> None:
         self._closing = True

@@ -1,0 +1,97 @@
+# -*- coding: utf-8 -*-
+"""场景后台线程：长生命周期持有 Poco 实例，队列驱动 init / dump / match。
+
+Poco 首次初始化约 3~16 秒，且 dump 会阻塞，全部在此线程执行，UI 线程只投递命令。
+"""
+from __future__ import annotations
+
+import queue
+import time
+from typing import Any
+
+from PySide6.QtCore import QThread, Signal
+
+from ..core.poco_tree import connect_poco, dump_timed
+from ..core.similarity import match_scene
+
+
+class SceneWorker(QThread):
+    """在独立线程持有 Poco 实例；UI 通过 init_poco/dump/match 投递命令。"""
+
+    initialized = Signal(str)                       # error
+    dumped = Signal(object, float, str)             # tree, elapsed, error
+    matched = Signal(str, float, object, float, str)  # name, score, detail, elapsed, error
+
+    def __init__(self, serial: str = "", device: Any | None = None, parent=None):
+        super().__init__(parent)
+        self._serial = serial
+        self._device = device
+        self._poco: Any | None = None
+        self._commands: queue.Queue[tuple[str, object]] = queue.Queue()
+
+    # -------- UI 线程调用 --------
+    def init_poco(self) -> None:
+        self._commands.put(("init", None))
+
+    def dump(self) -> None:
+        self._commands.put(("dump", None))
+
+    def match(self, scenes: list[dict], threshold: float, with_path: bool) -> None:
+        self._commands.put(("match", (scenes, threshold, with_path)))
+
+    def set_device(self, device: Any | None) -> None:
+        """设备连接后注入已连接设备，供初始化复用。"""
+        self._device = device
+
+    def stop(self) -> None:
+        self.requestInterruption()
+        self._commands.put(("stop", None))
+        self.wait(3000)
+
+    # -------- 后台线程 --------
+    def run(self) -> None:
+        while not self.isInterruptionRequested():
+            try:
+                name, payload = self._commands.get(timeout=0.2)
+            except queue.Empty:
+                continue
+            if name == "stop":
+                return
+            if name == "init":
+                poco, err = connect_poco(self._serial, self._device)
+                self._poco = None if err else poco
+                self.initialized.emit(err)
+            elif name == "dump":
+                self._do_dump()
+            elif name == "match":
+                self._do_match(payload)
+
+    def _do_dump(self) -> None:
+        if self._poco is None:
+            self.dumped.emit(None, 0.0, "Poco 未初始化")
+            return
+        try:
+            tree, elapsed = dump_timed(self._poco)
+            self.dumped.emit(tree, elapsed, "")
+        except Exception as exc:
+            self.dumped.emit(None, 0.0, f"{type(exc).__name__}: {exc}")
+
+    def _do_match(self, payload) -> None:
+        scenes, threshold, with_path = payload
+        if self._poco is None:
+            self.matched.emit("", 0.0, {}, 0.0, "Poco 未初始化")
+            return
+        started = time.perf_counter()
+        try:
+            tree, _ = dump_timed(self._poco)
+            result = match_scene(tree, scenes, threshold, with_path)
+            elapsed = time.perf_counter() - started
+            if result is None:
+                self.matched.emit("", 0.0, {}, elapsed, "")
+            else:
+                name, score, detail = result
+                self.matched.emit(name, score, detail, elapsed, "")
+        except Exception as exc:
+            self.matched.emit(
+                "", 0.0, {}, time.perf_counter() - started, f"{type(exc).__name__}: {exc}"
+            )

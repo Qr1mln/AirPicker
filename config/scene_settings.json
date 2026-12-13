@@ -1,0 +1,25 @@
+{
+  "panel_visible": true,
+  "log_fields": {
+    "tree": true,
+    "match": true,
+    "action": true,
+    "system": true
+  },
+  "match_execute_action": true,
+  "auto_loop": false,
+  "auto_loop_interval_ms": 2000,
+  "similarity_threshold": 0.6,
+  "with_path": true,
+  "dump_max_depth": 40,
+  "scene_columns": [
+    140,
+    420
+  ],
+  "splitter_sizes": [
+    420,
+    260
+  ],
+  "window_geometry": null,
+  "window_state": "AAAA/wAAAAD9AAAAAQAAAAEAAAEPAAADH/wCAAAAA/sAAAAaAHMAYwBlAG4AZQBUAHIAZQBlAEQAbwBjAGsBAAAAAAAAAr8AAAAAAAAAAPsAAAAeAHMAYwBlAG4AZQBDAG8AbgBmAGkAZwBEAG8AYwBrAQAAAAAAAAJwAAAAxwD////7AAAAGABzAGMAZQBuAGUATABvAGcARABvAGMAawEAAAJ0AAAAqwAAAF0A////AAAAyAAAAx8AAAAEAAAABAAAAAgAAAAI/AAAAAA="
+}

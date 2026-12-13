@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""ai.actions 测试：动作解析与设备下发。"""
-from airpicker.ai.actions import Action, dispatch_command, execute_actions, parse_actions
+"""scene.actions 测试：动作解析与设备下发。"""
+from airpicker.scene.actions import Action, dispatch_command, execute_actions, parse_actions
 
 
 class TestParseActions:

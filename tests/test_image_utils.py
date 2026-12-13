@@ -39,10 +39,10 @@ class TestFitFrame:
         out = image_utils.fit_frame(self.make_frame(), 400, 400, 1.0, keep_ratio=True)
         assert out.shape[:2] == (400, 200)
 
-    def test_keep_ratio_large_view_keeps_size(self):
+    def test_keep_ratio_large_view_fills(self):
         frame = self.make_frame()
         out = image_utils.fit_frame(frame, 2000, 2000, 1.0, keep_ratio=True)
-        assert out.shape == frame.shape
+        assert out.shape[:2] == (2000, 1000)
 
     def test_stretch_fills_view(self):
         out = image_utils.fit_frame(self.make_frame(), 200, 400, 1.0, keep_ratio=False)

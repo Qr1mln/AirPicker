@@ -5,7 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import QThread, Signal
 
 from . import image_utils
-from .config import CAPTURE_MAX_FAILURES, CAPTURE_RETRY_MS, FRAME_INTERVAL_MS
+from .constants import CAPTURE_MAX_FAILURES, CAPTURE_RETRY_MS, FRAME_INTERVAL_MS
 
 
 class CaptureWorker(QThread):

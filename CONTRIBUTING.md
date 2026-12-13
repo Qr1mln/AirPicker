@@ -37,7 +37,7 @@ airpicker/              主包
 ├── main_window.py      主窗口（由 interactions/ 下的 Mixin 组合交互能力）
 ├── toolbar/            悬浮工具栏（widget、图标、设置对话框）
 ├── interactions/       交互能力 Mixin（连接/手势/截图/框选/设置…）
-└── ai/                 AI 场景识别扩展（可选插件，通过 AIAddon 挂载，不侵入主窗口）
+└── scene/              场景匹配扩展（Poco 控件树基准 + Jaccard，通过 SceneAddon 挂载）
 config/                 运行时配置（*.example.json 为脱敏模板，随包分发）
 tests/                  单元测试（优先覆盖纯逻辑模块，不依赖 GUI 与真机）
 docs/                   设计文档

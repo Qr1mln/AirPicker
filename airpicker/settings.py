@@ -2,23 +2,19 @@
 """应用设置持久化：config/settings.json。"""
 from __future__ import annotations
 
-import json
-import logging
-from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from .config import CONFIG_DIR, PICS_DIR, ROOT, SCREENSHOT_DIR, SCRIPTS_DIR
 from .connection import DEFAULT_CONNECTION
 from .connection import normalize as normalize_connection
-from .screenshot_names import (
+from .constants import CONFIG_DIR, PICS_DIR, ROOT, SCREENSHOT_DIR, SCRIPTS_DIR
+from .core.settings_store import read_settings, write_settings
+from .screenshot_naming import (
     DEFAULT_RANDOM_EXPR,
     DEFAULT_SEQUENCE_EXPR,
     SCREENSHOT_NAME_RANDOM,
     SCREENSHOT_NAME_SEQUENCE,
 )
-
-logger = logging.getLogger(__name__)
 
 SETTINGS_PATH = CONFIG_DIR / "settings.json"
 
@@ -47,18 +43,8 @@ DEFAULTS: dict[str, Any] = {
 }
 
 
-def load_settings() -> dict[str, Any]:
-    """读取设置；文件缺失、损坏或字段缺失时回退默认值。"""
-    settings = deepcopy(DEFAULTS)
-    if not SETTINGS_PATH.exists():
-        return settings
-    try:
-        raw = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
-    except Exception as exc:
-        logger.warning("读取设置失败，使用默认值：%s", exc)
-        return settings
-    if not isinstance(raw, dict):
-        return settings
+def _normalize(raw: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
+    """逐字段校验并合并已保存值，忽略类型错误的项。"""
     saved = raw.get("toolbar")
     if isinstance(saved, dict) and isinstance(saved.get("horizontal"), bool):
         settings["toolbar"]["horizontal"] = saved["horizontal"]
@@ -111,6 +97,11 @@ def load_settings() -> dict[str, Any]:
     ):
         settings["window_size"] = window_size
     return settings
+
+
+def load_settings() -> dict[str, Any]:
+    """读取设置；文件缺失、损坏或字段缺失时回退默认值。"""
+    return read_settings(SETTINGS_PATH, DEFAULTS, _normalize)
 
 
 def get_toolbar_horizontal(settings: dict[str, Any]) -> bool:
@@ -210,14 +201,7 @@ def get_swipe_expr(settings: dict[str, Any]) -> str:
 
 
 def _write_settings(settings: dict[str, Any]) -> None:
-    try:
-        SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
-        SETTINGS_PATH.write_text(
-            json.dumps(settings, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-    except Exception as exc:
-        logger.warning("保存设置失败：%s", exc)
+    write_settings(SETTINGS_PATH, settings)
 
 
 def _update(mapping: dict[str, Any]) -> None:

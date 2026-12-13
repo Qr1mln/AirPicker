@@ -5,7 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import QPoint
 
 from .. import image_utils, settings, template_store
-from ..config import MIN_SELECT
+from ..constants import MIN_SELECT
 
 
 class SelectionMixin:

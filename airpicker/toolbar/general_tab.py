@@ -20,8 +20,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import screenshot_names
-from ..config import ROOT, SCREENSHOT_DIR
+from .. import screenshot_naming
+from ..constants import ROOT, SCREENSHOT_DIR
 
 
 class GeneralTab(QWidget):
@@ -115,7 +115,7 @@ class GeneralTab(QWidget):
         self.random_expr_edit = QLineEdit(screenshot_random_expr)
         self.random_preview = QLabel()
         self.random_preview.setStyleSheet("color: #6ab04c; font-size: 11px;")
-        random_hint = QLabel(screenshot_names.NAME_HINT)
+        random_hint = QLabel(screenshot_naming.NAME_HINT)
         random_hint.setStyleSheet("color: #888; font-size: 11px;")
         random_hint.setWordWrap(True)
         random_layout.addWidget(self.random_expr_edit)
@@ -129,7 +129,7 @@ class GeneralTab(QWidget):
         self.seq_expr_edit = QLineEdit(screenshot_seq_expr)
         self.seq_preview = QLabel()
         self.seq_preview.setStyleSheet("color: #6ab04c; font-size: 11px;")
-        seq_hint = QLabel(screenshot_names.SEQ_HINT)
+        seq_hint = QLabel(screenshot_naming.SEQ_HINT)
         seq_hint.setStyleSheet("color: #888; font-size: 11px;")
         seq_hint.setWordWrap(True)
 
@@ -141,7 +141,7 @@ class GeneralTab(QWidget):
         self.seq_spin.setRange(0, 999999)
         initial_next = (
             screenshot_seq_next if screenshot_seq_next is not None
-            else screenshot_names.next_sequence_number(self._preview_dir(), screenshot_seq_expr)
+            else screenshot_naming.next_sequence_number(self._preview_dir(), screenshot_seq_expr)
         )
         self.seq_spin.setValue(max(0, int(initial_next)))
         reset_counter = QPushButton("重置计数")
@@ -212,7 +212,7 @@ class GeneralTab(QWidget):
         self.seq_spin.setValue(0)
 
     def _on_name_mode_changed(self) -> None:
-        is_sequence = self.name_combo.currentData() == screenshot_names.SCREENSHOT_NAME_SEQUENCE
+        is_sequence = self.name_combo.currentData() == screenshot_naming.SCREENSHOT_NAME_SEQUENCE
         self.name_stack.setCurrentIndex(1 if is_sequence else 0)
         self.expr_label.setText("序号表达式" if is_sequence else "随机表达式")
 
@@ -225,18 +225,18 @@ class GeneralTab(QWidget):
 
     def _update_previews(self) -> None:
         out_dir = self._preview_dir()
-        random_name = screenshot_names.preview_name(
-            self.random_expr_edit.text(), screenshot_names.SCREENSHOT_NAME_RANDOM, out_dir
+        random_name = screenshot_naming.preview_name(
+            self.random_expr_edit.text(), screenshot_naming.SCREENSHOT_NAME_RANDOM, out_dir
         )
-        seq_name = screenshot_names.preview_name(
-            self.seq_expr_edit.text(), screenshot_names.SCREENSHOT_NAME_SEQUENCE,
+        seq_name = screenshot_naming.preview_name(
+            self.seq_expr_edit.text(), screenshot_naming.SCREENSHOT_NAME_SEQUENCE,
             out_dir, self.seq_spin.value(),
         )
         self.random_preview.setText(f"预览：{random_name}")
         self.seq_preview.setText(f"预览：{seq_name}")
 
     def screenshot_name_mode(self) -> str:
-        return str(self.name_combo.currentData() or screenshot_names.SCREENSHOT_NAME_RANDOM)
+        return str(self.name_combo.currentData() or screenshot_naming.SCREENSHOT_NAME_RANDOM)
 
     def screenshot_random_expr(self) -> str:
         return self.random_expr_edit.text().strip()

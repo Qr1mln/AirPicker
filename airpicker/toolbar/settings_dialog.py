@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""悬浮工具栏设置弹窗：组装设备连接 / 通用 / AI / 日志四个设置页。
+"""悬浮工具栏设置弹窗：组装设备连接 / 通用 / 场景 / 日志四个设置页。
 
-各设置页的实现拆分在同目录 connection_tab / general_tab 与 ai 模块中，
+各设置页的实现拆分在同目录 connection_tab / general_tab 与 scene 模块中，
 本文件只负责组装 tab 与转发对外 API。
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QPushButton, QTabWidget, QVBoxLayout, QWidget
 
-from ..ai import AILogSettingsTab, AISettingsTab
+from ..scene import SceneLogSettingsTab, SceneSettingsTab
 from .connection_tab import ConnectionTab
 from .general_tab import GeneralTab
 
@@ -66,8 +66,8 @@ class ToolbarSettingsDialog(QDialog):
         tabs = QTabWidget()
         tabs.addTab(self._conn_tab, "设备连接")
         tabs.addTab(self._general_tab, "通用设置")
-        tabs.addTab(AISettingsTab(self), "AI 设置")
-        tabs.addTab(AILogSettingsTab(self), "日志显示")
+        tabs.addTab(SceneSettingsTab(self), "场景设置")
+        tabs.addTab(SceneLogSettingsTab(self), "日志显示")
         root.addWidget(tabs)
 
         buttons = QHBoxLayout()

@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from .. import image_utils, screenshot_names, settings
+from .. import image_utils, screenshot_naming, settings
 
 logger = logging.getLogger(__name__)
 
@@ -39,17 +39,17 @@ class ScreenshotMixin:
     def _screenshot_name(cur: dict, out_dir: Path) -> tuple[str, int | None]:
         """返回文件名与下一个序号计数；随机模式不返回计数。"""
         is_sequence = (
-            settings.get_screenshot_name_mode(cur) == screenshot_names.SCREENSHOT_NAME_SEQUENCE
+            settings.get_screenshot_name_mode(cur) == screenshot_naming.SCREENSHOT_NAME_SEQUENCE
         )
         if is_sequence:
             expr = settings.get_screenshot_seq_expr(cur)
-            number = screenshot_names.resolve_sequence_number(
+            number = screenshot_naming.resolve_sequence_number(
                 out_dir, expr, settings.get_screenshot_seq_next(cur)
             )
-            return screenshot_names.render_name(expr, number), number + 1
+            return screenshot_naming.render_name(expr, number), number + 1
 
         expr = settings.get_screenshot_random_expr(cur)
-        name = screenshot_names.render_name(expr)
+        name = screenshot_naming.render_name(expr)
         suffix = 0
         while (out_dir / name).exists():
             suffix += 1

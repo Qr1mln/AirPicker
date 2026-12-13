@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """TaskWorker 基类测试：异常转 failed 信号与结果回传。"""
-import airpicker.worker as worker_module
-from airpicker.worker import TaskWorker
+import airpicker.services.workers as worker_module
+from airpicker.services.workers import TaskWorker
 
 
 class DoneWorker(TaskWorker):

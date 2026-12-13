@@ -7,12 +7,12 @@ import logging
 from PySide6.QtCore import QThread, Signal
 
 from .. import settings as app_settings
-from ..device import (
+from ..services.device import (
     connect,
     device_screen_wh,
     diagnose_failure,
 )
-from ..device import (
+from ..services.device import (
     disconnect as release_device,
 )
 
@@ -123,6 +123,9 @@ class DeviceConnectionMixin:
         self._connecting = False
         self._emit_connection_state()
         self._maybe_start_preview()
+        scene_addon = getattr(self, "scene_addon", None)
+        if scene_addon is not None:
+            scene_addon.on_device_connected(device)
 
     def _on_device_connect_failed(self, detail: str) -> None:
         if self._closing:

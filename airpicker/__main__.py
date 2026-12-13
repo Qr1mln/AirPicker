@@ -16,7 +16,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
-from airpicker.config import APP_ICON
+from airpicker.constants import APP_ICON
 from airpicker.main_window import MainWindow
 
 

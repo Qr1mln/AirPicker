@@ -6,7 +6,7 @@ import logging
 
 from PySide6.QtCore import Qt
 
-from ..config import MODE_GESTURE, MODE_PICK_COORD, MODE_SELECT, MODE_SWIPE
+from ..constants import MODE_GESTURE, MODE_PICK_COORD, MODE_SELECT, MODE_SWIPE
 
 logger = logging.getLogger(__name__)
 

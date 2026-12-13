@@ -348,7 +348,7 @@ assert_exists(Template(r"../pics/tpl_success.png", record_pos=(0.0, 0.2), resolu
 
 ## 配置参考
 
-### `airpicker/config.py`
+### `airpicker/constants.py`
 
 适合修改后重启生效的底层参数：
 
@@ -356,7 +356,7 @@ assert_exists(Template(r"../pics/tpl_success.png", record_pos=(0.0, 0.2), resolu
 | --- | --- | --- |
 | `MINICAP_QUALITY` | MINICAP 画质（1~100） | `100` |
 
-> 设备连接参数（原 `SERIAL` / `DEVICE_URI`）已迁移到 `config/settings.json` 的 `connection` 段，在设置弹窗「设备连接」页配置；`config.py` 中的同名常量仅作历史参考，不再生效。
+> 设备连接参数统一放在 `config/settings.json` 的 `connection` 段，在设置弹窗「设备连接」页配置。
 | `MAX_W` / `MAX_H` | 窗口最大宽高 | `1280` / `1200` |
 | `DISPLAY_SHARPEN` | 显示锐化 | `True` |
 | `FPS` | 投屏帧率 | `30` |
@@ -413,7 +413,7 @@ Android:///?cap_method=JAVACAP&touch_method=MINITOUCH
 
 ### 窗口画面卡顿
 
-把 `config.py` 的 `FPS` 降到 20；确认 `DISPLAY_SHARPEN` 是否必要。
+把 `constants.py` 的 `FPS` 降到 20；确认 `DISPLAY_SHARPEN` 是否必要。
 
 ### 设备断开时日志刷屏
 
@@ -432,20 +432,26 @@ AirPicker/
 ├── main.py                             PyCharm 入口
 ├── config/                             配置目录
 │   ├── settings.json                   界面与路径设置
-│   └── ai_settings.json                AI 面板设置
+│   ├── scene_settings.json             场景匹配设置
+│   ├── scenes/                         场景配置（名称/基准控件树/动作）
+│   └── dumps/                          控件树 dump 基准库
 ├── pyproject.toml / uv.lock             uv 项目元数据与锁定依赖
 ├── airpicker/                           Python 包
 │   ├── __main__.py                     启动入口（python -m airpicker）
-│   ├── config.py                       底层配置常量
-│   ├── settings.py                     设置读写与默认值
-│   ├── device.py                       设备连接、ADB 自愈、屏幕信息
-│   ├── image_utils.py                  图像处理与坐标换算
-│   ├── screenshot_names.py             截图命名表达式与序号预览
+│   ├── constants.py                    底层配置常量
+│   ├── settings.py                     主设置读写与默认值
+│   ├── screenshot_naming.py            截图命名表达式与序号预览
+│   ├── image_utils.py                  Qt 图像适配与坐标换算
 │   ├── template_store.py               模板保存与剪贴板
 │   ├── screen_widget.py                投屏控件
+│   ├── preview.py                      主窗口预览 Mixin（抓帧 / 渲染 / FPS）
+│   ├── window_geometry.py              主窗口尺寸比例 Mixin
+│   ├── core/                           纯逻辑层（无 Qt）：帧数学 / Poco 树 / 相似度 / 动作解析 / 设置存储
+│   ├── services/                       服务层：设备连接、ADB 自愈、后台线程基类
+│   ├── interactions/                   交互 Mixin（模式 / 手势 / 框选 / 取点 / 按键 / 截图）
 │   ├── toolbar/                        悬浮工具栏（图标 / 按钮 / 面板 / 设置弹窗）
-│   ├── interactions/                   交互 Mixin（模式 / 手势 / 框选 / 取点 / 按键 / 截图 / 设置）
-│   └── main_window.py                  主窗口编排与抓帧渲染
+│   ├── scene/                          场景匹配扩展（面板 / 编辑器 / 卡片 / 自动循环 / 状态）
+│   └── main_window.py                  主窗口装配与生命周期
 ├── docs/                               设计文档与界面参考图
 │   ├── Air_Picker_MVP.md               项目 MVP 规划（期初设计）
 │   ├── UI界面参考.png
@@ -461,14 +467,14 @@ AirPicker/
 
 代码按职责分层：
 
-- `airpicker/device.py`：设备连接与 ADB 自愈；
-- `airpicker/main_window.py`：主窗口，通过多继承组合 `interactions/` 下的 Mixin；
-- `airpicker/interactions/`：交互逻辑（手势、框选、取点、滑动、设备按键、设置）；
+- `airpicker/core/`：纯逻辑层，不依赖 Qt，可直接单测（帧数学、Poco 节点解析、Jaccard 相似度、动作语法、设置文件读写）；
+- `airpicker/services/`：设备连接、ADB 自愈与后台线程基类；
+- `airpicker/main_window.py`：主窗口只负责装配与生命周期，预览 / 尺寸比例 / 交互分别由 `preview.py`、`window_geometry.py`、`interactions/` 的 Mixin 提供；
 - `airpicker/toolbar/`：悬浮工具栏 UI 与设置弹窗；
-- `airpicker/ai/`：AI 场景识别扩展（可选，通过 `AIAddon` 挂载，不侵入主窗口）；
-- `tests/`：单元测试（覆盖连接参数、设置持久化、命名表达式、匹配仲裁等纯逻辑模块）。
+- `airpicker/scene/`：场景匹配扩展（通过 `SceneAddon` 挂载，不侵入主窗口）；
+- `tests/`：单元测试（覆盖连接参数、设置持久化、命名表达式、动作解析、控件树匹配等纯逻辑模块）。
 
-新增交互能力时，建议新建一个 Mixin 放入 `interactions/`，并在 `main_window.py` 的 `MainWindow` 继承列表中接入。
+新增交互能力时，建议新建一个 Mixin 放入 `interactions/`，并在 `main_window.py` 的 `MainWindow` 继承列表中接入；纯计算逻辑优先放进 `core/`。
 
 运行测试与提交前检查：
 

@@ -7,7 +7,7 @@ import logging
 from PySide6.QtCore import QPoint
 
 from .. import settings, template_store
-from ..config import MODE_PICK_COORD
+from ..constants import MODE_PICK_COORD
 
 logger = logging.getLogger(__name__)
 

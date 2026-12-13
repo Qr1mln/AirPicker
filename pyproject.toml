@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "airpicker"
 version = "0.1.0"
-description = "Android 投屏取点工具：实时投屏、框选模板、坐标拾取，可选 AI 场景识别扩展"
+description = "Android 投屏取点工具：实时投屏、框选模板、坐标拾取，基于 Poco 控件树的场景匹配扩展"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "AirPicker Contributors" }]
-keywords = ["android", "adb", "screen-mirror", "airtest", "pyside6", "ai"]
+keywords = ["android", "adb", "screen-mirror", "airtest", "poco", "pyside6"]
 requires-python = ">=3.10"
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -26,6 +26,7 @@ classifiers = [
 ]
 dependencies = [
     "airtest>=1.3",
+    "pocoui>=1.0.94",
     "numpy>=1.24",
     "opencv-python>=4.8",
     "pillow>=10",

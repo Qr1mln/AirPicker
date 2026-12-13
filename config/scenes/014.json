@@ -67,5 +67,6 @@
     }
   ],
   "image": "014.png",
+  "tree": null,
   "action": "touch((442, 1023))"
 }

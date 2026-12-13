@@ -1,0 +1,2528 @@
+{
+  "children": [
+    {
+      "children": [
+        {
+          "name": "com.android.systemui:id/status_bar_launch_animation_container",
+          "payload": {
+            "resourceId": "com.android.systemui:id/status_bar_launch_animation_container",
+            "visible": true,
+            "zOrders": {
+              "global": 0,
+              "local": 1
+            },
+            "package": "com.android.systemui",
+            "anchorPoint": [
+              0.5,
+              0.5
+            ],
+            "dismissable": false,
+            "checkable": false,
+            "scale": [
+              1,
+              1
+            ],
+            "boundsInParent": [
+              1,
+              0.03333333333333333
+            ],
+            "focusable": false,
+            "type": "android.widget.FrameLayout",
+            "touchable": false,
+            "enabled": true,
+            "longClickable": false,
+            "size": [
+              1,
+              0.03333333333333333
+            ],
+            "pos": [
+              0.5,
+              0.016666666666666666
+            ],
+            "name": "com.android.systemui:id/status_bar_launch_animation_container",
+            "focused": false,
+            "checked": false,
+            "editalbe": false,
+            "selected": false,
+            "scrollable": false
+          }
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "name": "com.android.systemui:id/clock",
+                                  "payload": {
+                                    "resourceId": "com.android.systemui:id/clock",
+                                    "visible": true,
+                                    "zOrders": {
+                                      "global": 0,
+                                      "local": 2
+                                    },
+                                    "package": "com.android.systemui",
+                                    "anchorPoint": [
+                                      0.5,
+                                      0.5
+                                    ],
+                                    "dismissable": false,
+                                    "checkable": false,
+                                    "scale": [
+                                      1,
+                                      1
+                                    ],
+                                    "boundsInParent": [
+                                      0.0234375,
+                                      0.03333333333333333
+                                    ],
+                                    "focusable": false,
+                                    "type": "android.widget.TextView",
+                                    "touchable": false,
+                                    "enabled": true,
+                                    "longClickable": false,
+                                    "size": [
+                                      0.0234375,
+                                      0.03333333333333333
+                                    ],
+                                    "pos": [
+                                      0.017708333333333333,
+                                      0.016666666666666666
+                                    ],
+                                    "name": "com.android.systemui:id/clock",
+                                    "focused": false,
+                                    "checked": false,
+                                    "text": "2:26",
+                                    "editalbe": false,
+                                    "selected": false,
+                                    "scrollable": false,
+                                    "desc": "下午2:26"
+                                  }
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "name": "Android 系統 通知：設定實體鍵盤",
+                                          "payload": {
+                                            "visible": true,
+                                            "zOrders": {
+                                              "global": 0,
+                                              "local": 1
+                                            },
+                                            "package": "com.android.systemui",
+                                            "anchorPoint": [
+                                              0.5,
+                                              0.5
+                                            ],
+                                            "dismissable": false,
+                                            "checkable": false,
+                                            "scale": [
+                                              1,
+                                              1
+                                            ],
+                                            "boundsInParent": [
+                                              0.019270833333333334,
+                                              0.03333333333333333
+                                            ],
+                                            "focusable": false,
+                                            "type": "android.widget.ImageView",
+                                            "touchable": false,
+                                            "enabled": true,
+                                            "longClickable": false,
+                                            "size": [
+                                              0.019270833333333334,
+                                              0.03333333333333333
+                                            ],
+                                            "pos": [
+                                              0.0390625,
+                                              0.016666666666666666
+                                            ],
+                                            "name": "Android 系統 通知：設定實體鍵盤",
+                                            "focused": false,
+                                            "checked": false,
+                                            "editalbe": false,
+                                            "selected": false,
+                                            "scrollable": false,
+                                            "desc": "Android 系統 通知：設定實體鍵盤"
+                                          }
+                                        }
+                                      ],
+                                      "name": "com.android.systemui:id/notificationIcons",
+                                      "payload": {
+                                        "resourceId": "com.android.systemui:id/notificationIcons",
+                                        "visible": true,
+                                        "zOrders": {
+                                          "global": 0,
+                                          "local": 1
+                                        },
+                                        "package": "com.android.systemui",
+                                        "anchorPoint": [
+                                          0.5,
+                                          0.5
+                                        ],
+                                        "dismissable": false,
+                                        "checkable": false,
+                                        "scale": [
+                                          1,
+                                          1
+                                        ],
+                                        "boundsInParent": [
+                                          0.019270833333333334,
+                                          0.03333333333333333
+                                        ],
+                                        "focusable": false,
+                                        "type": "android.view.ViewGroup",
+                                        "touchable": false,
+                                        "enabled": true,
+                                        "longClickable": false,
+                                        "size": [
+                                          0.019270833333333334,
+                                          0.03333333333333333
+                                        ],
+                                        "pos": [
+                                          0.0390625,
+                                          0.016666666666666666
+                                        ],
+                                        "name": "com.android.systemui:id/notificationIcons",
+                                        "focused": false,
+                                        "checked": false,
+                                        "editalbe": false,
+                                        "selected": false,
+                                        "scrollable": false
+                                      }
+                                    }
+                                  ],
+                                  "name": "com.android.systemui:id/notification_icon_area",
+                                  "payload": {
+                                    "resourceId": "com.android.systemui:id/notification_icon_area",
+                                    "visible": true,
+                                    "zOrders": {
+                                      "global": 0,
+                                      "local": 4
+                                    },
+                                    "package": "com.android.systemui",
+                                    "anchorPoint": [
+                                      0.5,
+                                      0.5
+                                    ],
+                                    "dismissable": false,
+                                    "checkable": false,
+                                    "scale": [
+                                      1,
+                                      1
+                                    ],
+                                    "boundsInParent": [
+                                      0.019270833333333334,
+                                      0.03333333333333333
+                                    ],
+                                    "focusable": false,
+                                    "type": "android.widget.FrameLayout",
+                                    "touchable": false,
+                                    "enabled": true,
+                                    "longClickable": false,
+                                    "size": [
+                                      0.019270833333333334,
+                                      0.03333333333333333
+                                    ],
+                                    "pos": [
+                                      0.0390625,
+                                      0.016666666666666666
+                                    ],
+                                    "name": "com.android.systemui:id/notification_icon_area",
+                                    "focused": false,
+                                    "checked": false,
+                                    "editalbe": false,
+                                    "selected": false,
+                                    "scrollable": false
+                                  }
+                                }
+                              ],
+                              "name": "com.android.systemui:id/status_bar_start_side_except_heads_up",
+                              "payload": {
+                                "resourceId": "com.android.systemui:id/status_bar_start_side_except_heads_up",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 2
+                                },
+                                "package": "com.android.systemui",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.042708333333333334,
+                                  0.03333333333333333
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.LinearLayout",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.042708333333333334,
+                                  0.03333333333333333
+                                ],
+                                "pos": [
+                                  0.027604166666666666,
+                                  0.016666666666666666
+                                ],
+                                "name": "com.android.systemui:id/status_bar_start_side_except_heads_up",
+                                "focused": false,
+                                "checked": false,
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            }
+                          ],
+                          "name": "com.android.systemui:id/status_bar_start_side_content",
+                          "payload": {
+                            "resourceId": "com.android.systemui:id/status_bar_start_side_content",
+                            "visible": true,
+                            "zOrders": {
+                              "global": 0,
+                              "local": 1
+                            },
+                            "package": "com.android.systemui",
+                            "anchorPoint": [
+                              0.5,
+                              0.5
+                            ],
+                            "dismissable": false,
+                            "checkable": false,
+                            "scale": [
+                              1,
+                              1
+                            ],
+                            "boundsInParent": [
+                              0.042708333333333334,
+                              0.03333333333333333
+                            ],
+                            "focusable": false,
+                            "type": "android.widget.FrameLayout",
+                            "touchable": false,
+                            "enabled": true,
+                            "longClickable": false,
+                            "size": [
+                              0.042708333333333334,
+                              0.03333333333333333
+                            ],
+                            "pos": [
+                              0.027604166666666666,
+                              0.016666666666666666
+                            ],
+                            "name": "com.android.systemui:id/status_bar_start_side_content",
+                            "focused": false,
+                            "checked": false,
+                            "editalbe": false,
+                            "selected": false,
+                            "scrollable": false
+                          }
+                        }
+                      ],
+                      "name": "com.android.systemui:id/status_bar_start_side_container",
+                      "payload": {
+                        "resourceId": "com.android.systemui:id/status_bar_start_side_container",
+                        "visible": true,
+                        "zOrders": {
+                          "global": 0,
+                          "local": 1
+                        },
+                        "package": "com.android.systemui",
+                        "anchorPoint": [
+                          0.5,
+                          0.5
+                        ],
+                        "dismissable": false,
+                        "checkable": false,
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "boundsInParent": [
+                          0.4859375,
+                          0.03333333333333333
+                        ],
+                        "focusable": false,
+                        "type": "android.widget.FrameLayout",
+                        "touchable": false,
+                        "enabled": true,
+                        "longClickable": false,
+                        "size": [
+                          0.4859375,
+                          0.03333333333333333
+                        ],
+                        "pos": [
+                          0.24895833333333334,
+                          0.016666666666666666
+                        ],
+                        "name": "com.android.systemui:id/status_bar_start_side_container",
+                        "focused": false,
+                        "checked": false,
+                        "editalbe": false,
+                        "selected": false,
+                        "scrollable": false
+                      }
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "name": "com.android.systemui:id/statusIcons",
+                                  "payload": {
+                                    "resourceId": "com.android.systemui:id/statusIcons",
+                                    "visible": true,
+                                    "zOrders": {
+                                      "global": 0,
+                                      "local": 1
+                                    },
+                                    "package": "com.android.systemui",
+                                    "anchorPoint": [
+                                      0.5,
+                                      0.5
+                                    ],
+                                    "dismissable": false,
+                                    "checkable": false,
+                                    "scale": [
+                                      1,
+                                      1
+                                    ],
+                                    "boundsInParent": [
+                                      0.0046875,
+                                      0.03333333333333333
+                                    ],
+                                    "focusable": false,
+                                    "type": "android.widget.LinearLayout",
+                                    "touchable": false,
+                                    "enabled": true,
+                                    "longClickable": false,
+                                    "size": [
+                                      0.0046875,
+                                      0.03333333333333333
+                                    ],
+                                    "pos": [
+                                      0.9755208333333333,
+                                      0.016666666666666666
+                                    ],
+                                    "name": "com.android.systemui:id/statusIcons",
+                                    "focused": false,
+                                    "checked": false,
+                                    "editalbe": false,
+                                    "selected": false,
+                                    "scrollable": false
+                                  }
+                                }
+                              ],
+                              "name": "com.android.systemui:id/system_icons",
+                              "payload": {
+                                "resourceId": "com.android.systemui:id/system_icons",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 2
+                                },
+                                "package": "com.android.systemui",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.0046875,
+                                  0.03333333333333333
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.LinearLayout",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.0046875,
+                                  0.03333333333333333
+                                ],
+                                "pos": [
+                                  0.9755208333333333,
+                                  0.016666666666666666
+                                ],
+                                "name": "com.android.systemui:id/system_icons",
+                                "focused": false,
+                                "checked": false,
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            }
+                          ],
+                          "name": "com.android.systemui:id/status_bar_end_side_content",
+                          "payload": {
+                            "resourceId": "com.android.systemui:id/status_bar_end_side_content",
+                            "visible": true,
+                            "zOrders": {
+                              "global": 0,
+                              "local": 1
+                            },
+                            "package": "com.android.systemui",
+                            "anchorPoint": [
+                              0.5,
+                              0.5
+                            ],
+                            "dismissable": false,
+                            "checkable": false,
+                            "scale": [
+                              1,
+                              1
+                            ],
+                            "boundsInParent": [
+                              0.0046875,
+                              0.03333333333333333
+                            ],
+                            "focusable": false,
+                            "type": "android.widget.LinearLayout",
+                            "touchable": false,
+                            "enabled": true,
+                            "longClickable": false,
+                            "size": [
+                              0.0046875,
+                              0.03333333333333333
+                            ],
+                            "pos": [
+                              0.9755208333333333,
+                              0.016666666666666666
+                            ],
+                            "name": "com.android.systemui:id/status_bar_end_side_content",
+                            "focused": false,
+                            "checked": false,
+                            "editalbe": false,
+                            "selected": false,
+                            "scrollable": false
+                          }
+                        }
+                      ],
+                      "name": "com.android.systemui:id/status_bar_end_side_container",
+                      "payload": {
+                        "resourceId": "com.android.systemui:id/status_bar_end_side_container",
+                        "visible": true,
+                        "zOrders": {
+                          "global": 0,
+                          "local": 3
+                        },
+                        "package": "com.android.systemui",
+                        "anchorPoint": [
+                          0.5,
+                          0.5
+                        ],
+                        "dismissable": false,
+                        "checkable": false,
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "boundsInParent": [
+                          0.4859375,
+                          0.03333333333333333
+                        ],
+                        "focusable": false,
+                        "type": "android.widget.FrameLayout",
+                        "touchable": false,
+                        "enabled": true,
+                        "longClickable": false,
+                        "size": [
+                          0.4859375,
+                          0.03333333333333333
+                        ],
+                        "pos": [
+                          0.7348958333333333,
+                          0.016666666666666666
+                        ],
+                        "name": "com.android.systemui:id/status_bar_end_side_container",
+                        "focused": false,
+                        "checked": false,
+                        "editalbe": false,
+                        "selected": false,
+                        "scrollable": false
+                      }
+                    }
+                  ],
+                  "name": "com.android.systemui:id/status_bar_contents",
+                  "payload": {
+                    "resourceId": "com.android.systemui:id/status_bar_contents",
+                    "visible": true,
+                    "zOrders": {
+                      "global": 0,
+                      "local": 2
+                    },
+                    "package": "com.android.systemui",
+                    "anchorPoint": [
+                      0.5,
+                      0.5
+                    ],
+                    "dismissable": false,
+                    "checkable": false,
+                    "scale": [
+                      1,
+                      1
+                    ],
+                    "boundsInParent": [
+                      0.984375,
+                      0.03333333333333333
+                    ],
+                    "focusable": false,
+                    "type": "android.widget.LinearLayout",
+                    "touchable": false,
+                    "enabled": true,
+                    "longClickable": false,
+                    "size": [
+                      0.984375,
+                      0.03333333333333333
+                    ],
+                    "pos": [
+                      0.4921875,
+                      0.016666666666666666
+                    ],
+                    "name": "com.android.systemui:id/status_bar_contents",
+                    "focused": false,
+                    "checked": false,
+                    "editalbe": false,
+                    "selected": false,
+                    "scrollable": false
+                  }
+                }
+              ],
+              "name": "com.android.systemui:id/status_bar",
+              "payload": {
+                "resourceId": "com.android.systemui:id/status_bar",
+                "visible": true,
+                "zOrders": {
+                  "global": 0,
+                  "local": 1
+                },
+                "package": "com.android.systemui",
+                "anchorPoint": [
+                  0.5,
+                  0.5
+                ],
+                "dismissable": false,
+                "checkable": false,
+                "scale": [
+                  1,
+                  1
+                ],
+                "boundsInParent": [
+                  1,
+                  0.03333333333333333
+                ],
+                "focusable": false,
+                "type": "android.widget.FrameLayout",
+                "touchable": false,
+                "enabled": true,
+                "longClickable": false,
+                "size": [
+                  1,
+                  0.03333333333333333
+                ],
+                "pos": [
+                  0.5,
+                  0.016666666666666666
+                ],
+                "name": "com.android.systemui:id/status_bar",
+                "focused": false,
+                "checked": false,
+                "editalbe": false,
+                "selected": false,
+                "scrollable": false
+              }
+            }
+          ],
+          "name": "com.android.systemui:id/status_bar_container",
+          "payload": {
+            "resourceId": "com.android.systemui:id/status_bar_container",
+            "visible": true,
+            "zOrders": {
+              "global": 0,
+              "local": 2
+            },
+            "package": "com.android.systemui",
+            "anchorPoint": [
+              0.5,
+              0.5
+            ],
+            "dismissable": false,
+            "checkable": false,
+            "scale": [
+              1,
+              1
+            ],
+            "boundsInParent": [
+              1,
+              0.03333333333333333
+            ],
+            "focusable": false,
+            "type": "android.widget.FrameLayout",
+            "touchable": false,
+            "enabled": true,
+            "longClickable": false,
+            "size": [
+              1,
+              0.03333333333333333
+            ],
+            "pos": [
+              0.5,
+              0.016666666666666666
+            ],
+            "name": "com.android.systemui:id/status_bar_container",
+            "focused": false,
+            "checked": false,
+            "editalbe": false,
+            "selected": false,
+            "scrollable": false
+          }
+        }
+      ],
+      "name": "android.widget.FrameLayout",
+      "payload": {
+        "visible": true,
+        "zOrders": {
+          "global": 0,
+          "local": 0
+        },
+        "package": "com.android.systemui",
+        "anchorPoint": [
+          0.5,
+          0.5
+        ],
+        "dismissable": false,
+        "checkable": false,
+        "scale": [
+          1,
+          1
+        ],
+        "boundsInParent": [
+          1,
+          0.03333333333333333
+        ],
+        "focusable": false,
+        "type": "android.widget.FrameLayout",
+        "touchable": false,
+        "enabled": true,
+        "longClickable": false,
+        "size": [
+          1,
+          0.03333333333333333
+        ],
+        "pos": [
+          0.5,
+          0.016666666666666666
+        ],
+        "name": "android.widget.FrameLayout",
+        "focused": false,
+        "checked": false,
+        "editalbe": false,
+        "selected": false,
+        "scrollable": false
+      }
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "name": "com.etalien.booster:id/beizi_reward_video_ad_video_vv",
+                      "payload": {
+                        "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_video_vv",
+                        "visible": true,
+                        "zOrders": {
+                          "global": 0,
+                          "local": 1
+                        },
+                        "package": "com.etalien.booster",
+                        "anchorPoint": [
+                          0.5,
+                          0.5
+                        ],
+                        "dismissable": false,
+                        "checkable": false,
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "boundsInParent": [
+                          1,
+                          0.9666666666666667
+                        ],
+                        "focusable": true,
+                        "type": "android.widget.VideoView",
+                        "touchable": false,
+                        "enabled": true,
+                        "longClickable": false,
+                        "size": [
+                          1,
+                          0.9666666666666667
+                        ],
+                        "pos": [
+                          0.5,
+                          0.5166666666666667
+                        ],
+                        "name": "com.etalien.booster:id/beizi_reward_video_ad_video_vv",
+                        "focused": true,
+                        "checked": false,
+                        "editalbe": false,
+                        "selected": false,
+                        "scrollable": false
+                      }
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "name": "android.widget.ImageView",
+                              "payload": {
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 1
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  1,
+                                  1
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.ImageView",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  1,
+                                  0.9666666666666667
+                                ],
+                                "pos": [
+                                  0.5,
+                                  0.5166666666666667
+                                ],
+                                "name": "android.widget.ImageView",
+                                "focused": false,
+                                "checked": false,
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            }
+                          ],
+                          "name": "android.widget.FrameLayout",
+                          "payload": {
+                            "visible": true,
+                            "zOrders": {
+                              "global": 0,
+                              "local": 1
+                            },
+                            "package": "com.etalien.booster",
+                            "anchorPoint": [
+                              0.5,
+                              0.5
+                            ],
+                            "dismissable": false,
+                            "checkable": false,
+                            "scale": [
+                              1,
+                              1
+                            ],
+                            "boundsInParent": [
+                              1,
+                              0.9666666666666667
+                            ],
+                            "focusable": false,
+                            "type": "android.widget.FrameLayout",
+                            "touchable": false,
+                            "enabled": true,
+                            "longClickable": false,
+                            "size": [
+                              1,
+                              0.9666666666666667
+                            ],
+                            "pos": [
+                              0.5,
+                              0.5166666666666667
+                            ],
+                            "name": "android.widget.FrameLayout",
+                            "focused": false,
+                            "checked": false,
+                            "editalbe": false,
+                            "selected": false,
+                            "scrollable": false
+                          }
+                        }
+                      ],
+                      "name": "com.etalien.booster:id/beizi_reward_video_group_image_container_fl",
+                      "payload": {
+                        "resourceId": "com.etalien.booster:id/beizi_reward_video_group_image_container_fl",
+                        "visible": true,
+                        "zOrders": {
+                          "global": 0,
+                          "local": 3
+                        },
+                        "package": "com.etalien.booster",
+                        "anchorPoint": [
+                          0.5,
+                          0.5
+                        ],
+                        "dismissable": false,
+                        "checkable": false,
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "boundsInParent": [
+                          1,
+                          0.9666666666666667
+                        ],
+                        "focusable": false,
+                        "type": "android.widget.FrameLayout",
+                        "touchable": false,
+                        "enabled": true,
+                        "longClickable": false,
+                        "size": [
+                          1,
+                          0.9666666666666667
+                        ],
+                        "pos": [
+                          0.5,
+                          0.5166666666666667
+                        ],
+                        "name": "com.etalien.booster:id/beizi_reward_video_group_image_container_fl",
+                        "focused": false,
+                        "checked": false,
+                        "editalbe": false,
+                        "selected": false,
+                        "scrollable": false
+                      }
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_tip_title_tv",
+                              "payload": {
+                                "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_tip_title_tv",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 1
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.1546875,
+                                  0.04814814814814815
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.TextView",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.1546875,
+                                  0.04814814814814815
+                                ],
+                                "pos": [
+                                  0.49947916666666664,
+                                  0.29074074074074074
+                                ],
+                                "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_tip_title_tv",
+                                "focused": false,
+                                "checked": false,
+                                "text": "浏览5秒 提前领奖",
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            },
+                            {
+                              "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_tip_sub_title_tv",
+                              "payload": {
+                                "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_tip_sub_title_tv",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 2
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.09479166666666666,
+                                  0.03333333333333333
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.TextView",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.09479166666666666,
+                                  0.03333333333333333
+                                ],
+                                "pos": [
+                                  0.5,
+                                  0.3592592592592593
+                                ],
+                                "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_tip_sub_title_tv",
+                                "focused": false,
+                                "checked": false,
+                                "text": "机会只有一次！",
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            },
+                            {
+                              "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_tip_detail_tv",
+                              "payload": {
+                                "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_tip_detail_tv",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 3
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.015625,
+                                  0.03333333333333333
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.TextView",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.015625,
+                                  0.03333333333333333
+                                ],
+                                "pos": [
+                                  0.5,
+                                  0.39814814814814814
+                                ],
+                                "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_tip_detail_tv",
+                                "focused": false,
+                                "checked": false,
+                                "text": "     ",
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_app_title_tv",
+                                      "payload": {
+                                        "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_app_title_tv",
+                                        "visible": true,
+                                        "zOrders": {
+                                          "global": 0,
+                                          "local": 1
+                                        },
+                                        "package": "com.etalien.booster",
+                                        "anchorPoint": [
+                                          0.5,
+                                          0.5
+                                        ],
+                                        "dismissable": false,
+                                        "checkable": false,
+                                        "scale": [
+                                          1,
+                                          1
+                                        ],
+                                        "boundsInParent": [
+                                          0.04375,
+                                          0.026851851851851852
+                                        ],
+                                        "focusable": false,
+                                        "type": "android.widget.TextView",
+                                        "touchable": false,
+                                        "enabled": true,
+                                        "longClickable": false,
+                                        "size": [
+                                          0.04375,
+                                          0.026851851851851852
+                                        ],
+                                        "pos": [
+                                          0.08229166666666667,
+                                          0.4842592592592593
+                                        ],
+                                        "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_app_title_tv",
+                                        "focused": false,
+                                        "checked": false,
+                                        "text": "今日推荐",
+                                        "editalbe": false,
+                                        "selected": false,
+                                        "scrollable": false
+                                      }
+                                    },
+                                    {
+                                      "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_app_subtitle_tv",
+                                      "payload": {
+                                        "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_app_subtitle_tv",
+                                        "visible": true,
+                                        "zOrders": {
+                                          "global": 0,
+                                          "local": 2
+                                        },
+                                        "package": "com.etalien.booster",
+                                        "anchorPoint": [
+                                          0.5,
+                                          0.5
+                                        ],
+                                        "dismissable": false,
+                                        "checkable": false,
+                                        "scale": [
+                                          1,
+                                          1
+                                        ],
+                                        "boundsInParent": [
+                                          0.075,
+                                          0.023148148148148147
+                                        ],
+                                        "focusable": false,
+                                        "type": "android.widget.TextView",
+                                        "touchable": false,
+                                        "enabled": true,
+                                        "longClickable": false,
+                                        "size": [
+                                          0.075,
+                                          0.023148148148148147
+                                        ],
+                                        "pos": [
+                                          0.09791666666666667,
+                                          0.5148148148148148
+                                        ],
+                                        "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_app_subtitle_tv",
+                                        "focused": false,
+                                        "checked": false,
+                                        "text": "精选内容不容错过",
+                                        "editalbe": false,
+                                        "selected": false,
+                                        "scrollable": false
+                                      }
+                                    }
+                                  ],
+                                  "name": "android.widget.LinearLayout",
+                                  "payload": {
+                                    "visible": true,
+                                    "zOrders": {
+                                      "global": 0,
+                                      "local": 2
+                                    },
+                                    "package": "com.etalien.booster",
+                                    "anchorPoint": [
+                                      0.5,
+                                      0.5
+                                    ],
+                                    "dismissable": false,
+                                    "checkable": false,
+                                    "scale": [
+                                      1,
+                                      1
+                                    ],
+                                    "boundsInParent": [
+                                      0.8869791666666667,
+                                      0.07037037037037037
+                                    ],
+                                    "focusable": false,
+                                    "type": "android.widget.LinearLayout",
+                                    "touchable": false,
+                                    "enabled": true,
+                                    "longClickable": false,
+                                    "size": [
+                                      0.8869791666666667,
+                                      0.07037037037037037
+                                    ],
+                                    "pos": [
+                                      0.5036458333333333,
+                                      0.49907407407407406
+                                    ],
+                                    "name": "android.widget.LinearLayout",
+                                    "focused": false,
+                                    "checked": false,
+                                    "editalbe": false,
+                                    "selected": false,
+                                    "scrollable": false
+                                  }
+                                }
+                              ],
+                              "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_app_info_ll",
+                              "payload": {
+                                "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_app_info_ll",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 4
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.91875,
+                                  0.09814814814814815
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.LinearLayout",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.91875,
+                                  0.09814814814814815
+                                ],
+                                "pos": [
+                                  0.5,
+                                  0.49907407407407406
+                                ],
+                                "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_app_info_ll",
+                                "focused": false,
+                                "checked": false,
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            },
+                            {
+                              "children": [
+                                {
+                                  "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_interaction_iv",
+                                  "payload": {
+                                    "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_interaction_iv",
+                                    "visible": true,
+                                    "zOrders": {
+                                      "global": 0,
+                                      "local": 1
+                                    },
+                                    "package": "com.etalien.booster",
+                                    "anchorPoint": [
+                                      0.5,
+                                      0.5
+                                    ],
+                                    "dismissable": false,
+                                    "checkable": false,
+                                    "scale": [
+                                      1,
+                                      1
+                                    ],
+                                    "boundsInParent": [
+                                      0.0140625,
+                                      0.025
+                                    ],
+                                    "focusable": false,
+                                    "type": "android.widget.ImageView",
+                                    "touchable": false,
+                                    "enabled": true,
+                                    "longClickable": false,
+                                    "size": [
+                                      0.016145833333333335,
+                                      0.028703703703703703
+                                    ],
+                                    "pos": [
+                                      0.46927083333333336,
+                                      0.6101851851851852
+                                    ],
+                                    "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_interaction_iv",
+                                    "focused": false,
+                                    "checked": false,
+                                    "editalbe": false,
+                                    "selected": false,
+                                    "scrollable": false
+                                  }
+                                },
+                                {
+                                  "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_interaction_title_tv",
+                                  "payload": {
+                                    "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_interaction_title_tv",
+                                    "visible": true,
+                                    "zOrders": {
+                                      "global": 0,
+                                      "local": 2
+                                    },
+                                    "package": "com.etalien.booster",
+                                    "anchorPoint": [
+                                      0.5,
+                                      0.5
+                                    ],
+                                    "dismissable": false,
+                                    "checkable": false,
+                                    "scale": [
+                                      1,
+                                      1
+                                    ],
+                                    "boundsInParent": [
+                                      0.05416666666666667,
+                                      0.03333333333333333
+                                    ],
+                                    "focusable": false,
+                                    "type": "android.widget.TextView",
+                                    "touchable": false,
+                                    "enabled": true,
+                                    "longClickable": false,
+                                    "size": [
+                                      0.05416666666666667,
+                                      0.03333333333333333
+                                    ],
+                                    "pos": [
+                                      0.5098958333333333,
+                                      0.6101851851851852
+                                    ],
+                                    "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_interaction_title_tv",
+                                    "focused": false,
+                                    "checked": false,
+                                    "text": "提前领奖",
+                                    "editalbe": false,
+                                    "selected": false,
+                                    "scrollable": false
+                                  }
+                                }
+                              ],
+                              "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_interaction_container_ll",
+                              "payload": {
+                                "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_interaction_container_ll",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 5
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.91875,
+                                  0.06944444444444445
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.LinearLayout",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.91875,
+                                  0.06944444444444445
+                                ],
+                                "pos": [
+                                  0.5,
+                                  0.6101851851851852
+                                ],
+                                "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_interaction_container_ll",
+                                "focused": false,
+                                "checked": false,
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            },
+                            {
+                              "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_countdown_tv",
+                              "payload": {
+                                "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_countdown_tv",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 6
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.08541666666666667,
+                                  0.026851851851851852
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.TextView",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.08541666666666667,
+                                  0.026851851851851852
+                                ],
+                                "pos": [
+                                  0.5,
+                                  0.6935185185185185
+                                ],
+                                "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_countdown_tv",
+                                "focused": false,
+                                "checked": false,
+                                "text": "浏览5秒 提前领奖",
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            }
+                          ],
+                          "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_content_container_ll",
+                          "payload": {
+                            "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_content_container_ll",
+                            "visible": true,
+                            "zOrders": {
+                              "global": 0,
+                              "local": 1
+                            },
+                            "package": "com.etalien.booster",
+                            "anchorPoint": [
+                              0.5,
+                              0.5
+                            ],
+                            "dismissable": false,
+                            "checkable": false,
+                            "scale": [
+                              1,
+                              1
+                            ],
+                            "boundsInParent": [
+                              0.95,
+                              0.5314814814814814
+                            ],
+                            "focusable": false,
+                            "type": "android.widget.LinearLayout",
+                            "touchable": false,
+                            "enabled": true,
+                            "longClickable": false,
+                            "size": [
+                              0.95,
+                              0.5314814814814814
+                            ],
+                            "pos": [
+                              0.5,
+                              0.47685185185185186
+                            ],
+                            "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_content_container_ll",
+                            "focused": false,
+                            "checked": false,
+                            "editalbe": false,
+                            "selected": false,
+                            "scrollable": false
+                          }
+                        },
+                        {
+                          "name": "com.etalien.booster:id/beizi_reward_video_cancel_privilege_dialog_tv",
+                          "payload": {
+                            "resourceId": "com.etalien.booster:id/beizi_reward_video_cancel_privilege_dialog_tv",
+                            "visible": true,
+                            "zOrders": {
+                              "global": 0,
+                              "local": 2
+                            },
+                            "package": "com.etalien.booster",
+                            "anchorPoint": [
+                              0.5,
+                              0.5
+                            ],
+                            "dismissable": false,
+                            "checkable": false,
+                            "scale": [
+                              1,
+                              1
+                            ],
+                            "boundsInParent": [
+                              0.09375,
+                              0.049074074074074076
+                            ],
+                            "focusable": true,
+                            "type": "android.widget.TextView",
+                            "touchable": true,
+                            "enabled": true,
+                            "longClickable": false,
+                            "size": [
+                              0.09375,
+                              0.049074074074074076
+                            ],
+                            "pos": [
+                              0.5,
+                              0.7972222222222223
+                            ],
+                            "name": "com.etalien.booster:id/beizi_reward_video_cancel_privilege_dialog_tv",
+                            "focused": false,
+                            "checked": false,
+                            "text": "残忍离开",
+                            "editalbe": false,
+                            "selected": false,
+                            "scrollable": false
+                          }
+                        }
+                      ],
+                      "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_container_ll",
+                      "payload": {
+                        "resourceId": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_container_ll",
+                        "visible": true,
+                        "zOrders": {
+                          "global": 0,
+                          "local": 7
+                        },
+                        "package": "com.etalien.booster",
+                        "anchorPoint": [
+                          0.5,
+                          0.5
+                        ],
+                        "dismissable": false,
+                        "checkable": false,
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "boundsInParent": [
+                          1,
+                          0.9666666666666667
+                        ],
+                        "focusable": true,
+                        "type": "android.widget.LinearLayout",
+                        "touchable": true,
+                        "enabled": true,
+                        "longClickable": false,
+                        "size": [
+                          1,
+                          0.9666666666666667
+                        ],
+                        "pos": [
+                          0.5,
+                          0.5166666666666667
+                        ],
+                        "name": "com.etalien.booster:id/beizi_reward_video_privilege_dialog_container_ll",
+                        "focused": false,
+                        "checked": false,
+                        "editalbe": false,
+                        "selected": false,
+                        "scrollable": false
+                      }
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "name": "com.etalien.booster:id/beizi_reward_video_ad_get_rewards_close_tv",
+                              "payload": {
+                                "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_get_rewards_close_tv",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 1
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.10520833333333333,
+                                  0.041666666666666664
+                                ],
+                                "focusable": true,
+                                "type": "android.widget.TextView",
+                                "touchable": true,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.10520833333333333,
+                                  0.041666666666666664
+                                ],
+                                "pos": [
+                                  0.9234375,
+                                  0.09537037037037037
+                                ],
+                                "name": "com.etalien.booster:id/beizi_reward_video_ad_get_rewards_close_tv",
+                                "focused": false,
+                                "checked": false,
+                                "text": "观看21秒广告领取奖励",
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            }
+                          ],
+                          "name": "com.etalien.booster:id/beizi_reward_video_ad_get_rewards_container_ll",
+                          "payload": {
+                            "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_get_rewards_container_ll",
+                            "visible": true,
+                            "zOrders": {
+                              "global": 0,
+                              "local": 3
+                            },
+                            "package": "com.etalien.booster",
+                            "anchorPoint": [
+                              0.5,
+                              0.5
+                            ],
+                            "dismissable": false,
+                            "checkable": false,
+                            "scale": [
+                              1,
+                              1
+                            ],
+                            "boundsInParent": [
+                              0.12916666666666668,
+                              0.041666666666666664
+                            ],
+                            "focusable": false,
+                            "type": "android.widget.LinearLayout",
+                            "touchable": false,
+                            "enabled": true,
+                            "longClickable": false,
+                            "size": [
+                              0.12916666666666668,
+                              0.041666666666666664
+                            ],
+                            "pos": [
+                              0.9234375,
+                              0.09537037037037037
+                            ],
+                            "name": "com.etalien.booster:id/beizi_reward_video_ad_get_rewards_container_ll",
+                            "focused": false,
+                            "checked": false,
+                            "editalbe": false,
+                            "selected": false,
+                            "scrollable": false
+                          }
+                        }
+                      ],
+                      "name": "com.etalien.booster:id/beizi_reward_video_ad_voice_close_container_rl",
+                      "payload": {
+                        "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_voice_close_container_rl",
+                        "visible": true,
+                        "zOrders": {
+                          "global": 0,
+                          "local": 8
+                        },
+                        "package": "com.etalien.booster",
+                        "anchorPoint": [
+                          0.5,
+                          0.5
+                        ],
+                        "dismissable": false,
+                        "checkable": false,
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "boundsInParent": [
+                          0.9760416666666667,
+                          0.041666666666666664
+                        ],
+                        "focusable": false,
+                        "type": "android.widget.RelativeLayout",
+                        "touchable": false,
+                        "enabled": true,
+                        "longClickable": false,
+                        "size": [
+                          0.9760416666666667,
+                          0.041666666666666664
+                        ],
+                        "pos": [
+                          0.5,
+                          0.09537037037037037
+                        ],
+                        "name": "com.etalien.booster:id/beizi_reward_video_ad_voice_close_container_rl",
+                        "focused": false,
+                        "checked": false,
+                        "editalbe": false,
+                        "selected": false,
+                        "scrollable": false
+                      }
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "name": "com.etalien.booster:id/beizi_reward_video_ad_app_title_tv",
+                                  "payload": {
+                                    "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_app_title_tv",
+                                    "visible": true,
+                                    "zOrders": {
+                                      "global": 0,
+                                      "local": 1
+                                    },
+                                    "package": "com.etalien.booster",
+                                    "anchorPoint": [
+                                      0.5,
+                                      0.5
+                                    ],
+                                    "dismissable": false,
+                                    "checkable": false,
+                                    "scale": [
+                                      1,
+                                      1
+                                    ],
+                                    "boundsInParent": [
+                                      0.05,
+                                      0.030555555555555555
+                                    ],
+                                    "focusable": false,
+                                    "type": "android.widget.TextView",
+                                    "touchable": false,
+                                    "enabled": true,
+                                    "longClickable": false,
+                                    "size": [
+                                      0.05,
+                                      0.030555555555555555
+                                    ],
+                                    "pos": [
+                                      0.046875,
+                                      0.7833333333333333
+                                    ],
+                                    "name": "com.etalien.booster:id/beizi_reward_video_ad_app_title_tv",
+                                    "focused": false,
+                                    "checked": false,
+                                    "text": "今日推荐",
+                                    "editalbe": false,
+                                    "selected": false,
+                                    "scrollable": false
+                                  }
+                                },
+                                {
+                                  "name": "com.etalien.booster:id/beizi_reward_video_ad_app_subtitle_tv",
+                                  "payload": {
+                                    "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_app_subtitle_tv",
+                                    "visible": true,
+                                    "zOrders": {
+                                      "global": 0,
+                                      "local": 2
+                                    },
+                                    "package": "com.etalien.booster",
+                                    "anchorPoint": [
+                                      0.5,
+                                      0.5
+                                    ],
+                                    "dismissable": false,
+                                    "checkable": false,
+                                    "scale": [
+                                      1,
+                                      1
+                                    ],
+                                    "boundsInParent": [
+                                      0.0875,
+                                      0.026851851851851852
+                                    ],
+                                    "focusable": false,
+                                    "type": "android.widget.TextView",
+                                    "touchable": false,
+                                    "enabled": true,
+                                    "longClickable": false,
+                                    "size": [
+                                      0.0875,
+                                      0.026851851851851852
+                                    ],
+                                    "pos": [
+                                      0.065625,
+                                      0.8175925925925925
+                                    ],
+                                    "name": "com.etalien.booster:id/beizi_reward_video_ad_app_subtitle_tv",
+                                    "focused": false,
+                                    "checked": false,
+                                    "text": "精选内容不容错过",
+                                    "editalbe": false,
+                                    "selected": false,
+                                    "scrollable": false
+                                  }
+                                }
+                              ],
+                              "name": "android.widget.LinearLayout",
+                              "payload": {
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 2
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.95625,
+                                  0.07777777777777778
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.LinearLayout",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.95625,
+                                  0.07777777777777778
+                                ],
+                                "pos": [
+                                  0.5,
+                                  0.8
+                                ],
+                                "name": "android.widget.LinearLayout",
+                                "focused": false,
+                                "checked": false,
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            }
+                          ],
+                          "name": "android.widget.LinearLayout",
+                          "payload": {
+                            "visible": true,
+                            "zOrders": {
+                              "global": 0,
+                              "local": 1
+                            },
+                            "package": "com.etalien.booster",
+                            "anchorPoint": [
+                              0.5,
+                              0.5
+                            ],
+                            "dismissable": false,
+                            "checkable": false,
+                            "scale": [
+                              1,
+                              1
+                            ],
+                            "boundsInParent": [
+                              0.95625,
+                              0.07777777777777778
+                            ],
+                            "focusable": false,
+                            "type": "android.widget.LinearLayout",
+                            "touchable": false,
+                            "enabled": true,
+                            "longClickable": false,
+                            "size": [
+                              0.95625,
+                              0.07777777777777778
+                            ],
+                            "pos": [
+                              0.5,
+                              0.8
+                            ],
+                            "name": "android.widget.LinearLayout",
+                            "focused": false,
+                            "checked": false,
+                            "editalbe": false,
+                            "selected": false,
+                            "scrollable": false
+                          }
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "name": "android.widget.ImageView",
+                                      "payload": {
+                                        "visible": true,
+                                        "zOrders": {
+                                          "global": 0,
+                                          "local": 1
+                                        },
+                                        "package": "com.etalien.booster",
+                                        "anchorPoint": [
+                                          0.5,
+                                          0.5
+                                        ],
+                                        "dismissable": false,
+                                        "checkable": false,
+                                        "scale": [
+                                          1,
+                                          1
+                                        ],
+                                        "boundsInParent": [
+                                          0.03125,
+                                          0.022222222222222223
+                                        ],
+                                        "focusable": false,
+                                        "type": "android.widget.ImageView",
+                                        "touchable": false,
+                                        "enabled": true,
+                                        "longClickable": false,
+                                        "size": [
+                                          0.03125,
+                                          0.022222222222222223
+                                        ],
+                                        "pos": [
+                                          0.95625,
+                                          0.8574074074074074
+                                        ],
+                                        "name": "android.widget.ImageView",
+                                        "focused": false,
+                                        "checked": false,
+                                        "editalbe": false,
+                                        "selected": false,
+                                        "scrollable": false
+                                      }
+                                    }
+                                  ],
+                                  "name": "android.widget.FrameLayout",
+                                  "payload": {
+                                    "visible": true,
+                                    "zOrders": {
+                                      "global": 0,
+                                      "local": 1
+                                    },
+                                    "package": "com.etalien.booster",
+                                    "anchorPoint": [
+                                      0.5,
+                                      0.5
+                                    ],
+                                    "dismissable": false,
+                                    "checkable": false,
+                                    "scale": [
+                                      1,
+                                      1
+                                    ],
+                                    "boundsInParent": [
+                                      0.03125,
+                                      0.022222222222222223
+                                    ],
+                                    "focusable": false,
+                                    "type": "android.widget.FrameLayout",
+                                    "touchable": false,
+                                    "enabled": true,
+                                    "longClickable": false,
+                                    "size": [
+                                      0.03125,
+                                      0.022222222222222223
+                                    ],
+                                    "pos": [
+                                      0.95625,
+                                      0.8574074074074074
+                                    ],
+                                    "name": "android.widget.FrameLayout",
+                                    "focused": false,
+                                    "checked": false,
+                                    "editalbe": false,
+                                    "selected": false,
+                                    "scrollable": false
+                                  }
+                                }
+                              ],
+                              "name": "com.etalien.booster:id/beizi_reward_video_ad_logo_container_fl",
+                              "payload": {
+                                "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_logo_container_fl",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 1
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.0375,
+                                  0.03333333333333333
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.FrameLayout",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.0375,
+                                  0.03333333333333333
+                                ],
+                                "pos": [
+                                  0.959375,
+                                  0.8629629629629629
+                                ],
+                                "name": "com.etalien.booster:id/beizi_reward_video_ad_logo_container_fl",
+                                "focused": false,
+                                "checked": false,
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            }
+                          ],
+                          "name": "android.widget.RelativeLayout",
+                          "payload": {
+                            "visible": true,
+                            "zOrders": {
+                              "global": 0,
+                              "local": 2
+                            },
+                            "package": "com.etalien.booster",
+                            "anchorPoint": [
+                              0.5,
+                              0.5
+                            ],
+                            "dismissable": false,
+                            "checkable": false,
+                            "scale": [
+                              1,
+                              1
+                            ],
+                            "boundsInParent": [
+                              0.95625,
+                              0.03333333333333333
+                            ],
+                            "focusable": false,
+                            "type": "android.widget.RelativeLayout",
+                            "touchable": false,
+                            "enabled": true,
+                            "longClickable": false,
+                            "size": [
+                              0.95625,
+                              0.03333333333333333
+                            ],
+                            "pos": [
+                              0.5,
+                              0.8629629629629629
+                            ],
+                            "name": "android.widget.RelativeLayout",
+                            "focused": false,
+                            "checked": false,
+                            "editalbe": false,
+                            "selected": false,
+                            "scrollable": false
+                          }
+                        },
+                        {
+                          "children": [
+                            {
+                              "name": "com.etalien.booster:id/beizi_reward_video_ad_interaction_iv",
+                              "payload": {
+                                "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_interaction_iv",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 1
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.0140625,
+                                  0.025
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.ImageView",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.0140625,
+                                  0.025
+                                ],
+                                "pos": [
+                                  0.425,
+                                  0.9166666666666666
+                                ],
+                                "name": "com.etalien.booster:id/beizi_reward_video_ad_interaction_iv",
+                                "focused": false,
+                                "checked": false,
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            },
+                            {
+                              "name": "com.etalien.booster:id/beizi_reward_video_ad_interaction_title_tv",
+                              "payload": {
+                                "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_interaction_title_tv",
+                                "visible": true,
+                                "zOrders": {
+                                  "global": 0,
+                                  "local": 2
+                                },
+                                "package": "com.etalien.booster",
+                                "anchorPoint": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "dismissable": false,
+                                "checkable": false,
+                                "scale": [
+                                  1,
+                                  1
+                                ],
+                                "boundsInParent": [
+                                  0.14322916666666666,
+                                  0.02962962962962963
+                                ],
+                                "focusable": false,
+                                "type": "android.widget.TextView",
+                                "touchable": false,
+                                "enabled": true,
+                                "longClickable": false,
+                                "size": [
+                                  0.14322916666666666,
+                                  0.02962962962962963
+                                ],
+                                "pos": [
+                                  0.5098958333333333,
+                                  0.9175925925925926
+                                ],
+                                "name": "com.etalien.booster:id/beizi_reward_video_ad_interaction_title_tv",
+                                "focused": false,
+                                "checked": false,
+                                "text": "点击或摇动跳转网页或APP",
+                                "editalbe": false,
+                                "selected": false,
+                                "scrollable": false
+                              }
+                            }
+                          ],
+                          "name": "com.etalien.booster:id/beizi_reward_video_ad_interaction_container_ll",
+                          "payload": {
+                            "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_interaction_container_ll",
+                            "visible": true,
+                            "zOrders": {
+                              "global": 0,
+                              "local": 3
+                            },
+                            "package": "com.etalien.booster",
+                            "anchorPoint": [
+                              0.5,
+                              0.5
+                            ],
+                            "dismissable": false,
+                            "checkable": false,
+                            "scale": [
+                              1,
+                              1
+                            ],
+                            "boundsInParent": [
+                              0.95625,
+                              0.06111111111111111
+                            ],
+                            "focusable": false,
+                            "type": "android.widget.LinearLayout",
+                            "touchable": false,
+                            "enabled": true,
+                            "longClickable": false,
+                            "size": [
+                              0.95625,
+                              0.06111111111111111
+                            ],
+                            "pos": [
+                              0.5,
+                              0.9175925925925926
+                            ],
+                            "name": "com.etalien.booster:id/beizi_reward_video_ad_interaction_container_ll",
+                            "focused": false,
+                            "checked": false,
+                            "editalbe": false,
+                            "selected": false,
+                            "scrollable": false
+                          }
+                        }
+                      ],
+                      "name": "com.etalien.booster:id/beizi_reward_video_ad_app_interaction_container_ll",
+                      "payload": {
+                        "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_app_interaction_container_ll",
+                        "visible": true,
+                        "zOrders": {
+                          "global": 0,
+                          "local": 4
+                        },
+                        "package": "com.etalien.booster",
+                        "anchorPoint": [
+                          0.5,
+                          0.5
+                        ],
+                        "dismissable": false,
+                        "checkable": false,
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "boundsInParent": [
+                          1,
+                          0.3333333333333333
+                        ],
+                        "focusable": false,
+                        "type": "android.widget.LinearLayout",
+                        "touchable": false,
+                        "enabled": true,
+                        "longClickable": false,
+                        "size": [
+                          1,
+                          0.3333333333333333
+                        ],
+                        "pos": [
+                          0.5,
+                          0.8333333333333334
+                        ],
+                        "name": "com.etalien.booster:id/beizi_reward_video_ad_app_interaction_container_ll",
+                        "focused": false,
+                        "checked": false,
+                        "editalbe": false,
+                        "selected": false,
+                        "scrollable": false
+                      }
+                    },
+                    {
+                      "name": "com.etalien.booster:id/beizi_reward_video_complaint_tv",
+                      "payload": {
+                        "resourceId": "com.etalien.booster:id/beizi_reward_video_complaint_tv",
+                        "visible": true,
+                        "zOrders": {
+                          "global": 0,
+                          "local": 10
+                        },
+                        "package": "com.etalien.booster",
+                        "anchorPoint": [
+                          0.5,
+                          0.5
+                        ],
+                        "dismissable": false,
+                        "checkable": false,
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "boundsInParent": [
+                          0.016145833333333335,
+                          0.09537037037037037
+                        ],
+                        "focusable": true,
+                        "type": "android.widget.TextView",
+                        "touchable": true,
+                        "enabled": true,
+                        "longClickable": false,
+                        "size": [
+                          0.016145833333333335,
+                          0.09537037037037037
+                        ],
+                        "pos": [
+                          0.0078125,
+                          0.7638888888888888
+                        ],
+                        "name": "com.etalien.booster:id/beizi_reward_video_complaint_tv",
+                        "focused": false,
+                        "checked": false,
+                        "text": "举\n报\n广\n告",
+                        "editalbe": false,
+                        "selected": false,
+                        "scrollable": false
+                      }
+                    }
+                  ],
+                  "name": "com.etalien.booster:id/beizi_reward_video_ad_container_rl",
+                  "payload": {
+                    "resourceId": "com.etalien.booster:id/beizi_reward_video_ad_container_rl",
+                    "visible": true,
+                    "zOrders": {
+                      "global": 0,
+                      "local": 1
+                    },
+                    "package": "com.etalien.booster",
+                    "anchorPoint": [
+                      0.5,
+                      0.5
+                    ],
+                    "dismissable": false,
+                    "checkable": false,
+                    "scale": [
+                      1,
+                      1
+                    ],
+                    "boundsInParent": [
+                      1,
+                      0.9666666666666667
+                    ],
+                    "focusable": false,
+                    "type": "android.widget.RelativeLayout",
+                    "touchable": false,
+                    "enabled": true,
+                    "longClickable": false,
+                    "size": [
+                      1,
+                      0.9666666666666667
+                    ],
+                    "pos": [
+                      0.5,
+                      0.5166666666666667
+                    ],
+                    "name": "com.etalien.booster:id/beizi_reward_video_ad_container_rl",
+                    "focused": false,
+                    "checked": false,
+                    "editalbe": false,
+                    "selected": false,
+                    "scrollable": false
+                  }
+                }
+              ],
+              "name": "android:id/content",
+              "payload": {
+                "resourceId": "android:id/content",
+                "visible": true,
+                "zOrders": {
+                  "global": 0,
+                  "local": 2
+                },
+                "package": "com.etalien.booster",
+                "anchorPoint": [
+                  0.5,
+                  0.5
+                ],
+                "dismissable": false,
+                "checkable": false,
+                "scale": [
+                  1,
+                  1
+                ],
+                "boundsInParent": [
+                  1,
+                  0.9666666666666667
+                ],
+                "focusable": false,
+                "type": "android.widget.FrameLayout",
+                "touchable": false,
+                "enabled": true,
+                "longClickable": false,
+                "size": [
+                  1,
+                  0.9666666666666667
+                ],
+                "pos": [
+                  0.5,
+                  0.5166666666666667
+                ],
+                "name": "android:id/content",
+                "focused": false,
+                "checked": false,
+                "editalbe": false,
+                "selected": false,
+                "scrollable": false
+              }
+            }
+          ],
+          "name": "android.widget.LinearLayout",
+          "payload": {
+            "visible": true,
+            "zOrders": {
+              "global": 0,
+              "local": 1
+            },
+            "package": "com.etalien.booster",
+            "anchorPoint": [
+              0.5,
+              0.5
+            ],
+            "dismissable": false,
+            "checkable": false,
+            "scale": [
+              1,
+              1
+            ],
+            "boundsInParent": [
+              1,
+              1
+            ],
+            "focusable": false,
+            "type": "android.widget.LinearLayout",
+            "touchable": false,
+            "enabled": true,
+            "longClickable": false,
+            "size": [
+              1,
+              1
+            ],
+            "pos": [
+              0.5,
+              0.5
+            ],
+            "name": "android.widget.LinearLayout",
+            "focused": false,
+            "checked": false,
+            "editalbe": false,
+            "selected": false,
+            "scrollable": false
+          }
+        }
+      ],
+      "name": "android.widget.FrameLayout",
+      "payload": {
+        "visible": true,
+        "zOrders": {
+          "global": 0,
+          "local": 0
+        },
+        "package": "com.etalien.booster",
+        "anchorPoint": [
+          0.5,
+          0.5
+        ],
+        "dismissable": false,
+        "checkable": false,
+        "scale": [
+          1,
+          1
+        ],
+        "boundsInParent": [
+          1,
+          1
+        ],
+        "focusable": false,
+        "type": "android.widget.FrameLayout",
+        "touchable": false,
+        "enabled": true,
+        "longClickable": false,
+        "size": [
+          1,
+          1
+        ],
+        "pos": [
+          0.5,
+          0.5
+        ],
+        "name": "android.widget.FrameLayout",
+        "focused": false,
+        "checked": false,
+        "editalbe": false,
+        "selected": false,
+        "scrollable": false
+      }
+    }
+  ],
+  "name": "<Root>",
+  "payload": {
+    "visible": true,
+    "zOrders": {
+      "global": 0,
+      "local": 0
+    },
+    "size": [
+      0,
+      0
+    ],
+    "anchorPoint": [
+      0.5,
+      0.5
+    ],
+    "pos": [
+      0,
+      0
+    ],
+    "name": "<Root>",
+    "scale": [
+      0,
+      0
+    ],
+    "type": "Root"
+  }
+}

@@ -19,5 +19,6 @@
     }
   ],
   "image": "010.png",
+  "tree": null,
   "action": "touch((532, 1078))"
 }

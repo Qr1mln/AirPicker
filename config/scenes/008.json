@@ -51,5 +51,6 @@
     }
   ],
   "image": "008.png",
+  "tree": null,
   "action": "swipe((501, 1350), (508, 449))"
 }

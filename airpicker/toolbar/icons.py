@@ -5,8 +5,8 @@ from __future__ import annotations
 import math
 from typing import Callable
 
-from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QFont, QPainter, QPolygonF
+from PySide6.QtCore import QPointF, QRectF
+from PySide6.QtGui import QPainter, QPolygonF
 
 
 def draw_refresh(p: QPainter, cx: float, cy: float) -> None:
@@ -106,13 +106,15 @@ def draw_settings(p: QPainter, cx: float, cy: float) -> None:
     p.drawEllipse(QPointF(cx, cy), 3.0, 3.0)
 
 
-def draw_ai(p: QPainter, cx: float, cy: float) -> None:
-    """白色加粗字母「AI」，不用图形符号。"""
-    font = QFont(p.font())
-    font.setBold(True)
-    font.setPointSize(11)
-    p.setFont(font)
-    p.drawText(QRectF(cx - 14, cy - 12, 28, 24), Qt.AlignCenter, "AI")
+def draw_scene(p: QPainter, cx: float, cy: float) -> None:
+    """层级控件树图标：一个根节点连出两个子节点。"""
+    root_x, root_y = int(cx - 9), int(cy)
+    child_x, top_y, bottom_y = int(cx + 6), int(cy - 8), int(cy + 8)
+    p.drawEllipse(QPointF(root_x, root_y), 2.5, 2.5)
+    p.drawEllipse(QPointF(child_x, top_y), 2.5, 2.5)
+    p.drawEllipse(QPointF(child_x, bottom_y), 2.5, 2.5)
+    p.drawLine(root_x + 3, root_y, child_x - 3, top_y)
+    p.drawLine(root_x + 3, root_y, child_x - 3, bottom_y)
 
 
 ICON_DRAWERS: dict[str, Callable[[QPainter, float, float], None]] = {
@@ -126,5 +128,5 @@ ICON_DRAWERS: dict[str, Callable[[QPainter, float, float], None]] = {
     "swipe": draw_swipe,
     "screenshot": draw_screenshot,
     "settings": draw_settings,
-    "ai": draw_ai,
+    "scene": draw_scene,
 }
