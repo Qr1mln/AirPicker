@@ -92,12 +92,15 @@ class ScrcpyStream:
         logger.info(f"[scrcpy] 视频流已启动（{self._device_name or '设备'}）")
 
     def snapshot(self) -> np.ndarray:
-        """返回最新一帧的副本；尚无帧时抛 ScrcpyStreamError。"""
-        with self._lock:
-            frame = self._latest
-        if frame is None:
-            raise ScrcpyStreamError("scrcpy 尚未收到视频帧")
-        return frame.copy()
+        """返回最新一帧的副本；首帧未到时短暂等待，避免启动瞬间误报截图异常。"""
+        deadline = time.monotonic() + 2.0
+        while time.monotonic() < deadline and not self._stop.is_set():
+            with self._lock:
+                frame = self._latest
+            if frame is not None:
+                return frame.copy()
+            time.sleep(0.02)
+        raise ScrcpyStreamError("scrcpy 尚未收到视频帧")
 
     def close(self) -> None:
         """停止解码线程、结束设备端 server 并清理 adb forward。"""
