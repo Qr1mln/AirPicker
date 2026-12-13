@@ -6,7 +6,7 @@ import logging
 
 from .. import settings as app_settings
 from ..connection import build_uri as build_android_uri
-from ..constants import MINICAP_QUALITY
+from ..constants import MAX_W, MINICAP_QUALITY, SCRCPY_SERVER, SCRCPY_VERSION
 from . import adb
 
 logger = logging.getLogger(__name__)
@@ -56,25 +56,34 @@ def diagnose_failure(detail: str, connection: dict | None = None) -> list[str]:
 
 
 def connect():
-    """连接设备并配置 MINICAP 画质；失败时强制重启 adb 后重试一次。"""
-    from airtest.core.android.cap_methods.minicap import Minicap
+    """连接设备：画面优先走 scrcpy 视频流，触控仍走 airtest；失败回退 MINICAP。"""
     from airtest.core.api import connect_device
 
-    quality_flag = f"-Q {MINICAP_QUALITY}"
-    if quality_flag not in Minicap.CMD:
-        Minicap.CMD = f"{Minicap.CMD} {quality_flag}"
+    cur = app_settings.load_settings()
+    connection = app_settings.get_connection(cur)
+    scrcpy_cfg = app_settings.get_scrcpy_settings(cur)
+    use_scrcpy = bool(scrcpy_cfg.get("enabled", True))
 
-    connection = app_settings.get_connection(app_settings.load_settings())
-    uri = build_uri()
+    if use_scrcpy:
+        # 画面由 scrcpy 提供，airtest 只负责触控/截图兜底，无需启动 MINICAP
+        uri = build_uri({**connection, "cap_method": "JAVACAP"})
+    else:
+        from airtest.core.android.cap_methods.minicap import Minicap
+
+        quality_flag = f"-Q {MINICAP_QUALITY}"
+        if quality_flag not in Minicap.CMD:
+            Minicap.CMD = f"{Minicap.CMD} {quality_flag}"
+        uri = build_uri(connection)
+        adb.ensure_minicap_installed(connection)
+
     logger.info(f"连接 URI：{uri}")
     if connection.get("adb_port") != 5037:
         logger.warning(
             f"ADB server 端口为 {connection.get('adb_port')}，默认应为 5037；"
             "5555 通常是模拟器调试端口，应填在设备序列号中"
         )
-    adb.ensure_minicap_installed(connection)
     try:
-        return connect_device(uri)
+        device = connect_device(uri)
     except Exception as first_exc:
         logger.warning(f"首次连接失败：{first_exc}")
         if "device not ready" in str(first_exc).lower():
@@ -94,13 +103,39 @@ def connect():
             logger.info("[错误] 重启 adb 后仍连接失败")
             raise
         logger.info("[信息] 强制重启 adb 后连接成功")
-        return device
+
+    if use_scrcpy:
+        try:
+            from .scrcpy_stream import ScrcpyStream
+
+            stream = ScrcpyStream(
+                connection,
+                scrcpy_cfg.get("server_path") or SCRCPY_SERVER,
+                max_size=scrcpy_cfg.get("max_size") or MAX_W,
+                video_bit_rate=scrcpy_cfg.get("video_bit_rate") or 4_000_000,
+            )
+            stream.start()
+            device.frame_source = stream
+            logger.info(f"设备连接成功（scrcpy {SCRCPY_VERSION} 视频流 + MINITOUCH 触控）")
+        except Exception as exc:
+            logger.warning(f"[警告] scrcpy 视频流启动失败，已回退 airtest 截图：{exc}")
+    return device
 
 
 def disconnect(device) -> None:
-    """释放 airtest 的推流/触控资源，并从全局设备列表移除。"""
+    """释放 scrcpy 帧源与 airtest 资源，并从全局设备列表移除。"""
     if device is None:
         return
+    stream = getattr(device, "frame_source", None)
+    if stream is not None:
+        try:
+            stream.close()
+        except Exception as exc:
+            logger.warning(f"释放 scrcpy 视频流失败：{exc}")
+        try:
+            del device.frame_source
+        except Exception:
+            pass
     try:
         device.disconnect()
     except Exception as exc:

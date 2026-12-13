@@ -11,6 +11,7 @@
 
 - 开源化基础设施：MIT 许可证、贡献指南、打包元数据补全、单元测试框架
 - `airpicker` 命令行入口（`pip install` 后可直接启动）
+- 实时画面改为 scrcpy 5.0.1 原生 H.264 视频流（内置 `scrcpy-server`，PyAV 解码），触控仍走 airtest MINITOUCH；启动失败自动回退 airtest 截图。在 `config/settings.json` 的 `scrcpy.enabled` 可关闭
 
 ### 修复
 

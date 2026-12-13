@@ -62,7 +62,8 @@ class ScreenshotMixin:
         if self.device is None:
             return self.latest_bgr
         try:
-            frame = image_utils.to_bgr(self.device.snapshot())
+            source = getattr(self.device, "frame_source", None) or self.device
+            frame = image_utils.to_bgr(source.snapshot())
             if frame is not None:
                 return frame
         except Exception as exc:

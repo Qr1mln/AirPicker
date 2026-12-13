@@ -3,6 +3,12 @@
     "horizontal": false
   },
   "auto_connect": false,
+  "scrcpy": {
+    "enabled": true,
+    "server_path": "",
+    "max_size": 1280,
+    "video_bit_rate": 4000000
+  },
   "connection": {
     "adb_host": "127.0.0.1",
     "adb_port": 5037,

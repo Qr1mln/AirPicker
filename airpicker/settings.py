@@ -18,6 +18,13 @@ from .screenshot_naming import (
 
 SETTINGS_PATH = CONFIG_DIR / "settings.json"
 
+DEFAULT_SCRCPY: dict[str, Any] = {
+    "enabled": True,
+    "server_path": "",
+    "max_size": 1280,
+    "video_bit_rate": 4_000_000,
+}
+
 DEFAULT_COORD_EXPR = "({x}, {y})"
 DEFAULT_TPL_EXPR = 'Template(r"{path}", record_pos=({rx}, {ry}), resolution=({rw}, {rh}))'
 DEFAULT_SWIPE_EXPR = "swipe(({x1}, {y1}), ({x2}, {y2}))"
@@ -28,6 +35,7 @@ DEFAULTS: dict[str, Any] = {
     },
     "auto_connect": False,
     "connection": dict(DEFAULT_CONNECTION),
+    "scrcpy": dict(DEFAULT_SCRCPY),
     "resource_dir": "",
     "screenshot_dir": "",
     "screenshot_name_mode": SCREENSHOT_NAME_RANDOM,
@@ -96,6 +104,19 @@ def _normalize(raw: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
         and all(isinstance(v, int) and v > 0 for v in window_size)
     ):
         settings["window_size"] = window_size
+
+    raw_scrcpy = raw.get("scrcpy")
+    if isinstance(raw_scrcpy, dict):
+        enabled = raw_scrcpy.get("enabled")
+        if isinstance(enabled, bool):
+            settings["scrcpy"]["enabled"] = enabled
+        server_path = raw_scrcpy.get("server_path")
+        if isinstance(server_path, str):
+            settings["scrcpy"]["server_path"] = server_path.strip()
+        for key in ("max_size", "video_bit_rate"):
+            value = raw_scrcpy.get(key)
+            if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+                settings["scrcpy"][key] = value
     return settings
 
 
@@ -116,6 +137,19 @@ def get_auto_connect(settings: dict[str, Any]) -> bool:
 def get_connection(settings: dict[str, Any]) -> dict[str, Any]:
     """返回校验后的 Android 连接配置。"""
     return normalize_connection(settings.get("connection"))
+
+
+def get_scrcpy_settings(settings: dict[str, Any]) -> dict[str, Any]:
+    """返回校验后的 scrcpy 帧源配置。"""
+    raw = settings.get("scrcpy")
+    if not isinstance(raw, dict):
+        return dict(DEFAULT_SCRCPY)
+    return {
+        "enabled": bool(raw.get("enabled", DEFAULT_SCRCPY["enabled"])),
+        "server_path": str(raw.get("server_path") or ""),
+        "max_size": int(raw.get("max_size") or DEFAULT_SCRCPY["max_size"]),
+        "video_bit_rate": int(raw.get("video_bit_rate") or DEFAULT_SCRCPY["video_bit_rate"]),
+    }
 
 
 def get_lock_ratio(settings: dict[str, Any]) -> bool:

@@ -22,6 +22,7 @@ class CaptureWorker(QThread):
     def __init__(self, device, parent=None):
         super().__init__(parent)
         self.device = device
+        self.frame_source = getattr(device, "frame_source", None)
         self._paused = False
         self._view_w = 1
         self._view_h = 1
@@ -47,7 +48,8 @@ class CaptureWorker(QThread):
                 continue
             interval = CAPTURE_RETRY_MS if self._waiting else FRAME_INTERVAL_MS
             try:
-                raw = self.device.snapshot()
+                source = self.frame_source or self.device
+                raw = source.snapshot()
             except Exception as exc:
                 self._on_failure(exc)
                 self.msleep(interval)
