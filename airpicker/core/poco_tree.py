@@ -13,6 +13,23 @@
     for node, depth in iter_tree(tree):
         info = node_info(node)
         print("  " * depth, info.name, info.text)
+
+
+执行逻辑流程图：
+
+```mermaid
+flowchart TD
+    A[connect_poco 建立连接] --> B[选择初始化方式]
+    B --> C[node_info 读取单节点字段]
+    C --> D[iter_tree 递归遍历控件树]
+    D --> E[生成 NodeInfo 统一结构]
+    E --> F[dump_timed 带超时抓取整棵树]
+    F --> G{超时或失败?}
+    G -- 是 --> H[返回空树并记录异常]
+    G -- 否 --> I[返回完整控件树]
+    H --> J[上层做容错处理]
+    I --> J
+```
 """
 from __future__ import annotations
 
