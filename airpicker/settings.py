@@ -150,8 +150,9 @@ def get_auto_connect(settings: dict[str, Any]) -> bool:
 
 
 def get_connection(settings: dict[str, Any]) -> dict[str, Any]:
-    """返回校验后的 Android 连接配置。"""
-    return normalize_connection(settings.get("connection"))
+    """返回 Android 连接配置；合法性由配置读写边界（normalize）保证。"""
+    cfg = settings.get("connection")
+    return dict(cfg) if isinstance(cfg, dict) else dict(DEFAULT_CONNECTION)
 
 
 def get_scrcpy_settings(settings: dict[str, Any]) -> dict[str, Any]:

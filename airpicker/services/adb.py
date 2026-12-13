@@ -9,9 +9,7 @@ flowchart TD
     B --> C[附加 -s 设备序列号]
     D[run_quietly 静默执行] --> E[CREATE_NO_WINDOW 隐藏控制台]
     F[output 执行命令取输出] --> G[解码合并输出]
-    H[ensure_minicap_installed] --> I{cap_method 为 MINICAP?}
-    I -- 否 --> Z[跳过]
-    I -- 是 --> J[检查设备端版本]
+    H[ensure_minicap_installed] --> J[检查设备端版本]
     J --> K{版本达标?}
     K -- 是 --> Z
     K -- 否 --> L[push minicap 与 so 并 chmod]
@@ -90,8 +88,6 @@ def ensure_minicap_installed(connection: dict) -> None:
     相同而报 Invalid argument，导致 MINICAP 降级为 JAVACAP。这里改用原生
     adb push 正确部署，airtest 检测到文件存在且版本达标便会跳过自身安装。
     """
-    if str(connection.get("cap_method", "")).upper() != "MINICAP":
-        return
     try:
         from airtest.core.android.cap_methods.minicap import Minicap
         from airtest.core.android.constant import STFLIB

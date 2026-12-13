@@ -8,9 +8,8 @@
 flowchart TD
     A[ConnectionTab 构造] --> B[渲染连接状态区]
     B --> C[渲染自动连接开关]
-    C --> D[渲染连接方式预设与参数]
+    C --> D[渲染基础连接参数与 URI 预览]
     E[set_connection_status] --> F[更新状态文本与按钮]
-    G[_on_preset_changed 切换预设] --> H[填充该预设的方法参数]
-    I[_on_method_changed 改方法] --> J[_on_connection_changed 回写配置]
+    G[_on_connection_changed] --> H[生成 URI 并回写配置]
     K[_on_auto_connect_changed] --> L[保存自动连接开关]
 ```

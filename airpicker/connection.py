@@ -1,108 +1,37 @@
 # -*- coding: utf-8 -*-
-"""Android 连接协议：Airtest URI 的选项、默认值、校验与构建。
+"""Android 连接协议：Airtest URI 的默认值、校验与构建。
 
-格式：Android://[adbhost:adbport]/[serialno]?param=value&...
-参数与 airtest.core.android.Android.__init__ 一致，界面只展示 Android。
+格式：Android://[adbhost:adbport]/[serialno]
+连接方式固定为 Airtest 默认组合（MINICAP + MINITOUCH + YOSEMITEIME +
+MINICAPORI），URI 不携带方式参数；MINICAP 由 services.device 在连接前
+预部署，scrcpy 视频流正常时画面走 scrcpy，启动失败回退 minicap 画面。
 
+normalize 仅在配置读写边界（settings.py 的读取与保存）调用一次；
+内部使用环节假定输入已规整，不再重复校验。
 
 执行逻辑流程图：
 
 ```mermaid
 flowchart TD
-    A[输入连接配置] --> B[normalize 逐字段校验]
-    B --> B1[host/port/serial 校验]
-    B --> B2[四类方法枚举校验]
-    B --> B3[文本字段去空白]
+    A[配置读写边界] --> B[normalize 逐字段校验]
+    B --> B1[host/port/serial/adb_path 校验]
     B1 --> C[返回合法配置]
-    B2 --> C
-    B3 --> C
-    C --> D{match_preset 比对四个预设}
-    D -- 完全一致 --> E[返回预设名]
-    D -- 不一致 --> F[返回 custom]
-    C --> G[build_uri 拼 netloc 与 serial]
-    G --> H[拼接非空参数为用户名串]
-    H --> I[生成 Android URI]
+    C --> D[build_uri 直接拼接]
+    D --> E[生成不带参数的 Android URI]
 ```
 """
 from __future__ import annotations
 
 from typing import Any
 
-CAP_METHODS = ("MINICAP", "JAVACAP", "ADBCAP")
-TOUCH_METHODS = ("MINITOUCH", "MAXTOUCH", "ADBTOUCH")
-IME_METHODS = ("YOSEMITEIME", "ADBIME")
-ORI_METHODS = ("MINICAPORI", "ADBORI")
-
-# 下拉框显示文案（值, 说明）
-CAP_LABELS = (
-    ("MINICAP", "MINICAP — 默认，速度快，需设备支持"),
-    ("JAVACAP", "JAVACAP — 兼容性较好"),
-    ("ADBCAP", "ADBCAP — 最慢，兜底方案"),
-)
-TOUCH_LABELS = (
-    ("MINITOUCH", "MINITOUCH — 默认，Android 10+ 自动切 MAXTOUCH"),
-    ("MAXTOUCH", "MAXTOUCH — Android 10+ 可用"),
-    ("ADBTOUCH", "ADBTOUCH — 兼容性兜底"),
-)
-IME_LABELS = (
-    ("YOSEMITEIME", "YOSEMITEIME — 默认，需 Yosemite 输入法"),
-    ("ADBIME", "ADBIME — 使用 adb 输入"),
-)
-ORI_LABELS = (
-    ("MINICAPORI", "MINICAPORI — 默认"),
-    ("ADBORI", "ADBORI — 使用 adb 获取方向"),
-)
-
-PRESETS: dict[str, dict[str, str]] = {
-    "recommended": {
-        "cap_method": "MINICAP",
-        "touch_method": "MINITOUCH",
-        "ime_method": "YOSEMITEIME",
-        "ori_method": "MINICAPORI",
-    },
-    "compatible": {
-        "cap_method": "JAVACAP",
-        "touch_method": "ADBTOUCH",
-        "ime_method": "ADBIME",
-        "ori_method": "ADBORI",
-    },
-    "javacap_touch": {
-        "cap_method": "JAVACAP",
-        "touch_method": "MINITOUCH",
-        "ime_method": "YOSEMITEIME",
-        "ori_method": "MINICAPORI",
-    },
-}
-
-PRESET_LABELS = (
-    ("recommended", "推荐 — MINICAP + MINITOUCH"),
-    ("compatible", "兼容 — JAVACAP + ADBTOUCH + ADBIME"),
-    ("javacap_touch", "截图兼容 — JAVACAP + MINITOUCH"),
-    ("custom", "自定义"),
-)
-
-URI_HINT = "格式：Android://[adbhost:adbport]/[serialno]?cap_method=...&touch_method=..."
-
 DEFAULT_CONNECTION: dict[str, Any] = {
     "adb_host": "127.0.0.1",
     "adb_port": 5037,
     "serial": "",
-    "cap_method": "MINICAP",
-    "touch_method": "MINITOUCH",
-    "ime_method": "YOSEMITEIME",
-    "ori_method": "MINICAPORI",
-    "display_id": "",
-    "input_event": "",
     "adb_path": "",
 }
 
-_ENUM_FIELDS = {
-    "cap_method": CAP_METHODS,
-    "touch_method": TOUCH_METHODS,
-    "ime_method": IME_METHODS,
-    "ori_method": ORI_METHODS,
-}
-_TEXT_FIELDS = ("display_id", "input_event", "adb_path")
+_TEXT_FIELDS = ("serial", "adb_path")
 
 
 def normalize(data: dict[str, Any] | None) -> dict[str, Any]:
@@ -122,15 +51,6 @@ def normalize(data: dict[str, Any] | None) -> dict[str, Any]:
     if 1 <= port <= 65535:
         result["adb_port"] = port
 
-    serial = data.get("serial")
-    if isinstance(serial, str):
-        result["serial"] = serial.strip()
-
-    for key, allowed in _ENUM_FIELDS.items():
-        value = data.get(key)
-        if isinstance(value, str) and value.strip().upper() in allowed:
-            result[key] = value.strip().upper()
-
     for key in _TEXT_FIELDS:
         value = data.get(key)
         if isinstance(value, str):
@@ -138,24 +58,8 @@ def normalize(data: dict[str, Any] | None) -> dict[str, Any]:
     return result
 
 
-def match_preset(data: dict[str, Any] | None) -> str:
-    """找出与当前 4 个方式参数完全一致的预设，否则返回 custom。"""
-    cfg = normalize(data)
-    for key, preset in PRESETS.items():
-        if all(cfg[field] == value for field, value in preset.items()):
-            return key
-    return "custom"
-
-
 def build_uri(data: dict[str, Any] | None) -> str:
-    """按 Airtest Android URI 格式生成连接串。"""
-    cfg = normalize(data)
-    netloc = f"{cfg['adb_host']}:{cfg['adb_port']}" if cfg["adb_host"] else ""
-    uri = f"Android://{netloc}/{cfg['serial']}"
-
-    params: list[str] = []
-    for key in ("cap_method", "touch_method", "ime_method", "ori_method", *_TEXT_FIELDS):
-        value = cfg[key]
-        if value:
-            params.append(f"{key}={value}")
-    return uri + ("?" + "&".join(params) if params else "")
+    """把已规整的连接配置拼接为 Airtest Android URI，不做字段校验。"""
+    cfg = data or {}
+    netloc = f"{cfg.get('adb_host')}:{cfg.get('adb_port')}" if cfg.get("adb_host") else ""
+    return f"Android://{netloc}/{cfg.get('serial', '')}"

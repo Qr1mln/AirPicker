@@ -6,20 +6,19 @@
 ```mermaid
 flowchart TD
     A[connect 连接设备] --> B[读取连接与 scrcpy 配置]
-    B --> C{scrcpy 启用?}
-    C -- 是 --> D[用 JAVACAP 构造 URI 仅用 airtest 触控]
-    C -- 否 --> E[配置 MINICAP 并预部署]
-    D --> F[connect_device 建立连接]
-    E --> F
+    B --> B1[预部署 MINICAP 并生成默认 URI]
+    B1 --> F[connect_device 建立连接]
     F -- 失败 --> G[强制重启 adb 后重试]
     G --> H{仍失败?}
     H -- 是 --> I[抛异常由UI诊断]
     H -- 否 --> J[得到 device]
     F -- 成功 --> J
-    J --> K[启动 ScrcpyStream 挂到 frame_source]
-    K -- 失败 --> L[回退 airtest 截图]
-    K -- 成功 --> M[scrcpy 视频流就绪]
-    N[disconnect] --> O[关闭帧源并释放设备]
+    J --> K{scrcpy 启用?}
+    K -- 是 --> L[启动 ScrcpyStream 挂到 frame_source]
+    L -- 失败 --> M[回退 MINICAP 截图]
+    L -- 成功 --> N[scrcpy 视频流就绪]
+    K -- 否 --> N
+    D2[disconnect] --> O[关闭帧源并释放设备]
 ```
 """
 from __future__ import annotations
@@ -69,16 +68,14 @@ def diagnose_failure(detail: str, connection: dict | None = None) -> list[str]:
         tips.append("运行 adb devices 确认设备状态为 device（不是 offline / unauthorized）")
         tips.append("确认模拟器已启动完成，或手机 USB 调试已授权")
 
-    if any(key in text for key in ("minicap", "cap_method", "install", "push", "screen")):
-        tips.append("MINICAP 不可用时，在设置「设备连接」页把截图方式改为 JAVACAP")
-
     if not tips:
         tips.append("可在设置「设备连接」页调整参数后重试")
     return tips
 
 
 def connect():
-    """连接设备：画面优先走 scrcpy 视频流，触控仍走 airtest；失败回退 MINICAP。"""
+    """连接设备：MINICAP 唯一截图方式，画面优先走 scrcpy 视频流，触控走 airtest。"""
+    from airtest.core.android.cap_methods.minicap import Minicap
     from airtest.core.api import connect_device
 
     cur = app_settings.load_settings()
@@ -86,17 +83,11 @@ def connect():
     scrcpy_cfg = app_settings.get_scrcpy_settings(cur)
     use_scrcpy = bool(scrcpy_cfg.get("enabled", True))
 
-    if use_scrcpy:
-        # 画面由 scrcpy 提供，airtest 只负责触控/截图兜底，无需启动 MINICAP
-        uri = build_android_uri({**connection, "cap_method": "JAVACAP"})
-    else:
-        from airtest.core.android.cap_methods.minicap import Minicap
-
-        quality_flag = f"-Q {MINICAP_QUALITY}"
-        if quality_flag not in Minicap.CMD:
-            Minicap.CMD = f"{Minicap.CMD} {quality_flag}"
-        uri = build_android_uri(connection)
-        adb.ensure_minicap_installed(connection)
+    quality_flag = f"-Q {MINICAP_QUALITY}"
+    if quality_flag not in Minicap.CMD:
+        Minicap.CMD = f"{Minicap.CMD} {quality_flag}"
+    uri = build_android_uri(connection)
+    adb.ensure_minicap_installed(connection)
 
     logger.info(f"连接 URI：{uri}")
     if connection.get("adb_port") != 5037:
@@ -140,7 +131,7 @@ def connect():
             device.frame_source = stream
             logger.info(f"设备连接成功（scrcpy {SCRCPY_VERSION} 视频流 + MINITOUCH 触控）")
         except Exception as exc:
-            logger.warning(f"[警告] scrcpy 视频流启动失败，已回退 airtest 截图：{exc}")
+            logger.warning(f"[警告] scrcpy 视频流启动失败，已回退 MINICAP 截图：{exc}")
     return device
 
 

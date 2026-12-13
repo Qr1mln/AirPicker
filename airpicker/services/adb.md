@@ -10,9 +10,7 @@ flowchart TD
     B --> C[附加 -s 设备序列号]
     D[run_quietly 静默执行] --> E[CREATE_NO_WINDOW 隐藏控制台]
     F[output 执行命令取输出] --> G[解码合并输出]
-    H[ensure_minicap_installed] --> I{cap_method 为 MINICAP?}
-    I -- 否 --> Z[跳过]
-    I -- 是 --> J[检查设备端版本]
+    H[ensure_minicap_installed] --> J[检查设备端版本]
     J --> K{版本达标?}
     K -- 是 --> Z
     K -- 否 --> L[push minicap 与 so 并 chmod]

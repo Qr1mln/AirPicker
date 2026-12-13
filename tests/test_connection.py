@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
-"""connection 模块测试：连接配置规整、预设匹配与 URI 构建。"""
+"""connection 模块测试：连接配置规整与 URI 构建。"""
 from airpicker.connection import (
     DEFAULT_CONNECTION,
     build_uri,
-    match_preset,
     normalize,
 )
 
@@ -13,26 +12,24 @@ class TestNormalize:
         assert normalize(None) == DEFAULT_CONNECTION
 
     def test_invalid_types_fall_back(self):
-        cfg = normalize({"adb_host": 123, "adb_port": "bad", "cap_method": "XXX"})
+        cfg = normalize({"adb_host": 123, "adb_port": "bad", "serial": 5})
         assert cfg["adb_host"] == DEFAULT_CONNECTION["adb_host"]
         assert cfg["adb_port"] == DEFAULT_CONNECTION["adb_port"]
-        assert cfg["cap_method"] == "MINICAP"
+        assert cfg["serial"] == ""
 
     def test_valid_fields_kept(self):
         cfg = normalize({
             "adb_host": " 10.0.0.2 ",
             "adb_port": 5555,
             "serial": " emu-5554 ",
-            "cap_method": "javacap",
-            "touch_method": "ADBTOUCH",
-            "display_id": "1",
+            "adb_path": " /custom/adb.exe ",
+            "cap_method": "ADBCAP",
         })
         assert cfg["adb_host"] == "10.0.0.2"
         assert cfg["adb_port"] == 5555
         assert cfg["serial"] == "emu-5554"
-        assert cfg["cap_method"] == "JAVACAP"
-        assert cfg["touch_method"] == "ADBTOUCH"
-        assert cfg["display_id"] == "1"
+        assert cfg["adb_path"] == "/custom/adb.exe"
+        assert "cap_method" not in cfg
 
     def test_port_out_of_range(self):
         assert normalize({"adb_port": 0})["adb_port"] == 5037
@@ -44,39 +41,21 @@ class TestNormalize:
         assert data == {"adb_host": "h"}
 
 
-class TestMatchPreset:
-    def test_recommended(self):
-        assert match_preset({}) == "recommended"
-
-    def test_compatible(self):
-        assert match_preset({
-            "cap_method": "JAVACAP",
-            "touch_method": "ADBTOUCH",
-            "ime_method": "ADBIME",
-            "ori_method": "ADBORI",
-        }) == "compatible"
-
-    def test_custom_when_partial(self):
-        assert match_preset({"cap_method": "ADBCAP"}) == "custom"
-
-
 class TestBuildUri:
-    def test_defaults(self):
-        uri = build_uri({})
-        assert uri.startswith("Android://127.0.0.1:5037/")
-        assert "cap_method=MINICAP" in uri
-        assert "touch_method=MINITOUCH" in uri
+    def test_default_connection(self):
+        assert build_uri(dict(DEFAULT_CONNECTION)) == "Android://127.0.0.1:5037/"
 
-    def test_no_empty_params(self):
-        uri = build_uri({})
-        assert "display_id=" not in uri
-        assert "input_event=" not in uri
+    def test_ignores_method_fields(self):
+        uri = build_uri({**DEFAULT_CONNECTION, "cap_method": "ADBCAP"})
+        assert "?" not in uri
 
     def test_with_serial(self):
-        uri = build_uri({"serial": "emu-5554", "display_id": "1"})
-        assert "/emu-5554?" in uri
-        assert "display_id=1" in uri
+        cfg = {**DEFAULT_CONNECTION, "serial": "emu-5554"}
+        assert build_uri(cfg) == "Android://127.0.0.1:5037/emu-5554"
 
-    def test_empty_host_falls_back_to_default(self):
-        uri = build_uri({"adb_host": "", "serial": "s"})
-        assert uri.startswith("Android://127.0.0.1:5037/s")
+    def test_empty_host_means_no_netloc(self):
+        cfg = {"adb_host": "", "adb_port": 5037, "serial": "s"}
+        assert build_uri(cfg) == "Android:///s"
+
+    def test_none_input_yields_bare_uri(self):
+        assert build_uri(None) == "Android:///"
