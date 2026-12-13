@@ -16,6 +16,7 @@ flowchart TD
     D --> F[_show_full_image 查看大图]
     G[_on_dump 抓取控件树] --> H[_on_tree_updated 填充树视图]
     I[_on_capture 选取控件特征] --> J[更新场景描述文本]
+    K0[插入 touch/swipe/keyevent/sleep 按钮] --> K1[_insert_action 插入参数留空的骨架并定位光标]
     K[_validate 校验必填字段] --> L[build_result 生成场景数据]
     L --> M[保存并关闭对话框]
 ```
@@ -23,7 +24,7 @@ flowchart TD
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QPixmap, QTextCursor
 from PySide6.QtWidgets import (
     QDialog,
     QFormLayout,
@@ -51,6 +52,7 @@ class SceneEditorDialog(QDialog):
         self.setWindowTitle("编辑场景")
         self.setMinimumWidth(760)
         self._host = host
+        is_new = scene is None
         scene = scene or {}
         self._tree = scene.get("tree")
         self._shown_tree: dict | None = None
@@ -80,7 +82,8 @@ class SceneEditorDialog(QDialog):
         right.setSpacing(8)
         form = QFormLayout()
         form.setLabelAlignment(Qt.AlignRight)
-        self.name_edit = QLineEdit(scene.get("name", ""))
+        initial_name = config.next_scene_name() if is_new else scene.get("name", "")
+        self.name_edit = QLineEdit(initial_name)
         self.name_edit.setPlaceholderText("场景名称")
         form.addRow("名称", self.name_edit)
 
@@ -98,32 +101,25 @@ class SceneEditorDialog(QDialog):
         snap_button = QPushButton("截图")
         snap_button.setToolTip("抓取当前设备画面作为场景图片")
         snap_button.clicked.connect(self._snap_screenshot)
-        clear_button = QPushButton("清除图片")
-        clear_button.clicked.connect(self._clear_image)
-        self._clear_button = clear_button
-        image_row.addWidget(snap_button)
-        image_row.addWidget(clear_button)
-        image_row.addStretch(1)
-        form.addRow("图片操作", image_row)
-        right.addLayout(form)
-
-        # 控件树：刷新 / 展示 / 采集为基准
-        tree_row = QHBoxLayout()
         self.dump_button = QPushButton("刷新控件树")
         self.dump_button.setToolTip("dump 当前界面控件树（需已连接设备）")
         self.dump_button.clicked.connect(self._on_dump)
-        tree_row.addWidget(self.dump_button)
         self.capture_button = QPushButton("采集为基准")
         self.capture_button.setToolTip("把当前展示的控件树设为该场景的匹配基准")
         self.capture_button.clicked.connect(self._on_capture)
-        tree_row.addWidget(self.capture_button)
-        tree_row.addStretch(1)
+        clear_button = QPushButton("清除图片")
+        clear_button.clicked.connect(self._clear_image)
+        self._clear_button = clear_button
+        for button in (snap_button, self.dump_button, self.capture_button, clear_button):
+            image_row.addWidget(button)
+        image_row.addStretch(1)
         self.baseline_label = QLabel(self._baseline_text())
         self.baseline_label.setStyleSheet(
             f"color: {'#6ab04c' if self._tree else '#f44336'}; font-size: 11px;"
         )
-        tree_row.addWidget(self.baseline_label)
-        right.addLayout(tree_row)
+        image_row.addWidget(self.baseline_label)
+        form.addRow("采集操作", image_row)
+        right.addLayout(form)
 
         self.tree_view = make_tree_widget()
         self.tree_view.setMinimumHeight(180)
@@ -132,10 +128,31 @@ class SceneEditorDialog(QDialog):
         self.tree_status.setStyleSheet("color: #888888; font-size: 11px;")
         right.addWidget(self.tree_status)
 
-        right.addWidget(QLabel("动作（每行一条，支持 touch / swipe / keyevent）："))
+        action_header = QHBoxLayout()
+        action_header.addWidget(QLabel("动作（每行一条）："))
+        for label, template, caret in (
+            ("touch", "touch()", 6),
+            ("swipe", "swipe()", 6),
+            ("keyevent", 'keyevent("BACK")', 16),
+            ("sleep", "sleep()", 6),
+        ):
+            button = QPushButton(f"插入 {label}")
+            if label == "sleep":
+                tip = "插入延迟骨架，参数为秒数，如 sleep(0.5)"
+            elif label == "keyevent":
+                tip = '插入默认返回键动作 keyevent("BACK")'
+            else:
+                tip = f"插入一条 {label} 动作骨架，参数留空待填"
+            button.setToolTip(tip)
+            button.clicked.connect(
+                lambda _checked=False, t=template, c=caret: self._insert_action(t, c)
+            )
+            action_header.addWidget(button)
+        action_header.addStretch(1)
+        right.addLayout(action_header)
         self.action_edit = QPlainTextEdit(scene.get("action", ""))
         self.action_edit.setPlaceholderText(
-            'touch((540, 1200))\nswipe((540, 1500), (540, 600))\nkeyevent("BACK")'
+            'touch((540, 1200))\nswipe((540, 1500), (540, 600))\nkeyevent("BACK")\nsleep(0.5)'
         )
         self.action_edit.setMinimumHeight(120)
         right.addWidget(self.action_edit)
@@ -274,6 +291,19 @@ class SceneEditorDialog(QDialog):
         self._tree = tree
         self.baseline_label.setText(self._baseline_text())
         self.baseline_label.setStyleSheet("color: #6ab04c; font-size: 11px;")
+
+    def _insert_action(self, template: str, caret: int) -> None:
+        """在当前光标处插入动作骨架，并把光标定位到第一个参数空位。"""
+        cursor = self.action_edit.textCursor()
+        cursor.clearSelection()
+        if cursor.block().text().strip():
+            cursor.movePosition(QTextCursor.EndOfBlock)
+            cursor.insertText("\n")
+        start = cursor.position()
+        cursor.insertText(template)
+        cursor.setPosition(start + caret)
+        self.action_edit.setTextCursor(cursor)
+        self.action_edit.setFocus()
 
     def _validate(self) -> None:
         _actions, errors = parse_actions(self.action_edit.toPlainText())

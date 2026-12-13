@@ -22,8 +22,8 @@ flowchart TD
     E --> F[目标控件树与场景逐一 compare]
     F --> G[jaccard 计算集合相似度]
     G --> H[按关键 UI 特征加权得分]
-    H --> I[match_scene 取最高分场景]
-    I --> J{得分达阈值?}
-    J -- 是 --> K[命中场景]
-    J -- 否 --> L[find_most_similar 返回最接近项]
+    H --> I[rank_scenes 按分数降序排名]
+    I --> I2[match_scene 取最高分并判断阈值]
+    I2 -- 达标 --> K[命中场景]
+    I2 -- 未达标 --> L[仍保留 Top5 供日志展示]
 ```

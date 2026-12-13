@@ -13,7 +13,9 @@ flowchart TD
     F --> G[_on_dumped 得到控件树]
     G --> H[更新树视图显示]
     I[start_matching] --> J[匹配场景]
-    J --> K[_on_matched 命中后可执行动作]
+    J --> K[_on_matched 始终打印 Top5 相似度日志]
+    K --> L{是否达阈值?}
+    L -- 是 --> M[可选执行动作]
     L[toggle 点击场景按钮] --> M[_set_visible 显示或隐藏面板]
 ```
 """
@@ -39,7 +41,8 @@ class SceneAddon(AutoLoopMixin, SceneStateMixin, QObject):
         self._loop_timer.setSingleShot(True)
         self._loop_timer.setInterval(int(config.load()["auto_loop_interval_ms"]))
         self._loop_timer.timeout.connect(self._loop_tick)
-        self._visible_pref = bool(config.load()["panel_visible"])
+        cfg = config.load()
+        self._visible_pref = any(bool(cfg[key]) for key in config.DOCK_VISIBLE_KEYS)
         self._setting_visibility = False
         self._restoring_state = False
         self._state_timer = QTimer(self)
@@ -59,9 +62,14 @@ class SceneAddon(AutoLoopMixin, SceneStateMixin, QObject):
             dock.topLevelChanged.connect(self._on_dock_changed)
             dock.dockLocationChanged.connect(self._on_dock_changed)
 
-        window.toolbar.scene_clicked = self.toggle
+        window.toolbar.scene_clicked.connect(self.toggle)
         window.toolbar.set_scene_active(self._visible_pref)
-        self.panel.set_visible_all(self._visible_pref)
+        self._setting_visibility = True
+        try:
+            for key in config.DOCK_VISIBLE_KEYS:
+                self.panel.set_dock_visible(key, bool(cfg.get(key, self._visible_pref)))
+        finally:
+            self._setting_visibility = False
         window.installEventFilter(self)
         QTimer.singleShot(0, self._restore_state)
         QTimer.singleShot(0, self._ensure_worker)
@@ -109,7 +117,6 @@ class SceneAddon(AutoLoopMixin, SceneStateMixin, QObject):
                     action_worker.requestInterruption()
                     action_worker.wait(2000)
             elif kind in (QEvent.Move, QEvent.Resize):
-                self._sync_dock_width()
                 self._state_timer.start(400)
         return super().eventFilter(obj, event)
 
@@ -119,19 +126,39 @@ class SceneAddon(AutoLoopMixin, SceneStateMixin, QObject):
     def collapse(self) -> None:
         self._set_visible(False)
 
+    def _save_dock_visibility(self, **overrides: bool) -> dict[str, bool]:
+        cfg = config.load()
+        values = {
+            key: bool(overrides.get(key, cfg.get(key, False)))
+            for key in config.DOCK_VISIBLE_KEYS
+        }
+        values["panel_visible"] = any(values.values())
+        config.save(**values)
+        self._visible_pref = values["panel_visible"]
+        return values
+
+    def set_dock_visible(self, key: str, visible: bool) -> None:
+        """单独显示/隐藏一个场景子窗口。"""
+        if key not in config.DOCK_VISIBLE_KEYS:
+            return
+        self._setting_visibility = True
+        try:
+            self.panel.set_dock_visible(key, visible)
+        finally:
+            self._setting_visibility = False
+        self._save_dock_visibility(**{key: bool(visible)})
+        self.window.toolbar.set_scene_active(self._visible_pref)
+        self._state_timer.start(100)
+
     def _set_visible(self, visible: bool) -> None:
         visible = bool(visible)
-        if visible == self.panel.any_visible():
-            return
-        self._visible_pref = visible
         self._setting_visibility = True
         try:
             self.panel.set_visible_all(visible)
         finally:
             self._setting_visibility = False
-        self.window.toolbar.set_scene_active(visible)
-        config.save(panel_visible=visible)
-        self._sync_dock_width()
+        self._save_dock_visibility(**{key: visible for key in config.DOCK_VISIBLE_KEYS})
+        self.window.toolbar.set_scene_active(self._visible_pref)
         self._state_timer.start(100)
 
     # -------- dump --------
@@ -172,12 +199,25 @@ class SceneAddon(AutoLoopMixin, SceneStateMixin, QObject):
             self.panel.append_log(f"[匹配场景] 失败：{error}")
             self._schedule_next_loop()
             return
+        top5 = detail.get("top5", [])
+        threshold = float(detail.get("threshold", 0.0))
+        if top5:
+            lines = [
+                f"[匹配场景] Top{len(top5)} 相似度（阈值 {threshold:.3f}，耗时 {elapsed:.3f}s）："
+            ]
+            for rank, item in enumerate(top5, 1):
+                item_score = float(item.get("score", 0.0))
+                mark = " [达标]" if item_score >= threshold else ""
+                lines.append(f"  {rank}. {item.get('name', '')} · {item_score:.3f}{mark}")
+            self.panel.append_log("\n".join(lines))
+        else:
+            self.panel.append_log(f"[匹配场景] 无可用场景基准（耗时 {elapsed:.3f}s）")
         if not name:
-            self.panel.append_log(f"[匹配场景] 无匹配场景（耗时 {elapsed:.3f}s）")
+            self.panel.append_log("[匹配场景] 未达阈值，不执行动作")
             self._schedule_next_loop()
             return
         self.panel.append_log(
-            f"[匹配场景] {name} · 相似度 {score:.3f} · 耗时 {elapsed:.3f}s\n"
+            f"[匹配场景] 命中 {name} · 相似度 {score:.3f} · "
             f"命中特征 {len(detail.get('matched', []))} / 基准特征 "
             f"{len(detail.get('matched', [])) + len(detail.get('only_library', []))}"
         )

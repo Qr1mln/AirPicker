@@ -7,6 +7,7 @@
     swipe((540, 1500), (540, 600))
     swipe((540, 1500), (540, 600), duration=0.5)
     keyevent("HOME")
+    sleep(0.5)          # 延迟 0.5 秒，不调用设备
 
 ## 执行逻辑流程图
 
@@ -14,7 +15,8 @@
 flowchart TD
     A[输入动作脚本文本] --> B[parse_actions 逐行拆分]
     B --> C[跳过空行与注释行]
-    C --> D[解析每行 Action 名称与参数]
+    C --> C2[跳过参数未填的插入骨架]
+    C2 --> D[解析每行 Action 名称与参数]
     D --> E[生成动作列表]
     E --> F[dispatch_command 分发执行]
     F --> G{动作类型}

@@ -22,10 +22,10 @@ flowchart TD
     E --> F[目标控件树与场景逐一 compare]
     F --> G[jaccard 计算集合相似度]
     G --> H[按关键 UI 特征加权得分]
-    H --> I[match_scene 取最高分场景]
-    I --> J{得分达阈值?}
-    J -- 是 --> K[命中场景]
-    J -- 否 --> L[find_most_similar 返回最接近项]
+    H --> I[rank_scenes 按分数降序排名]
+    I --> I2[match_scene 取最高分并判断阈值]
+    I2 -- 达标 --> K[命中场景]
+    I2 -- 未达标 --> L[仍保留 Top5 供日志展示]
 ```
 """
 from __future__ import annotations
@@ -144,6 +144,34 @@ def match_scene(
     return best
 
 
+def rank_scenes(
+    current: dict[str, Any] | Iterable[str] | set[str],
+    scenes: list[dict[str, Any]],
+    top_k: int = 5,
+    with_path: bool = True,
+) -> list[tuple[str, float, dict[str, Any]]]:
+    """按相似度降序返回前 top_k 个场景（忽略无特征的场景）。
+
+    与阈值无关：无论是否达到匹配度都返回排名，供日志展示 Top5。
+    """
+    if isinstance(current, dict):
+        cur_feats = extract_features(current, with_path=with_path)
+    else:
+        cur_feats = set(current)
+    results: list[tuple[str, float, dict[str, Any]]] = []
+    for item in scenes:
+        feats = item.get("features")
+        if feats is None:
+            feats = extract_features(item.get("tree") or item.get("dump"), with_path=with_path)
+        if not feats:
+            continue
+        detail = compare(cur_feats, feats)
+        name = str(item.get("name") or item.get("id") or "")
+        results.append((name, detail["score"], detail))
+    results.sort(key=lambda x: x[1], reverse=True)
+    return results[:top_k]
+
+
 def find_most_similar(
     current: dict[str, Any] | Iterable[str] | set[str],
     library: list[dict[str, Any]],
@@ -151,20 +179,7 @@ def find_most_similar(
     with_path: bool = True,
 ) -> list[tuple[str, float, dict[str, Any]]]:
     """在大库中找与当前树最相似的若干份，按分数降序。"""
-    if isinstance(current, dict):
-        cur_feats = extract_features(current, with_path=with_path)
-    else:
-        cur_feats = set(current)
-    results: list[tuple[str, float, dict[str, Any]]] = []
-    for item in library:
-        feats = item.get("features")
-        if feats is None:
-            feats = extract_features(item.get("tree") or item.get("dump"), with_path=with_path)
-        detail = compare(cur_feats, feats)
-        name = str(item.get("name") or item.get("id") or "")
-        results.append((name, detail["score"], detail))
-    results.sort(key=lambda x: x[1], reverse=True)
-    return results[:top_k]
+    return rank_scenes(current, library, top_k=top_k, with_path=with_path)
 
 
 def load_library(path: str | Path) -> list[dict[str, Any]]:

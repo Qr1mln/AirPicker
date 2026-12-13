@@ -16,6 +16,7 @@ flowchart TD
     D --> F[_show_full_image 查看大图]
     G[_on_dump 抓取控件树] --> H[_on_tree_updated 填充树视图]
     I[_on_capture 选取控件特征] --> J[更新场景描述文本]
+    K0[插入 touch/swipe/keyevent/sleep 按钮] --> K1[_insert_action 插入参数留空的骨架并定位光标]
     K[_validate 校验必填字段] --> L[build_result 生成场景数据]
     L --> M[保存并关闭对话框]
 ```

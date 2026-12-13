@@ -14,7 +14,8 @@ flowchart TD
     D -- dump --> E[_do_dump 抓取控件树]
     E --> F[发 dump 结果信号]
     D -- match --> G[_do_match 场景匹配]
-    G --> H[发匹配结果信号]
+    G --> G1[rank_scenes 计算 Top5 与命中判断]
+    G1 --> H[发匹配结果信号 含 Top5]
     F --> D
     H --> D
     I[stop 停止] --> J[置停止标志 退出线程]

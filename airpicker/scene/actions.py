@@ -56,13 +56,15 @@ def execute_actions(
             device.touch(action.start)
         elif action.kind == "swipe":
             device.swipe(action.start, action.end, duration=action.duration)
+        elif action.kind == "sleep":
+            time.sleep(action.seconds)  # 单位：秒；仅等待，不下发设备
         else:
             device.keyevent(action.key)
         executed += 1
         if on_step is not None:
             on_step(index + 1, len(actions), action)
         if delay > 0 and index < len(actions) - 1:
-            time.sleep(delay)
+            time.sleep(delay)  # 动作间固定间隔，单位秒（默认 0.3）
     return executed
 
 
