@@ -200,15 +200,20 @@ class SceneAddon(AutoLoopMixin, SceneStateMixin, QObject):
             self._schedule_next_loop()
             return
         top5 = detail.get("top5", [])
-        threshold = float(detail.get("threshold", 0.0))
+        default_threshold = float(detail.get("default_threshold", detail.get("threshold", 0.0)))
         if top5:
             lines = [
-                f"[匹配场景] Top{len(top5)} 相似度（阈值 {threshold:.3f}，耗时 {elapsed:.3f}s）："
+                f"[匹配场景] Top{len(top5)} 相似度（默认阈值 {default_threshold:.3f}，"
+                f"耗时 {elapsed:.3f}s）："
             ]
             for rank, item in enumerate(top5, 1):
                 item_score = float(item.get("score", 0.0))
-                mark = " [达标]" if item_score >= threshold else ""
-                lines.append(f"  {rank}. {item.get('name', '')} · {item_score:.3f}{mark}")
+                item_threshold = float(item.get("threshold", default_threshold))
+                mark = " [达标]" if item_score >= item_threshold else ""
+                lines.append(
+                    f"  {rank}. {item.get('name', '')} · {item_score:.3f} "
+                    f"· 阈值 {item_threshold:.3f}{mark}"
+                )
             self.panel.append_log("\n".join(lines))
         else:
             self.panel.append_log(f"[匹配场景] 无可用场景基准（耗时 {elapsed:.3f}s）")
@@ -216,8 +221,9 @@ class SceneAddon(AutoLoopMixin, SceneStateMixin, QObject):
             self.panel.append_log("[匹配场景] 未达阈值，不执行动作")
             self._schedule_next_loop()
             return
+        hit_threshold = float(detail.get("threshold", default_threshold))
         self.panel.append_log(
-            f"[匹配场景] 命中 {name} · 相似度 {score:.3f} · "
+            f"[匹配场景] 命中 {name} · 相似度 {score:.3f} · 阈值 {hit_threshold:.3f} · "
             f"命中特征 {len(detail.get('matched', []))} / 基准特征 "
             f"{len(detail.get('matched', [])) + len(detail.get('only_library', []))}"
         )

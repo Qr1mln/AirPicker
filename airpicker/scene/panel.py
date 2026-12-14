@@ -56,6 +56,7 @@ _PANE_STYLE = (
     "QLabel { color: #dddddd; }"
     "QLineEdit, QTextEdit, QPlainTextEdit, QListWidget, QTreeWidget { background: #2b2b2b; "
     "color: #dddddd; border: 1px solid #3a3a3a; border-radius: 4px; }"
+    "QListWidget::item { border: none; background: transparent; }"
     "QPushButton { background: #2b2b2b; color: #dddddd; border: 1px solid #3a3a3a; "
     "border-radius: 4px; padding: 4px 10px; }"
     "QPushButton:hover:!disabled { background: #3a3a3a; }"
@@ -135,6 +136,7 @@ class ScenePanel(SceneCardsMixin, SceneEditorMixin, QObject):
         self.scene_list = QListWidget()
         self.scene_list.setObjectName("sceneList")
         self.scene_list.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.scene_list.setSpacing(4)
         self.scene_list.itemDoubleClicked.connect(self._edit_scene_item)
         layout.addWidget(self.scene_list)
 
@@ -235,7 +237,11 @@ class ScenePanel(SceneCardsMixin, SceneEditorMixin, QObject):
     def scenes(self) -> list[dict]:
         """供匹配使用的场景（名称非空且已采集基准树）。"""
         return [
-            {"name": s.get("name", ""), "tree": s.get("tree")}
+            {
+                "name": s.get("name", ""),
+                "tree": s.get("tree"),
+                "threshold": s.get("threshold"),
+            }
             for s in config.load()["scenes"]
             if s.get("name") and isinstance(s.get("tree"), dict)
         ]

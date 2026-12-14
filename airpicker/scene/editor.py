@@ -26,7 +26,9 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap, QTextCursor
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
+    QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -96,6 +98,30 @@ class SceneEditorDialog(QDialog):
         self.desc_label.setStyleSheet("color: #aaaaaa; font-size: 11px;")
         self.desc_label.setWordWrap(True)
         form.addRow("描述", self.desc_label)
+
+        raw_threshold = scene.get("threshold")
+        custom_threshold = (
+            isinstance(raw_threshold, (int, float)) and not isinstance(raw_threshold, bool)
+            and 0 < raw_threshold <= 1
+        )
+        self.threshold_check = QCheckBox("独立阈值（不勾则跟随默认值）")
+        self.threshold_check.setChecked(custom_threshold)
+        self.threshold_spin = QDoubleSpinBox()
+        self.threshold_spin.setRange(0.05, 1.0)
+        self.threshold_spin.setDecimals(2)
+        self.threshold_spin.setSingleStep(0.05)
+        self.threshold_spin.setValue(
+            float(raw_threshold) if custom_threshold
+            else float(config.load()["similarity_threshold"])
+        )
+        self.threshold_spin.setEnabled(custom_threshold)
+        self.threshold_spin.setToolTip("仅该场景使用的匹配阈值；未勾选时使用设置页的默认阈值")
+        self.threshold_check.toggled.connect(self.threshold_spin.setEnabled)
+        threshold_row = QHBoxLayout()
+        threshold_row.addWidget(self.threshold_check)
+        threshold_row.addWidget(self.threshold_spin)
+        threshold_row.addStretch(1)
+        form.addRow("匹配阈值", threshold_row)
 
         image_row = QHBoxLayout()
         snap_button = QPushButton("截图")
@@ -326,6 +352,9 @@ class SceneEditorDialog(QDialog):
             "tree": self._tree,
             "action": self.action_edit.toPlainText().strip(),
             "image": image,
+            "threshold": (
+                float(self.threshold_spin.value()) if self.threshold_check.isChecked() else None
+            ),
         }
 
 

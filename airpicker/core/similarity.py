@@ -10,6 +10,9 @@
 - 文本数字归一化（\\d+ → #），消除倒计时 / 计数抖动。
 - 忽略 pos / size（动画会变）。
 
+阈值：场景可自带 threshold 覆盖默认阈值，未配置或非法时回退到默认值；
+match_from_ranked 按分数降序取第一个达到自身阈值的场景。
+
 
 执行逻辑流程图：
 
@@ -111,6 +114,40 @@ def compare(
         "only_current": sorted(ca - lb),
         "only_library": sorted(lb - ca),
     }
+
+
+def effective_threshold(scene: dict[str, Any], default_threshold: float) -> float:
+    """场景独立阈值；未配置或非法时回退到默认阈值。"""
+    value = scene.get("threshold") if isinstance(scene, dict) else None
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value <= 1:
+        return float(value)
+    return float(default_threshold)
+
+
+def scene_thresholds(
+    scenes: list[dict[str, Any]], default_threshold: float,
+) -> dict[str, float]:
+    """构建「场景名 → 有效阈值」映射，供排名与日志共用。"""
+    return {
+        str(scene.get("name") or ""): effective_threshold(scene, default_threshold)
+        for scene in scenes
+        if isinstance(scene, dict)
+    }
+
+
+def match_from_ranked(
+    ranked: list[tuple[str, float, dict[str, Any]]],
+    thresholds: dict[str, float],
+    default_threshold: float,
+) -> tuple[str, float, dict[str, Any]] | None:
+    """按分数降序取第一个达到自身阈值的场景（未配置则用默认阈值）。"""
+    for name, score, detail in ranked:
+        threshold = thresholds.get(name, float(default_threshold))
+        if score >= threshold:
+            result = dict(detail)
+            result["threshold"] = threshold
+            return name, score, result
+    return None
 
 
 def match_scene(

@@ -60,7 +60,7 @@ class SceneCardsMixin:
         self.scene_list.clear()
         for index, scene in enumerate(config.load()["scenes"]):
             item = QListWidgetItem()
-            item.setSizeHint(QSize(10, 60))
+            item.setSizeHint(QSize(10, 88))
             self.scene_list.addItem(item)
             self.scene_list.setItemWidget(item, self._make_scene_card(index, scene))
 
@@ -70,14 +70,14 @@ class SceneCardsMixin:
             "QFrame { background: #292929; border: 1px solid #3a3a3a; border-radius: 6px; }"
         )
         row = QHBoxLayout(card)
-        row.setContentsMargins(8, 6, 8, 6)
-        row.setSpacing(8)
+        row.setContentsMargins(10, 8, 10, 8)
+        row.setSpacing(10)
 
         preview = QLabel()
-        preview.setFixedSize(48, 48)
+        preview.setFixedSize(60, 60)
         pix = self._load_scene_pixmap(scene.get("image", ""))
         if pix is not None:
-            preview.setPixmap(pix.scaled(48, 48, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            preview.setPixmap(pix.scaled(60, 60, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         else:
             preview.setAlignment(Qt.AlignCenter)
             preview.setText("无图")
@@ -88,11 +88,11 @@ class SceneCardsMixin:
         row.addWidget(preview)
 
         body = QVBoxLayout()
-        body.setSpacing(4)
+        body.setSpacing(5)
 
         top = QHBoxLayout()
         name = QLabel(scene.get("name") or "(未命名)")
-        name.setStyleSheet("color: #ffffff; font-weight: bold;")
+        name.setStyleSheet("color: #ffffff; font-weight: bold; font-size: 13px;")
         top.addWidget(name, 1)
         for text, tip, callback in (
             ("▶", "执行该场景动作", lambda: self._execute_scene(index)),
@@ -103,6 +103,12 @@ class SceneCardsMixin:
             button = QToolButton()
             button.setObjectName("sceneCardButton")
             button.setText(text)
+            button.setFixedSize(24, 24)
+            button.setStyleSheet(
+                "QToolButton#sceneCardButton { font-size: 13px; background: #242424; "
+                "color: #dddddd; border: 1px solid #3a3a3a; border-radius: 4px; }"
+                "QToolButton#sceneCardButton:hover { background: #3a3a3a; color: #ffffff; }"
+            )
             button.setToolTip(tip)
             button.clicked.connect(lambda _checked=False, cb=callback: cb())
             top.addWidget(button)
@@ -114,9 +120,19 @@ class SceneCardsMixin:
             if isinstance(feature, list) else str(feature)
         )[:100] or "（无特征）"
         desc = QLabel(summary)
-        desc.setStyleSheet("color: #aaaaaa; font-size: 11px;")
+        desc.setStyleSheet("color: #cccccc; font-size: 12px;")
         desc.setWordWrap(True)
         body.addWidget(desc)
+
+        raw_threshold = scene.get("threshold")
+        if (isinstance(raw_threshold, (int, float)) and not isinstance(raw_threshold, bool)
+                and 0 < raw_threshold <= 1):
+            threshold_text = f"阈值: {float(raw_threshold):.2f}（独立）"
+        else:
+            threshold_text = f"阈值: 默认（{float(config.load()['similarity_threshold']):.2f}）"
+        threshold_label = QLabel(threshold_text)
+        threshold_label.setStyleSheet("color: #cccccc; font-size: 12px;")
+        body.addWidget(threshold_label)
 
         actions, errors = parse_actions(scene.get("action", ""))
         action_text = (
@@ -125,7 +141,7 @@ class SceneCardsMixin:
         ) or "（无动作）"
         action_label = QLabel(f"动作: {action_text}")
         action_label.setStyleSheet(
-            f"color: {'#f44336' if errors else '#6ab04c'}; font-size: 11px;"
+            f"color: {'#ff7675' if errors else '#7ede7e'}; font-size: 12px;"
         )
         action_label.setWordWrap(True)
         body.addWidget(action_label)
@@ -141,6 +157,7 @@ class SceneCardsMixin:
                 "image": s.get("image", ""),
                 "tree": s.get("tree"),
                 "action": s.get("action", ""),
+                "threshold": s.get("threshold"),
             }
             for s in config.load_scenes()
         ]

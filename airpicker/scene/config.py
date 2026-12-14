@@ -3,13 +3,14 @@
 
 每个场景自包含在一个编号目录内：
 
-    config/scenes/001/scene.json   名称、特征描述等元数据
+    config/scenes/001/scene.json   名称、特征描述、独立阈值 threshold（可选）等元数据
     config/scenes/001/image.png    预览图（可选）
     config/scenes/001/dump.json    Poco 控件树基准（可选）
     config/scenes/001/action.py    动作代码（可选）
 
-内存中的场景字典保持 {name, feature, image, tree, action, _file} 结构：
-image 由 image.png 转成 data URL，tree 由 dump.json 载入，action 由 action.py 载入。
+内存中的场景字典保持 {name, feature, image, tree, action, threshold, _file} 结构：
+image 由 image.png 转成 data URL，tree 由 dump.json 载入，action 由 action.py 载入；
+threshold 为 None 表示跟随 scene_settings.json 的默认阈值。
 
 
 执行逻辑流程图：
@@ -285,12 +286,20 @@ def _scene_from_dict(item: dict, file_id: str) -> dict | None:
     tree = item.get("tree")
     action = item.get("action", "")
     image = item.get("image", "")
+    raw_threshold = item.get("threshold")
+    threshold = (
+        float(raw_threshold)
+        if isinstance(raw_threshold, (int, float)) and not isinstance(raw_threshold, bool)
+        and 0 < raw_threshold <= 1
+        else None
+    )
     return {
         "name": name,
         "feature": feature,
         "image": image if isinstance(image, str) else "",
         "tree": tree if isinstance(tree, dict) else None,
         "action": action if isinstance(action, str) else "",
+        "threshold": threshold,
         "_file": file_id,
     }
 
@@ -376,6 +385,10 @@ def save_scenes(scenes: list[dict]) -> None:
             "name": scene.get("name", ""),
             "feature": scene.get("feature", []),
         }
+        raw_threshold = scene.get("threshold")
+        if isinstance(raw_threshold, (int, float)) and not isinstance(raw_threshold, bool) \
+                and 0 < raw_threshold <= 1:
+            meta["threshold"] = float(raw_threshold)
         _sync_file(
             directory / SCENE_META_NAME,
             json.dumps(meta, ensure_ascii=False, indent=2) + "\n",

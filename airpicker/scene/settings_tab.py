@@ -68,9 +68,9 @@ class SceneSettingsTab(QWidget):
         self.threshold_spin.setSingleStep(0.05)
         self.threshold_spin.setValue(float(cfg["similarity_threshold"]))
         self.threshold_spin.setToolTip(
-            "Jaccard 相似度达到该值才算匹配成功；越高越严格，建议 0.5~0.7"
+            "默认匹配阈值：场景未设置独立阈值时使用；越高越严格。可在编辑场景时单独覆盖"
         )
-        form.addRow("相似度阈值", self.threshold_spin)
+        form.addRow("默认相似度阈值", self.threshold_spin)
 
         self.with_path_check = QCheckBox("使用层级路径特征")
         self.with_path_check.setChecked(bool(cfg["with_path"]))

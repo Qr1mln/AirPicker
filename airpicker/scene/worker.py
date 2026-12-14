@@ -14,8 +14,9 @@ flowchart TD
     D -- dump --> E[_do_dump 抓取控件树]
     E --> F[发 dump 结果信号]
     D -- match --> G[_do_match 场景匹配]
-    G --> G1[rank_scenes 计算 Top5 与命中判断]
-    G1 --> H[发匹配结果信号 含 Top5]
+    G --> G1[rank_scenes 全量排名]
+    G1 --> G2[按场景各自阈值取首个达标场景]
+    G2 --> H[发匹配结果信号 含 Top5 及各阈值]
     F --> D
     H --> D
     I[stop 停止] --> J[置停止标志 退出线程]
@@ -30,7 +31,7 @@ from typing import Any
 from PySide6.QtCore import QThread, Signal
 
 from ..core.poco_tree import connect_poco, dump_timed
-from ..core.similarity import rank_scenes
+from ..core.similarity import match_from_ranked, rank_scenes, scene_thresholds
 
 
 class SceneWorker(QThread):
@@ -102,17 +103,22 @@ class SceneWorker(QThread):
         started = time.perf_counter()
         try:
             tree, _ = dump_timed(self._poco)
-            ranked = rank_scenes(tree, scenes, top_k=5, with_path=with_path)
+            ranked = rank_scenes(tree, scenes, top_k=len(scenes) or 5, with_path=with_path)
             elapsed = time.perf_counter() - started
-            best = ranked[0] if ranked else None
-            hit = best is not None and best[1] >= threshold
-            detail = dict(best[2]) if hit else {}
+            thresholds = scene_thresholds(scenes, threshold)
+            hit = match_from_ranked(ranked, thresholds, threshold)
+            detail = dict(hit[2]) if hit else {}
+            detail["threshold"] = detail.get("threshold", float(threshold))
+            detail["default_threshold"] = float(threshold)
             detail["top5"] = [
-                {"name": item[0], "score": item[1]} for item in ranked
+                {
+                    "name": item[0], "score": item[1],
+                    "threshold": thresholds.get(item[0], float(threshold)),
+                }
+                for item in ranked[:5]
             ]
-            detail["threshold"] = threshold
             self.matched.emit(
-                best[0] if hit else "", best[1] if hit else 0.0,
+                hit[0] if hit else "", hit[1] if hit else 0.0,
                 detail, elapsed, "",
             )
         except Exception as exc:
