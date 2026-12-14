@@ -1,1 +1,1 @@
-touch((964, 861))
+keyevent("BACK")

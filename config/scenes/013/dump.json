@@ -3,51 +3,6 @@
     {
       "children": [
         {
-          "name": "com.android.systemui:id/status_bar_launch_animation_container",
-          "payload": {
-            "resourceId": "com.android.systemui:id/status_bar_launch_animation_container",
-            "visible": true,
-            "zOrders": {
-              "global": 0,
-              "local": 1
-            },
-            "package": "com.android.systemui",
-            "anchorPoint": [
-              0.5,
-              0.5
-            ],
-            "dismissable": false,
-            "checkable": false,
-            "scale": [
-              1,
-              1
-            ],
-            "boundsInParent": [
-              1,
-              0.03333333333333333
-            ],
-            "focusable": false,
-            "type": "android.widget.FrameLayout",
-            "touchable": false,
-            "enabled": true,
-            "longClickable": false,
-            "size": [
-              1,
-              0.03333333333333333
-            ],
-            "pos": [
-              0.5,
-              0.016666666666666666
-            ],
-            "name": "com.android.systemui:id/status_bar_launch_animation_container",
-            "focused": false,
-            "checked": false,
-            "editalbe": false,
-            "selected": false,
-            "scrollable": false
-          }
-        },
-        {
           "children": [
             {
               "children": [
@@ -56,754 +11,8 @@
                     {
                       "children": [
                         {
-                          "children": [
-                            {
-                              "children": [
-                                {
-                                  "name": "com.android.systemui:id/clock",
-                                  "payload": {
-                                    "resourceId": "com.android.systemui:id/clock",
-                                    "visible": true,
-                                    "zOrders": {
-                                      "global": 0,
-                                      "local": 2
-                                    },
-                                    "package": "com.android.systemui",
-                                    "anchorPoint": [
-                                      0.5,
-                                      0.5
-                                    ],
-                                    "dismissable": false,
-                                    "checkable": false,
-                                    "scale": [
-                                      1,
-                                      1
-                                    ],
-                                    "boundsInParent": [
-                                      0.0296875,
-                                      0.03333333333333333
-                                    ],
-                                    "focusable": false,
-                                    "type": "android.widget.TextView",
-                                    "touchable": false,
-                                    "enabled": true,
-                                    "longClickable": false,
-                                    "size": [
-                                      0.0296875,
-                                      0.03333333333333333
-                                    ],
-                                    "pos": [
-                                      0.020833333333333332,
-                                      0.016666666666666666
-                                    ],
-                                    "name": "com.android.systemui:id/clock",
-                                    "focused": false,
-                                    "checked": false,
-                                    "text": "10:23",
-                                    "editalbe": false,
-                                    "selected": false,
-                                    "scrollable": false,
-                                    "desc": "下午10:23"
-                                  }
-                                },
-                                {
-                                  "children": [
-                                    {
-                                      "children": [
-                                        {
-                                          "name": "Android 系統 通知：設定實體鍵盤",
-                                          "payload": {
-                                            "visible": true,
-                                            "zOrders": {
-                                              "global": 0,
-                                              "local": 1
-                                            },
-                                            "package": "com.android.systemui",
-                                            "anchorPoint": [
-                                              0.5,
-                                              0.5
-                                            ],
-                                            "dismissable": false,
-                                            "checkable": false,
-                                            "scale": [
-                                              1,
-                                              1
-                                            ],
-                                            "boundsInParent": [
-                                              0.019270833333333334,
-                                              0.03333333333333333
-                                            ],
-                                            "focusable": false,
-                                            "type": "android.widget.ImageView",
-                                            "touchable": false,
-                                            "enabled": true,
-                                            "longClickable": false,
-                                            "size": [
-                                              0.019270833333333334,
-                                              0.03333333333333333
-                                            ],
-                                            "pos": [
-                                              0.0453125,
-                                              0.016666666666666666
-                                            ],
-                                            "name": "Android 系統 通知：設定實體鍵盤",
-                                            "focused": false,
-                                            "checked": false,
-                                            "editalbe": false,
-                                            "selected": false,
-                                            "scrollable": false,
-                                            "desc": "Android 系統 通知：設定實體鍵盤"
-                                          }
-                                        },
-                                        {
-                                          "name": "Android 系統 通知：某個應用程式目前仍在運作",
-                                          "payload": {
-                                            "visible": true,
-                                            "zOrders": {
-                                              "global": 0,
-                                              "local": 2
-                                            },
-                                            "package": "com.android.systemui",
-                                            "anchorPoint": [
-                                              0.5,
-                                              0.5
-                                            ],
-                                            "dismissable": false,
-                                            "checkable": false,
-                                            "scale": [
-                                              1,
-                                              1
-                                            ],
-                                            "boundsInParent": [
-                                              0.019270833333333334,
-                                              0.03333333333333333
-                                            ],
-                                            "focusable": false,
-                                            "type": "android.widget.ImageView",
-                                            "touchable": false,
-                                            "enabled": true,
-                                            "longClickable": false,
-                                            "size": [
-                                              0.019270833333333334,
-                                              0.03333333333333333
-                                            ],
-                                            "pos": [
-                                              0.06458333333333334,
-                                              0.016666666666666666
-                                            ],
-                                            "name": "Android 系統 通知：某個應用程式目前仍在運作",
-                                            "focused": false,
-                                            "checked": false,
-                                            "editalbe": false,
-                                            "selected": false,
-                                            "scrollable": false,
-                                            "desc": "Android 系統 通知：某個應用程式目前仍在運作"
-                                          }
-                                        }
-                                      ],
-                                      "name": "com.android.systemui:id/notificationIcons",
-                                      "payload": {
-                                        "resourceId": "com.android.systemui:id/notificationIcons",
-                                        "visible": true,
-                                        "zOrders": {
-                                          "global": 0,
-                                          "local": 1
-                                        },
-                                        "package": "com.android.systemui",
-                                        "anchorPoint": [
-                                          0.5,
-                                          0.5
-                                        ],
-                                        "dismissable": false,
-                                        "checkable": false,
-                                        "scale": [
-                                          1,
-                                          1
-                                        ],
-                                        "boundsInParent": [
-                                          0.03854166666666667,
-                                          0.03333333333333333
-                                        ],
-                                        "focusable": false,
-                                        "type": "android.view.ViewGroup",
-                                        "touchable": false,
-                                        "enabled": true,
-                                        "longClickable": false,
-                                        "size": [
-                                          0.03854166666666667,
-                                          0.03333333333333333
-                                        ],
-                                        "pos": [
-                                          0.05520833333333333,
-                                          0.016666666666666666
-                                        ],
-                                        "name": "com.android.systemui:id/notificationIcons",
-                                        "focused": false,
-                                        "checked": false,
-                                        "editalbe": false,
-                                        "selected": false,
-                                        "scrollable": false
-                                      }
-                                    }
-                                  ],
-                                  "name": "com.android.systemui:id/notification_icon_area",
-                                  "payload": {
-                                    "resourceId": "com.android.systemui:id/notification_icon_area",
-                                    "visible": true,
-                                    "zOrders": {
-                                      "global": 0,
-                                      "local": 4
-                                    },
-                                    "package": "com.android.systemui",
-                                    "anchorPoint": [
-                                      0.5,
-                                      0.5
-                                    ],
-                                    "dismissable": false,
-                                    "checkable": false,
-                                    "scale": [
-                                      1,
-                                      1
-                                    ],
-                                    "boundsInParent": [
-                                      0.03854166666666667,
-                                      0.03333333333333333
-                                    ],
-                                    "focusable": false,
-                                    "type": "android.widget.FrameLayout",
-                                    "touchable": false,
-                                    "enabled": true,
-                                    "longClickable": false,
-                                    "size": [
-                                      0.03854166666666667,
-                                      0.03333333333333333
-                                    ],
-                                    "pos": [
-                                      0.05520833333333333,
-                                      0.016666666666666666
-                                    ],
-                                    "name": "com.android.systemui:id/notification_icon_area",
-                                    "focused": false,
-                                    "checked": false,
-                                    "editalbe": false,
-                                    "selected": false,
-                                    "scrollable": false
-                                  }
-                                }
-                              ],
-                              "name": "com.android.systemui:id/status_bar_start_side_except_heads_up",
-                              "payload": {
-                                "resourceId": "com.android.systemui:id/status_bar_start_side_except_heads_up",
-                                "visible": true,
-                                "zOrders": {
-                                  "global": 0,
-                                  "local": 2
-                                },
-                                "package": "com.android.systemui",
-                                "anchorPoint": [
-                                  0.5,
-                                  0.5
-                                ],
-                                "dismissable": false,
-                                "checkable": false,
-                                "scale": [
-                                  1,
-                                  1
-                                ],
-                                "boundsInParent": [
-                                  0.06822916666666666,
-                                  0.03333333333333333
-                                ],
-                                "focusable": false,
-                                "type": "android.widget.LinearLayout",
-                                "touchable": false,
-                                "enabled": true,
-                                "longClickable": false,
-                                "size": [
-                                  0.06822916666666666,
-                                  0.03333333333333333
-                                ],
-                                "pos": [
-                                  0.04010416666666667,
-                                  0.016666666666666666
-                                ],
-                                "name": "com.android.systemui:id/status_bar_start_side_except_heads_up",
-                                "focused": false,
-                                "checked": false,
-                                "editalbe": false,
-                                "selected": false,
-                                "scrollable": false
-                              }
-                            }
-                          ],
-                          "name": "com.android.systemui:id/status_bar_start_side_content",
+                          "name": "android.widget.ImageView",
                           "payload": {
-                            "resourceId": "com.android.systemui:id/status_bar_start_side_content",
-                            "visible": true,
-                            "zOrders": {
-                              "global": 0,
-                              "local": 1
-                            },
-                            "package": "com.android.systemui",
-                            "anchorPoint": [
-                              0.5,
-                              0.5
-                            ],
-                            "dismissable": false,
-                            "checkable": false,
-                            "scale": [
-                              1,
-                              1
-                            ],
-                            "boundsInParent": [
-                              0.06822916666666666,
-                              0.03333333333333333
-                            ],
-                            "focusable": false,
-                            "type": "android.widget.FrameLayout",
-                            "touchable": false,
-                            "enabled": true,
-                            "longClickable": false,
-                            "size": [
-                              0.06822916666666666,
-                              0.03333333333333333
-                            ],
-                            "pos": [
-                              0.04010416666666667,
-                              0.016666666666666666
-                            ],
-                            "name": "com.android.systemui:id/status_bar_start_side_content",
-                            "focused": false,
-                            "checked": false,
-                            "editalbe": false,
-                            "selected": false,
-                            "scrollable": false
-                          }
-                        }
-                      ],
-                      "name": "com.android.systemui:id/status_bar_start_side_container",
-                      "payload": {
-                        "resourceId": "com.android.systemui:id/status_bar_start_side_container",
-                        "visible": true,
-                        "zOrders": {
-                          "global": 0,
-                          "local": 1
-                        },
-                        "package": "com.android.systemui",
-                        "anchorPoint": [
-                          0.5,
-                          0.5
-                        ],
-                        "dismissable": false,
-                        "checkable": false,
-                        "scale": [
-                          1,
-                          1
-                        ],
-                        "boundsInParent": [
-                          0.4859375,
-                          0.03333333333333333
-                        ],
-                        "focusable": false,
-                        "type": "android.widget.FrameLayout",
-                        "touchable": false,
-                        "enabled": true,
-                        "longClickable": false,
-                        "size": [
-                          0.4859375,
-                          0.03333333333333333
-                        ],
-                        "pos": [
-                          0.24895833333333334,
-                          0.016666666666666666
-                        ],
-                        "name": "com.android.systemui:id/status_bar_start_side_container",
-                        "focused": false,
-                        "checked": false,
-                        "editalbe": false,
-                        "selected": false,
-                        "scrollable": false
-                      }
-                    },
-                    {
-                      "children": [
-                        {
-                          "children": [
-                            {
-                              "children": [
-                                {
-                                  "name": "com.android.systemui:id/statusIcons",
-                                  "payload": {
-                                    "resourceId": "com.android.systemui:id/statusIcons",
-                                    "visible": true,
-                                    "zOrders": {
-                                      "global": 0,
-                                      "local": 1
-                                    },
-                                    "package": "com.android.systemui",
-                                    "anchorPoint": [
-                                      0.5,
-                                      0.5
-                                    ],
-                                    "dismissable": false,
-                                    "checkable": false,
-                                    "scale": [
-                                      1,
-                                      1
-                                    ],
-                                    "boundsInParent": [
-                                      0.0046875,
-                                      0.03333333333333333
-                                    ],
-                                    "focusable": false,
-                                    "type": "android.widget.LinearLayout",
-                                    "touchable": false,
-                                    "enabled": true,
-                                    "longClickable": false,
-                                    "size": [
-                                      0.0046875,
-                                      0.03333333333333333
-                                    ],
-                                    "pos": [
-                                      0.9755208333333333,
-                                      0.016666666666666666
-                                    ],
-                                    "name": "com.android.systemui:id/statusIcons",
-                                    "focused": false,
-                                    "checked": false,
-                                    "editalbe": false,
-                                    "selected": false,
-                                    "scrollable": false
-                                  }
-                                }
-                              ],
-                              "name": "com.android.systemui:id/system_icons",
-                              "payload": {
-                                "resourceId": "com.android.systemui:id/system_icons",
-                                "visible": true,
-                                "zOrders": {
-                                  "global": 0,
-                                  "local": 2
-                                },
-                                "package": "com.android.systemui",
-                                "anchorPoint": [
-                                  0.5,
-                                  0.5
-                                ],
-                                "dismissable": false,
-                                "checkable": false,
-                                "scale": [
-                                  1,
-                                  1
-                                ],
-                                "boundsInParent": [
-                                  0.0046875,
-                                  0.03333333333333333
-                                ],
-                                "focusable": false,
-                                "type": "android.widget.LinearLayout",
-                                "touchable": false,
-                                "enabled": true,
-                                "longClickable": false,
-                                "size": [
-                                  0.0046875,
-                                  0.03333333333333333
-                                ],
-                                "pos": [
-                                  0.9755208333333333,
-                                  0.016666666666666666
-                                ],
-                                "name": "com.android.systemui:id/system_icons",
-                                "focused": false,
-                                "checked": false,
-                                "editalbe": false,
-                                "selected": false,
-                                "scrollable": false
-                              }
-                            }
-                          ],
-                          "name": "com.android.systemui:id/status_bar_end_side_content",
-                          "payload": {
-                            "resourceId": "com.android.systemui:id/status_bar_end_side_content",
-                            "visible": true,
-                            "zOrders": {
-                              "global": 0,
-                              "local": 1
-                            },
-                            "package": "com.android.systemui",
-                            "anchorPoint": [
-                              0.5,
-                              0.5
-                            ],
-                            "dismissable": false,
-                            "checkable": false,
-                            "scale": [
-                              1,
-                              1
-                            ],
-                            "boundsInParent": [
-                              0.0046875,
-                              0.03333333333333333
-                            ],
-                            "focusable": false,
-                            "type": "android.widget.LinearLayout",
-                            "touchable": false,
-                            "enabled": true,
-                            "longClickable": false,
-                            "size": [
-                              0.0046875,
-                              0.03333333333333333
-                            ],
-                            "pos": [
-                              0.9755208333333333,
-                              0.016666666666666666
-                            ],
-                            "name": "com.android.systemui:id/status_bar_end_side_content",
-                            "focused": false,
-                            "checked": false,
-                            "editalbe": false,
-                            "selected": false,
-                            "scrollable": false
-                          }
-                        }
-                      ],
-                      "name": "com.android.systemui:id/status_bar_end_side_container",
-                      "payload": {
-                        "resourceId": "com.android.systemui:id/status_bar_end_side_container",
-                        "visible": true,
-                        "zOrders": {
-                          "global": 0,
-                          "local": 3
-                        },
-                        "package": "com.android.systemui",
-                        "anchorPoint": [
-                          0.5,
-                          0.5
-                        ],
-                        "dismissable": false,
-                        "checkable": false,
-                        "scale": [
-                          1,
-                          1
-                        ],
-                        "boundsInParent": [
-                          0.4859375,
-                          0.03333333333333333
-                        ],
-                        "focusable": false,
-                        "type": "android.widget.FrameLayout",
-                        "touchable": false,
-                        "enabled": true,
-                        "longClickable": false,
-                        "size": [
-                          0.4859375,
-                          0.03333333333333333
-                        ],
-                        "pos": [
-                          0.7348958333333333,
-                          0.016666666666666666
-                        ],
-                        "name": "com.android.systemui:id/status_bar_end_side_container",
-                        "focused": false,
-                        "checked": false,
-                        "editalbe": false,
-                        "selected": false,
-                        "scrollable": false
-                      }
-                    }
-                  ],
-                  "name": "com.android.systemui:id/status_bar_contents",
-                  "payload": {
-                    "resourceId": "com.android.systemui:id/status_bar_contents",
-                    "visible": true,
-                    "zOrders": {
-                      "global": 0,
-                      "local": 2
-                    },
-                    "package": "com.android.systemui",
-                    "anchorPoint": [
-                      0.5,
-                      0.5
-                    ],
-                    "dismissable": false,
-                    "checkable": false,
-                    "scale": [
-                      1,
-                      1
-                    ],
-                    "boundsInParent": [
-                      0.984375,
-                      0.03333333333333333
-                    ],
-                    "focusable": false,
-                    "type": "android.widget.LinearLayout",
-                    "touchable": false,
-                    "enabled": true,
-                    "longClickable": false,
-                    "size": [
-                      0.984375,
-                      0.03333333333333333
-                    ],
-                    "pos": [
-                      0.4921875,
-                      0.016666666666666666
-                    ],
-                    "name": "com.android.systemui:id/status_bar_contents",
-                    "focused": false,
-                    "checked": false,
-                    "editalbe": false,
-                    "selected": false,
-                    "scrollable": false
-                  }
-                }
-              ],
-              "name": "com.android.systemui:id/status_bar",
-              "payload": {
-                "resourceId": "com.android.systemui:id/status_bar",
-                "visible": true,
-                "zOrders": {
-                  "global": 0,
-                  "local": 1
-                },
-                "package": "com.android.systemui",
-                "anchorPoint": [
-                  0.5,
-                  0.5
-                ],
-                "dismissable": false,
-                "checkable": false,
-                "scale": [
-                  1,
-                  1
-                ],
-                "boundsInParent": [
-                  1,
-                  0.03333333333333333
-                ],
-                "focusable": false,
-                "type": "android.widget.FrameLayout",
-                "touchable": false,
-                "enabled": true,
-                "longClickable": false,
-                "size": [
-                  1,
-                  0.03333333333333333
-                ],
-                "pos": [
-                  0.5,
-                  0.016666666666666666
-                ],
-                "name": "com.android.systemui:id/status_bar",
-                "focused": false,
-                "checked": false,
-                "editalbe": false,
-                "selected": false,
-                "scrollable": false
-              }
-            }
-          ],
-          "name": "com.android.systemui:id/status_bar_container",
-          "payload": {
-            "resourceId": "com.android.systemui:id/status_bar_container",
-            "visible": true,
-            "zOrders": {
-              "global": 0,
-              "local": 2
-            },
-            "package": "com.android.systemui",
-            "anchorPoint": [
-              0.5,
-              0.5
-            ],
-            "dismissable": false,
-            "checkable": false,
-            "scale": [
-              1,
-              1
-            ],
-            "boundsInParent": [
-              1,
-              0.03333333333333333
-            ],
-            "focusable": false,
-            "type": "android.widget.FrameLayout",
-            "touchable": false,
-            "enabled": true,
-            "longClickable": false,
-            "size": [
-              1,
-              0.03333333333333333
-            ],
-            "pos": [
-              0.5,
-              0.016666666666666666
-            ],
-            "name": "com.android.systemui:id/status_bar_container",
-            "focused": false,
-            "checked": false,
-            "editalbe": false,
-            "selected": false,
-            "scrollable": false
-          }
-        }
-      ],
-      "name": "android.widget.FrameLayout",
-      "payload": {
-        "visible": true,
-        "zOrders": {
-          "global": 0,
-          "local": 0
-        },
-        "package": "com.android.systemui",
-        "anchorPoint": [
-          0.5,
-          0.5
-        ],
-        "dismissable": false,
-        "checkable": false,
-        "scale": [
-          1,
-          1
-        ],
-        "boundsInParent": [
-          1,
-          0.03333333333333333
-        ],
-        "focusable": false,
-        "type": "android.widget.FrameLayout",
-        "touchable": false,
-        "enabled": true,
-        "longClickable": false,
-        "size": [
-          1,
-          0.03333333333333333
-        ],
-        "pos": [
-          0.5,
-          0.016666666666666666
-        ],
-        "name": "android.widget.FrameLayout",
-        "focused": false,
-        "checked": false,
-        "editalbe": false,
-        "selected": false,
-        "scrollable": false
-      }
-    },
-    {
-      "children": [
-        {
-          "children": [
-            {
-              "children": [
-                {
-                  "children": [
-                    {
-                      "children": [
-                        {
-                          "name": "com.etalien.booster:id/dp_close_iv",
-                          "payload": {
-                            "resourceId": "com.etalien.booster:id/dp_close_iv",
                             "visible": true,
                             "zOrders": {
                               "global": 0,
@@ -821,8 +30,8 @@
                               1
                             ],
                             "boundsInParent": [
-                              0.0234375,
-                              0.041666666666666664
+                              0.027777777777777776,
+                              0.015625
                             ],
                             "focusable": true,
                             "type": "android.widget.ImageView",
@@ -830,1033 +39,14 @@
                             "enabled": true,
                             "longClickable": false,
                             "size": [
-                              0.0234375,
-                              0.041666666666666664
+                              0.027777777777777776,
+                              0.015625
                             ],
                             "pos": [
-                              0.011458333333333333,
-                              0.09537037037037037
+                              0.027777777777777776,
+                              0.021875
                             ],
-                            "name": "com.etalien.booster:id/dp_close_iv",
-                            "focused": false,
-                            "checked": false,
-                            "editalbe": false,
-                            "selected": false,
-                            "scrollable": false
-                          }
-                        },
-                        {
-                          "children": [
-                            {
-                              "children": [
-                                {
-                                  "children": [
-                                    {
-                                      "children": [
-                                        {
-                                          "children": [
-                                            {
-                                              "children": [
-                                                {
-                                                  "name": "android.widget.Image",
-                                                  "payload": {
-                                                    "visible": true,
-                                                    "zOrders": {
-                                                      "global": 0,
-                                                      "local": 0
-                                                    },
-                                                    "package": "com.etalien.booster",
-                                                    "anchorPoint": [
-                                                      0.5,
-                                                      0.5
-                                                    ],
-                                                    "dismissable": false,
-                                                    "checkable": false,
-                                                    "scale": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "boundsInParent": [
-                                                      0.19583333333333333,
-                                                      0.3425925925925926
-                                                    ],
-                                                    "focusable": false,
-                                                    "type": "android.widget.Image",
-                                                    "touchable": true,
-                                                    "enabled": true,
-                                                    "longClickable": false,
-                                                    "size": [
-                                                      0.29375,
-                                                      0.5111111111111111
-                                                    ],
-                                                    "pos": [
-                                                      0.146875,
-                                                      0.3888888888888889
-                                                    ],
-                                                    "name": "android.widget.Image",
-                                                    "focused": false,
-                                                    "checked": false,
-                                                    "text": "",
-                                                    "editalbe": false,
-                                                    "selected": false,
-                                                    "scrollable": false
-                                                  }
-                                                }
-                                              ],
-                                              "name": "android.view.View",
-                                              "payload": {
-                                                "visible": true,
-                                                "zOrders": {
-                                                  "global": 0,
-                                                  "local": 0
-                                                },
-                                                "package": "com.etalien.booster",
-                                                "anchorPoint": [
-                                                  0.5,
-                                                  0.5
-                                                ],
-                                                "dismissable": false,
-                                                "checkable": false,
-                                                "scale": [
-                                                  1,
-                                                  1
-                                                ],
-                                                "boundsInParent": [
-                                                  0.19583333333333333,
-                                                  0.3425925925925926
-                                                ],
-                                                "focusable": false,
-                                                "type": "android.view.View",
-                                                "touchable": false,
-                                                "enabled": true,
-                                                "longClickable": false,
-                                                "size": [
-                                                  0.29375,
-                                                  0.5111111111111111
-                                                ],
-                                                "pos": [
-                                                  0.146875,
-                                                  0.3888888888888889
-                                                ],
-                                                "name": "android.view.View",
-                                                "focused": false,
-                                                "checked": false,
-                                                "text": "",
-                                                "editalbe": false,
-                                                "selected": false,
-                                                "scrollable": false
-                                              }
-                                            },
-                                            {
-                                              "children": [
-                                                {
-                                                  "name": "android.widget.TextView",
-                                                  "payload": {
-                                                    "visible": true,
-                                                    "zOrders": {
-                                                      "global": 0,
-                                                      "local": 0
-                                                    },
-                                                    "package": "com.etalien.booster",
-                                                    "anchorPoint": [
-                                                      0.5,
-                                                      0.5
-                                                    ],
-                                                    "dismissable": false,
-                                                    "checkable": false,
-                                                    "scale": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "boundsInParent": [
-                                                      0.14479166666666668,
-                                                      0.06296296296296296
-                                                    ],
-                                                    "focusable": false,
-                                                    "type": "android.widget.TextView",
-                                                    "touchable": true,
-                                                    "enabled": true,
-                                                    "longClickable": false,
-                                                    "size": [
-                                                      0.2171875,
-                                                      0.09444444444444444
-                                                    ],
-                                                    "pos": [
-                                                      0.14895833333333333,
-                                                      0.6
-                                                    ],
-                                                    "name": "android.widget.TextView",
-                                                    "focused": false,
-                                                    "checked": false,
-                                                    "text": "",
-                                                    "editalbe": false,
-                                                    "selected": false,
-                                                    "scrollable": false
-                                                  }
-                                                }
-                                              ],
-                                              "name": "android.view.View",
-                                              "payload": {
-                                                "visible": true,
-                                                "zOrders": {
-                                                  "global": 0,
-                                                  "local": 0
-                                                },
-                                                "package": "com.etalien.booster",
-                                                "anchorPoint": [
-                                                  0.5,
-                                                  0.5
-                                                ],
-                                                "dismissable": false,
-                                                "checkable": false,
-                                                "scale": [
-                                                  1,
-                                                  1
-                                                ],
-                                                "boundsInParent": [
-                                                  0.14479166666666668,
-                                                  0.06296296296296296
-                                                ],
-                                                "focusable": false,
-                                                "type": "android.view.View",
-                                                "touchable": false,
-                                                "enabled": true,
-                                                "longClickable": false,
-                                                "size": [
-                                                  0.2171875,
-                                                  0.09444444444444444
-                                                ],
-                                                "pos": [
-                                                  0.14895833333333333,
-                                                  0.6
-                                                ],
-                                                "name": "android.view.View",
-                                                "focused": false,
-                                                "checked": false,
-                                                "text": "",
-                                                "editalbe": false,
-                                                "selected": false,
-                                                "scrollable": false
-                                              }
-                                            },
-                                            {
-                                              "name": "android.view.View",
-                                              "payload": {
-                                                "visible": true,
-                                                "zOrders": {
-                                                  "global": 0,
-                                                  "local": 0
-                                                },
-                                                "package": "com.etalien.booster",
-                                                "anchorPoint": [
-                                                  0.5,
-                                                  0.5
-                                                ],
-                                                "dismissable": false,
-                                                "checkable": false,
-                                                "scale": [
-                                                  1,
-                                                  1
-                                                ],
-                                                "boundsInParent": [
-                                                  0.05,
-                                                  0.08888888888888889
-                                                ],
-                                                "focusable": false,
-                                                "type": "android.view.View",
-                                                "touchable": false,
-                                                "enabled": true,
-                                                "longClickable": false,
-                                                "size": [
-                                                  0.075,
-                                                  0.13333333333333333
-                                                ],
-                                                "pos": [
-                                                  0.0375,
-                                                  0.2
-                                                ],
-                                                "name": "android.view.View",
-                                                "focused": false,
-                                                "checked": false,
-                                                "text": "",
-                                                "editalbe": false,
-                                                "selected": false,
-                                                "scrollable": false
-                                              }
-                                            }
-                                          ],
-                                          "name": "android.view.View",
-                                          "payload": {
-                                            "visible": true,
-                                            "zOrders": {
-                                              "global": 0,
-                                              "local": 0
-                                            },
-                                            "package": "com.etalien.booster",
-                                            "anchorPoint": [
-                                              0.5,
-                                              0.5
-                                            ],
-                                            "dismissable": false,
-                                            "checkable": false,
-                                            "scale": [
-                                              1,
-                                              1
-                                            ],
-                                            "boundsInParent": [
-                                              0.19583333333333333,
-                                              0.3425925925925926
-                                            ],
-                                            "focusable": false,
-                                            "type": "android.view.View",
-                                            "touchable": false,
-                                            "enabled": true,
-                                            "longClickable": false,
-                                            "size": [
-                                              0.29375,
-                                              0.5138888888888888
-                                            ],
-                                            "pos": [
-                                              0.146875,
-                                              0.38981481481481484
-                                            ],
-                                            "name": "android.view.View",
-                                            "focused": false,
-                                            "checked": false,
-                                            "text": "",
-                                            "editalbe": false,
-                                            "selected": false,
-                                            "scrollable": false
-                                          }
-                                        },
-                                        {
-                                          "children": [
-                                            {
-                                              "children": [
-                                                {
-                                                  "name": "android.widget.Image",
-                                                  "payload": {
-                                                    "visible": true,
-                                                    "zOrders": {
-                                                      "global": 0,
-                                                      "local": 0
-                                                    },
-                                                    "package": "com.etalien.booster",
-                                                    "anchorPoint": [
-                                                      0.5,
-                                                      0.5
-                                                    ],
-                                                    "dismissable": false,
-                                                    "checkable": false,
-                                                    "scale": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "boundsInParent": [
-                                                      0.19583333333333333,
-                                                      0.21851851851851853
-                                                    ],
-                                                    "focusable": false,
-                                                    "type": "android.widget.Image",
-                                                    "touchable": true,
-                                                    "enabled": true,
-                                                    "longClickable": false,
-                                                    "size": [
-                                                      0.29375,
-                                                      0.3277777777777778
-                                                    ],
-                                                    "pos": [
-                                                      0.1453125,
-                                                      0.8111111111111111
-                                                    ],
-                                                    "name": "android.widget.Image",
-                                                    "focused": false,
-                                                    "checked": false,
-                                                    "text": "",
-                                                    "editalbe": false,
-                                                    "selected": false,
-                                                    "scrollable": false
-                                                  }
-                                                }
-                                              ],
-                                              "name": "android.view.View",
-                                              "payload": {
-                                                "visible": true,
-                                                "zOrders": {
-                                                  "global": 0,
-                                                  "local": 0
-                                                },
-                                                "package": "com.etalien.booster",
-                                                "anchorPoint": [
-                                                  0.5,
-                                                  0.5
-                                                ],
-                                                "dismissable": false,
-                                                "checkable": false,
-                                                "scale": [
-                                                  1,
-                                                  1
-                                                ],
-                                                "boundsInParent": [
-                                                  0.19583333333333333,
-                                                  0.21851851851851853
-                                                ],
-                                                "focusable": false,
-                                                "type": "android.view.View",
-                                                "touchable": false,
-                                                "enabled": true,
-                                                "longClickable": false,
-                                                "size": [
-                                                  0.29375,
-                                                  0.3277777777777778
-                                                ],
-                                                "pos": [
-                                                  0.1453125,
-                                                  0.8111111111111111
-                                                ],
-                                                "name": "android.view.View",
-                                                "focused": false,
-                                                "checked": false,
-                                                "text": "",
-                                                "editalbe": false,
-                                                "selected": false,
-                                                "scrollable": false
-                                              }
-                                            },
-                                            {
-                                              "children": [
-                                                {
-                                                  "name": "android.widget.TextView",
-                                                  "payload": {
-                                                    "visible": true,
-                                                    "zOrders": {
-                                                      "global": 0,
-                                                      "local": 0
-                                                    },
-                                                    "package": "com.etalien.booster",
-                                                    "anchorPoint": [
-                                                      0.5,
-                                                      0.5
-                                                    ],
-                                                    "dismissable": false,
-                                                    "checkable": false,
-                                                    "scale": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "boundsInParent": [
-                                                      0.04583333333333333,
-                                                      0.05925925925925926
-                                                    ],
-                                                    "focusable": false,
-                                                    "type": "android.widget.TextView",
-                                                    "touchable": true,
-                                                    "enabled": true,
-                                                    "longClickable": false,
-                                                    "size": [
-                                                      0.06875,
-                                                      0.08888888888888889
-                                                    ],
-                                                    "pos": [
-                                                      0.2390625,
-                                                      0.9222222222222223
-                                                    ],
-                                                    "name": "android.widget.TextView",
-                                                    "focused": false,
-                                                    "checked": false,
-                                                    "text": "",
-                                                    "editalbe": false,
-                                                    "selected": false,
-                                                    "scrollable": false
-                                                  }
-                                                }
-                                              ],
-                                              "name": "android.view.View",
-                                              "payload": {
-                                                "visible": true,
-                                                "zOrders": {
-                                                  "global": 0,
-                                                  "local": 0
-                                                },
-                                                "package": "com.etalien.booster",
-                                                "anchorPoint": [
-                                                  0.5,
-                                                  0.5
-                                                ],
-                                                "dismissable": false,
-                                                "checkable": false,
-                                                "scale": [
-                                                  1,
-                                                  1
-                                                ],
-                                                "boundsInParent": [
-                                                  0.04583333333333333,
-                                                  0.05925925925925926
-                                                ],
-                                                "focusable": false,
-                                                "type": "android.view.View",
-                                                "touchable": false,
-                                                "enabled": true,
-                                                "longClickable": false,
-                                                "size": [
-                                                  0.06875,
-                                                  0.08888888888888889
-                                                ],
-                                                "pos": [
-                                                  0.2390625,
-                                                  0.9222222222222223
-                                                ],
-                                                "name": "android.view.View",
-                                                "focused": false,
-                                                "checked": false,
-                                                "text": "",
-                                                "editalbe": false,
-                                                "selected": false,
-                                                "scrollable": false
-                                              }
-                                            }
-                                          ],
-                                          "name": "android.view.View",
-                                          "payload": {
-                                            "visible": true,
-                                            "zOrders": {
-                                              "global": 0,
-                                              "local": 0
-                                            },
-                                            "package": "com.etalien.booster",
-                                            "anchorPoint": [
-                                              0.5,
-                                              0.5
-                                            ],
-                                            "dismissable": false,
-                                            "checkable": false,
-                                            "scale": [
-                                              1,
-                                              1
-                                            ],
-                                            "boundsInParent": [
-                                              0.19583333333333333,
-                                              0.21851851851851853
-                                            ],
-                                            "focusable": false,
-                                            "type": "android.view.View",
-                                            "touchable": false,
-                                            "enabled": true,
-                                            "longClickable": false,
-                                            "size": [
-                                              0.29375,
-                                              0.3277777777777778
-                                            ],
-                                            "pos": [
-                                              0.146875,
-                                              0.8083333333333333
-                                            ],
-                                            "name": "android.view.View",
-                                            "focused": false,
-                                            "checked": false,
-                                            "text": "",
-                                            "editalbe": false,
-                                            "selected": false,
-                                            "scrollable": false
-                                          }
-                                        },
-                                        {
-                                          "children": [
-                                            {
-                                              "children": [
-                                                {
-                                                  "name": "android.widget.Image",
-                                                  "payload": {
-                                                    "visible": true,
-                                                    "zOrders": {
-                                                      "global": 0,
-                                                      "local": 0
-                                                    },
-                                                    "package": "com.etalien.booster",
-                                                    "anchorPoint": [
-                                                      0.5,
-                                                      0.5
-                                                    ],
-                                                    "dismissable": false,
-                                                    "checkable": false,
-                                                    "scale": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "boundsInParent": [
-                                                      0.19583333333333333,
-                                                      0.21296296296296297
-                                                    ],
-                                                    "focusable": false,
-                                                    "type": "android.widget.Image",
-                                                    "touchable": true,
-                                                    "enabled": true,
-                                                    "longClickable": false,
-                                                    "size": [
-                                                      0.29375,
-                                                      0.030555555555555555
-                                                    ],
-                                                    "pos": [
-                                                      0.146875,
-                                                      0.9842592592592593
-                                                    ],
-                                                    "name": "android.widget.Image",
-                                                    "focused": false,
-                                                    "checked": false,
-                                                    "text": "",
-                                                    "editalbe": false,
-                                                    "selected": false,
-                                                    "scrollable": false
-                                                  }
-                                                }
-                                              ],
-                                              "name": "android.view.View",
-                                              "payload": {
-                                                "visible": true,
-                                                "zOrders": {
-                                                  "global": 0,
-                                                  "local": 0
-                                                },
-                                                "package": "com.etalien.booster",
-                                                "anchorPoint": [
-                                                  0.5,
-                                                  0.5
-                                                ],
-                                                "dismissable": false,
-                                                "checkable": false,
-                                                "scale": [
-                                                  1,
-                                                  1
-                                                ],
-                                                "boundsInParent": [
-                                                  0.19583333333333333,
-                                                  0.21296296296296297
-                                                ],
-                                                "focusable": false,
-                                                "type": "android.view.View",
-                                                "touchable": false,
-                                                "enabled": true,
-                                                "longClickable": false,
-                                                "size": [
-                                                  0.29375,
-                                                  0.030555555555555555
-                                                ],
-                                                "pos": [
-                                                  0.146875,
-                                                  0.9842592592592593
-                                                ],
-                                                "name": "android.view.View",
-                                                "focused": false,
-                                                "checked": false,
-                                                "text": "",
-                                                "editalbe": false,
-                                                "selected": false,
-                                                "scrollable": false
-                                              }
-                                            }
-                                          ],
-                                          "name": "android.view.View",
-                                          "payload": {
-                                            "visible": true,
-                                            "zOrders": {
-                                              "global": 0,
-                                              "local": 0
-                                            },
-                                            "package": "com.etalien.booster",
-                                            "anchorPoint": [
-                                              0.5,
-                                              0.5
-                                            ],
-                                            "dismissable": false,
-                                            "checkable": false,
-                                            "scale": [
-                                              1,
-                                              1
-                                            ],
-                                            "boundsInParent": [
-                                              0.19583333333333333,
-                                              0.21296296296296297
-                                            ],
-                                            "focusable": false,
-                                            "type": "android.view.View",
-                                            "touchable": false,
-                                            "enabled": true,
-                                            "longClickable": false,
-                                            "size": [
-                                              0.29375,
-                                              0.030555555555555555
-                                            ],
-                                            "pos": [
-                                              0.146875,
-                                              0.9842592592592593
-                                            ],
-                                            "name": "android.view.View",
-                                            "focused": false,
-                                            "checked": false,
-                                            "text": "",
-                                            "editalbe": false,
-                                            "selected": false,
-                                            "scrollable": false
-                                          }
-                                        },
-                                        {
-                                          "children": [
-                                            {
-                                              "children": [
-                                                {
-                                                  "name": "android.view.View",
-                                                  "payload": {
-                                                    "visible": true,
-                                                    "zOrders": {
-                                                      "global": 0,
-                                                      "local": 0
-                                                    },
-                                                    "package": "com.etalien.booster",
-                                                    "anchorPoint": [
-                                                      0.5,
-                                                      0.5
-                                                    ],
-                                                    "dismissable": false,
-                                                    "checkable": false,
-                                                    "scale": [
-                                                      1,
-                                                      1
-                                                    ],
-                                                    "boundsInParent": [
-                                                      0.19583333333333333,
-                                                      0.09814814814814815
-                                                    ],
-                                                    "focusable": false,
-                                                    "type": "android.view.View",
-                                                    "touchable": true,
-                                                    "enabled": true,
-                                                    "longClickable": false,
-                                                    "size": [
-                                                      0.29375,
-                                                      0.14166666666666666
-                                                    ],
-                                                    "pos": [
-                                                      0.146875,
-                                                      0.9287037037037037
-                                                    ],
-                                                    "name": "android.view.View",
-                                                    "focused": false,
-                                                    "checked": false,
-                                                    "editalbe": false,
-                                                    "selected": false,
-                                                    "scrollable": false,
-                                                    "desc": ""
-                                                  }
-                                                }
-                                              ],
-                                              "name": "android.view.View",
-                                              "payload": {
-                                                "visible": true,
-                                                "zOrders": {
-                                                  "global": 0,
-                                                  "local": 0
-                                                },
-                                                "package": "com.etalien.booster",
-                                                "anchorPoint": [
-                                                  0.5,
-                                                  0.5
-                                                ],
-                                                "dismissable": false,
-                                                "checkable": false,
-                                                "scale": [
-                                                  1,
-                                                  1
-                                                ],
-                                                "boundsInParent": [
-                                                  0.19583333333333333,
-                                                  0.09444444444444444
-                                                ],
-                                                "focusable": false,
-                                                "type": "android.view.View",
-                                                "touchable": false,
-                                                "enabled": true,
-                                                "longClickable": false,
-                                                "size": [
-                                                  0.29375,
-                                                  0.14166666666666666
-                                                ],
-                                                "pos": [
-                                                  0.146875,
-                                                  0.9287037037037037
-                                                ],
-                                                "name": "android.view.View",
-                                                "focused": false,
-                                                "checked": false,
-                                                "text": "",
-                                                "editalbe": false,
-                                                "selected": false,
-                                                "scrollable": false
-                                              }
-                                            }
-                                          ],
-                                          "name": "android.view.View",
-                                          "payload": {
-                                            "visible": true,
-                                            "zOrders": {
-                                              "global": 0,
-                                              "local": 0
-                                            },
-                                            "package": "com.etalien.booster",
-                                            "anchorPoint": [
-                                              0.5,
-                                              0.5
-                                            ],
-                                            "dismissable": false,
-                                            "checkable": false,
-                                            "scale": [
-                                              1,
-                                              1
-                                            ],
-                                            "boundsInParent": [
-                                              0.19583333333333333,
-                                              0.09444444444444444
-                                            ],
-                                            "focusable": false,
-                                            "type": "android.view.View",
-                                            "touchable": false,
-                                            "enabled": true,
-                                            "longClickable": false,
-                                            "size": [
-                                              0.29375,
-                                              0.14166666666666666
-                                            ],
-                                            "pos": [
-                                              0.146875,
-                                              0.9287037037037037
-                                            ],
-                                            "name": "android.view.View",
-                                            "focused": false,
-                                            "checked": false,
-                                            "text": "",
-                                            "editalbe": false,
-                                            "selected": false,
-                                            "scrollable": false
-                                          }
-                                        }
-                                      ],
-                                      "name": "root",
-                                      "payload": {
-                                        "resourceId": "root",
-                                        "visible": true,
-                                        "zOrders": {
-                                          "global": 0,
-                                          "local": 0
-                                        },
-                                        "package": "com.etalien.booster",
-                                        "anchorPoint": [
-                                          0.5,
-                                          0.5
-                                        ],
-                                        "dismissable": false,
-                                        "checkable": false,
-                                        "scale": [
-                                          1,
-                                          1
-                                        ],
-                                        "boundsInParent": [
-                                          0.6666666666666666,
-                                          0.5777777777777777
-                                        ],
-                                        "focusable": false,
-                                        "type": "android.view.View",
-                                        "touchable": false,
-                                        "enabled": true,
-                                        "longClickable": false,
-                                        "size": [
-                                          1,
-                                          0.8666666666666667
-                                        ],
-                                        "pos": [
-                                          0.5,
-                                          0.5666666666666667
-                                        ],
-                                        "name": "root",
-                                        "focused": false,
-                                        "checked": false,
-                                        "text": "",
-                                        "editalbe": false,
-                                        "selected": false,
-                                        "scrollable": true
-                                      }
-                                    },
-                                    {
-                                      "name": "debug",
-                                      "payload": {
-                                        "resourceId": "debug",
-                                        "visible": true,
-                                        "zOrders": {
-                                          "global": 0,
-                                          "local": 0
-                                        },
-                                        "package": "com.etalien.booster",
-                                        "anchorPoint": [
-                                          0.5,
-                                          0.5
-                                        ],
-                                        "dismissable": false,
-                                        "checkable": false,
-                                        "scale": [
-                                          1,
-                                          1
-                                        ],
-                                        "boundsInParent": [
-                                          0.010416666666666666,
-                                          0.018518518518518517
-                                        ],
-                                        "focusable": false,
-                                        "type": "android.widget.TextView",
-                                        "touchable": true,
-                                        "enabled": true,
-                                        "longClickable": false,
-                                        "size": [
-                                          0.015625,
-                                          0.027777777777777776
-                                        ],
-                                        "pos": [
-                                          0.0078125,
-                                          0.9861111111111112
-                                        ],
-                                        "name": "debug",
-                                        "focused": false,
-                                        "checked": false,
-                                        "text": ".",
-                                        "editalbe": false,
-                                        "selected": false,
-                                        "scrollable": false
-                                      }
-                                    }
-                                  ],
-                                  "name": "android.webkit.WebView",
-                                  "payload": {
-                                    "visible": true,
-                                    "zOrders": {
-                                      "global": 0,
-                                      "local": 0
-                                    },
-                                    "package": "com.etalien.booster",
-                                    "anchorPoint": [
-                                      0.5,
-                                      0.5
-                                    ],
-                                    "dismissable": false,
-                                    "checkable": false,
-                                    "scale": [
-                                      1,
-                                      1
-                                    ],
-                                    "boundsInParent": [
-                                      0.6666666666666666,
-                                      0.5777777777777777
-                                    ],
-                                    "focusable": true,
-                                    "type": "android.webkit.WebView",
-                                    "touchable": false,
-                                    "enabled": true,
-                                    "longClickable": false,
-                                    "size": [
-                                      1,
-                                      0.8666666666666667
-                                    ],
-                                    "pos": [
-                                      0.5,
-                                      0.5666666666666667
-                                    ],
-                                    "name": "android.webkit.WebView",
-                                    "focused": true,
-                                    "checked": false,
-                                    "text": "看视频赚钱神器",
-                                    "editalbe": false,
-                                    "selected": false,
-                                    "scrollable": false
-                                  }
-                                }
-                              ],
-                              "name": "android.webkit.WebView",
-                              "payload": {
-                                "visible": true,
-                                "zOrders": {
-                                  "global": 0,
-                                  "local": 0
-                                },
-                                "package": "com.etalien.booster",
-                                "anchorPoint": [
-                                  0.5,
-                                  0.5
-                                ],
-                                "dismissable": false,
-                                "checkable": false,
-                                "scale": [
-                                  1,
-                                  1
-                                ],
-                                "boundsInParent": [
-                                  1,
-                                  0.8666666666666667
-                                ],
-                                "focusable": false,
-                                "type": "android.webkit.WebView",
-                                "touchable": false,
-                                "enabled": true,
-                                "longClickable": false,
-                                "size": [
-                                  1,
-                                  0.8666666666666667
-                                ],
-                                "pos": [
-                                  0.5,
-                                  0.5666666666666667
-                                ],
-                                "name": "android.webkit.WebView",
-                                "focused": false,
-                                "checked": false,
-                                "editalbe": false,
-                                "selected": false,
-                                "scrollable": false
-                              }
-                            }
-                          ],
-                          "name": "com.etalien.booster:id/dp_container_fl",
-                          "payload": {
-                            "resourceId": "com.etalien.booster:id/dp_container_fl",
-                            "visible": true,
-                            "zOrders": {
-                              "global": 0,
-                              "local": 3
-                            },
-                            "package": "com.etalien.booster",
-                            "anchorPoint": [
-                              0.5,
-                              0.5
-                            ],
-                            "dismissable": false,
-                            "checkable": false,
-                            "scale": [
-                              1,
-                              1
-                            ],
-                            "boundsInParent": [
-                              1,
-                              0.8666666666666667
-                            ],
-                            "focusable": false,
-                            "type": "android.widget.FrameLayout",
-                            "touchable": false,
-                            "enabled": true,
-                            "longClickable": false,
-                            "size": [
-                              1,
-                              0.8666666666666667
-                            ],
-                            "pos": [
-                              0.5,
-                              0.5666666666666667
-                            ],
-                            "name": "com.etalien.booster:id/dp_container_fl",
+                            "name": "android.widget.ImageView",
                             "focused": false,
                             "checked": false,
                             "editalbe": false,
@@ -1865,13 +55,12 @@
                           }
                         }
                       ],
-                      "name": "com.etalien.booster:id/dp_content_container_ll",
+                      "name": "android.widget.RelativeLayout",
                       "payload": {
-                        "resourceId": "com.etalien.booster:id/dp_content_container_ll",
                         "visible": true,
                         "zOrders": {
                           "global": 0,
-                          "local": 1
+                          "local": 2
                         },
                         "package": "com.etalien.booster",
                         "anchorPoint": [
@@ -1886,22 +75,22 @@
                         ],
                         "boundsInParent": [
                           1,
-                          0.9666666666666667
+                          0.04375
                         ],
                         "focusable": false,
-                        "type": "android.widget.LinearLayout",
+                        "type": "android.widget.RelativeLayout",
                         "touchable": false,
                         "enabled": true,
                         "longClickable": false,
                         "size": [
                           1,
-                          0.9666666666666667
+                          0.04375
                         ],
                         "pos": [
                           0.5,
-                          0.5166666666666667
+                          0.021875
                         ],
-                        "name": "com.etalien.booster:id/dp_content_container_ll",
+                        "name": "android.widget.RelativeLayout",
                         "focused": false,
                         "checked": false,
                         "editalbe": false,
@@ -1910,9 +99,9 @@
                       }
                     }
                   ],
-                  "name": "com.etalien.booster:id/dp_content_root_container_rl",
+                  "name": "android:id/action_bar",
                   "payload": {
-                    "resourceId": "com.etalien.booster:id/dp_content_root_container_rl",
+                    "resourceId": "android:id/action_bar",
                     "visible": true,
                     "zOrders": {
                       "global": 0,
@@ -1931,22 +120,22 @@
                     ],
                     "boundsInParent": [
                       1,
-                      0.9666666666666667
+                      0.04375
                     ],
-                    "focusable": true,
-                    "type": "android.widget.RelativeLayout",
-                    "touchable": true,
+                    "focusable": false,
+                    "type": "android.view.ViewGroup",
+                    "touchable": false,
                     "enabled": true,
                     "longClickable": false,
                     "size": [
                       1,
-                      0.9666666666666667
+                      0.04375
                     ],
                     "pos": [
                       0.5,
-                      0.5166666666666667
+                      0.021875
                     ],
-                    "name": "com.etalien.booster:id/dp_content_root_container_rl",
+                    "name": "android:id/action_bar",
                     "focused": false,
                     "checked": false,
                     "editalbe": false,
@@ -1955,9 +144,9 @@
                   }
                 }
               ],
-              "name": "android:id/content",
+              "name": "android:id/action_bar_container",
               "payload": {
-                "resourceId": "android:id/content",
+                "resourceId": "android:id/action_bar_container",
                 "visible": true,
                 "zOrders": {
                   "global": 0,
@@ -1976,7 +165,7 @@
                 ],
                 "boundsInParent": [
                   1,
-                  0.9666666666666667
+                  0.04375
                 ],
                 "focusable": false,
                 "type": "android.widget.FrameLayout",
@@ -1985,11 +174,148 @@
                 "longClickable": false,
                 "size": [
                   1,
-                  0.9666666666666667
+                  0.04375
                 ],
                 "pos": [
                   0.5,
-                  0.5166666666666667
+                  0.021875
+                ],
+                "name": "android:id/action_bar_container",
+                "focused": false,
+                "checked": false,
+                "editalbe": false,
+                "selected": false,
+                "scrollable": false
+              }
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "name": "android.webkit.WebView",
+                      "payload": {
+                        "visible": true,
+                        "zOrders": {
+                          "global": 0,
+                          "local": 1
+                        },
+                        "package": "com.etalien.booster",
+                        "anchorPoint": [
+                          0.5,
+                          0.5
+                        ],
+                        "dismissable": false,
+                        "checkable": false,
+                        "scale": [
+                          1,
+                          1
+                        ],
+                        "boundsInParent": [
+                          1,
+                          0.95625
+                        ],
+                        "focusable": true,
+                        "type": "android.webkit.WebView",
+                        "touchable": true,
+                        "enabled": true,
+                        "longClickable": false,
+                        "size": [
+                          1,
+                          0.95625
+                        ],
+                        "pos": [
+                          0.5,
+                          0.521875
+                        ],
+                        "name": "android.webkit.WebView",
+                        "focused": false,
+                        "checked": false,
+                        "editalbe": false,
+                        "selected": false,
+                        "scrollable": false
+                      }
+                    }
+                  ],
+                  "name": "android.widget.LinearLayout",
+                  "payload": {
+                    "visible": true,
+                    "zOrders": {
+                      "global": 0,
+                      "local": 1
+                    },
+                    "package": "com.etalien.booster",
+                    "anchorPoint": [
+                      0.5,
+                      0.5
+                    ],
+                    "dismissable": false,
+                    "checkable": false,
+                    "scale": [
+                      1,
+                      1
+                    ],
+                    "boundsInParent": [
+                      1,
+                      0.95625
+                    ],
+                    "focusable": false,
+                    "type": "android.widget.LinearLayout",
+                    "touchable": false,
+                    "enabled": true,
+                    "longClickable": false,
+                    "size": [
+                      1,
+                      0.95625
+                    ],
+                    "pos": [
+                      0.5,
+                      0.521875
+                    ],
+                    "name": "android.widget.LinearLayout",
+                    "focused": false,
+                    "checked": false,
+                    "editalbe": false,
+                    "selected": false,
+                    "scrollable": false
+                  }
+                }
+              ],
+              "name": "android:id/content",
+              "payload": {
+                "resourceId": "android:id/content",
+                "visible": true,
+                "zOrders": {
+                  "global": 0,
+                  "local": 1
+                },
+                "package": "com.etalien.booster",
+                "anchorPoint": [
+                  0.5,
+                  0.5
+                ],
+                "dismissable": false,
+                "checkable": false,
+                "scale": [
+                  1,
+                  1
+                ],
+                "boundsInParent": [
+                  1,
+                  0.95625
+                ],
+                "focusable": false,
+                "type": "android.widget.FrameLayout",
+                "touchable": false,
+                "enabled": true,
+                "longClickable": false,
+                "size": [
+                  1,
+                  0.95625
+                ],
+                "pos": [
+                  0.5,
+                  0.521875
                 ],
                 "name": "android:id/content",
                 "focused": false,
@@ -2000,8 +326,9 @@
               }
             }
           ],
-          "name": "android.widget.LinearLayout",
+          "name": "android:id/decor_content_parent",
           "payload": {
+            "resourceId": "android:id/decor_content_parent",
             "visible": true,
             "zOrders": {
               "global": 0,
@@ -2023,7 +350,7 @@
               1
             ],
             "focusable": false,
-            "type": "android.widget.LinearLayout",
+            "type": "android.view.ViewGroup",
             "touchable": false,
             "enabled": true,
             "longClickable": false,
@@ -2035,7 +362,7 @@
               0.5,
               0.5
             ],
-            "name": "android.widget.LinearLayout",
+            "name": "android:id/decor_content_parent",
             "focused": false,
             "checked": false,
             "editalbe": false,
