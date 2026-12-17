@@ -1,35 +1,49 @@
 # -*- coding: utf-8 -*-
 """设备实时画面上的独立悬浮工具栏窗口。
 
-以 Qt.Tool 顶层窗口形式附着在主窗口上：不占用画面布局，始终位于画面上方，
+以无边框置顶的独立顶层窗口附着在主窗口上：不占用画面布局，始终位于画面上方，
 可鼠标拖拽；主窗口移动/缩放时按相对锚点跟随实时画面，而不是跟整个窗口。
+
+不使用 Qt.Tool：工具窗口在应用失活/模态弹窗时会被系统自动隐藏，且自愈不可靠。
+改用有 parent 的普通置顶窗口（Windows 下默认不进任务栏）+ 不抢焦点，并配低频兜底定时器保证可见。
 
 执行逻辑流程图：
 
 ```mermaid
 flowchart TD
     A[FloatingToolbar 构造] --> B[创建各 IconButton]
-    B --> C[以 Qt.Tool 独立窗口显示并用 Signal 暴露点击]
+    B --> C[以置顶独立窗口显示并用 Signal 暴露点击]
     C --> D[_apply_orientation 横竖排布并锚定画面右上角]
     E[宿主 Move/Resize/Show] --> F[跟随实时画面重新锚定]
     G[mouseMoveEvent] --> H[桌面坐标自由拖动并更新相对锚点]
     I[set_docked True] --> J[插入实时画面布局顶部并禁用拖拽]
     K[set_docked False] --> D
+    R[_keepalive 每 2 秒] --> S[宿主可见但工具栏被藏时恢复显示]
     L[_toggle_connection] --> M[发 connection_toggled]
     N[_toggle_scene_panel] --> O[发 scene_clicked]
 ```
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QPoint, Qt, Signal
+import logging
+
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QBoxLayout, QFrame, QVBoxLayout, QWidget
 
 from .icon_button import IconButton, ToolbarSeparator
 
+logger = logging.getLogger(__name__)
+
 _SCREEN_MARGIN = 20
 _MAX_WIDGET_WIDTH = 16_777_215
-_FLOATING_FLAGS = Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+# 有 parent（host）的普通顶层窗口在 Windows 上属于 owned window，默认不进任务栏。
+_FLOATING_FLAGS = (
+    Qt.Window
+    | Qt.FramelessWindowHint
+    | Qt.WindowStaysOnTopHint
+    | Qt.WindowDoesNotAcceptFocus
+)
 
 
 class FloatingToolbar(QFrame):
@@ -108,6 +122,11 @@ class FloatingToolbar(QFrame):
         self._apply_orientation()
         self._host.installEventFilter(self)
 
+        self._keepalive_timer = QTimer(self)
+        self._keepalive_timer.setInterval(2000)
+        self._keepalive_timer.timeout.connect(self._keepalive)
+        self._keepalive_timer.start()
+
     def eventFilter(self, obj, event) -> bool:
         if obj is self._host:
             if event.type() in (QEvent.Move, QEvent.Resize):
@@ -116,14 +135,26 @@ class FloatingToolbar(QFrame):
             elif event.type() in (QEvent.Show, QEvent.ActivationChange):
                 self.ensure_visible()
             elif event.type() == QEvent.Hide:
+                # 宿主隐藏（最小化等）时跟随隐藏；普通窗口不会被系统永久藏掉，
+                # 宿主 Show 事件到来时 ensure_visible 会把它带回来。
                 self.hide()
         return super().eventFilter(obj, event)
+
+    def _keepalive(self) -> None:
+        """兜底自愈：宿主可见但工具栏被藏掉时恢复，消除“跑着跑着消失”。"""
+        if self._docked or not self._host.isVisible() or self.isVisible():
+            return
+        logger.info("[工具栏] 检测到意外隐藏，兜底恢复显示")
+        self.show()
+        self.raise_()
+        self.anchor_to_screen()
 
     def ensure_visible(self) -> None:
         """宿主重新激活后自愈：恢复显示并清掉可能卡住的拖拽状态。"""
         self.cancel_drag()
         if self._docked or not self._host.isVisible() or self.isVisible():
             return
+        logger.info("[工具栏] 宿主状态变化，自愈恢复显示")
         self.show()
         self.raise_()
 
