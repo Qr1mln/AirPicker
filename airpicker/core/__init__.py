@@ -22,14 +22,16 @@ from .action_spec import Action, dispatch_command, parse_actions
 from .image_math import fit_frame, to_bgr
 from .poco_tree import NodeInfo, connect_poco, dump_timed, iter_tree, node_info
 from .similarity import (
-    compare, effective_threshold, extract_features, jaccard, match_from_ranked,
-    match_scene, rank_scenes, scene_thresholds,
+    DEFAULT_CONTENT_THRESHOLD, compare, effective_threshold, extract_features,
+    jaccard, match_from_ranked, match_scene, rank_scenes, scene_thresholds,
+    text_similarity,
 )
 
 __all__ = [
     "to_bgr", "fit_frame",
     "NodeInfo", "connect_poco", "dump_timed", "iter_tree", "node_info",
-    "extract_features", "jaccard", "compare", "match_scene",
+    "DEFAULT_CONTENT_THRESHOLD", "extract_features", "jaccard", "compare",
+    "text_similarity", "match_scene",
     "effective_threshold", "scene_thresholds", "match_from_ranked",
     "Action", "parse_actions", "dispatch_command",
 ]

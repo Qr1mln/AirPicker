@@ -9,6 +9,7 @@
 
 ### 新增
 
+- 场景匹配增加「内容相似度」：`text:` 特征改用字符相似度模糊匹配并按相似度折算计入软化 Jaccard 得分，结构特征仍精确匹配；匹配日志输出内容近似明细，内容相似度门槛可在设置页「场景」调整（默认 0.75）
 - 开源化基础设施：MIT 许可证、贡献指南、打包元数据补全、单元测试框架
 - `airpicker` 命令行入口（`pip install` 后可直接启动）
 - 实时画面改为 scrcpy 5.0.1 原生 H.264 视频流（内置 `scrcpy-server`，PyAV 解码），触控仍走 airtest MINITOUCH；启动失败自动回退 airtest 截图。在 `config/settings.json` 的 `scrcpy.enabled` 可关闭

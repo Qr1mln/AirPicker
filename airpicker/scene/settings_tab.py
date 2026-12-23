@@ -72,6 +72,16 @@ class SceneSettingsTab(QWidget):
         )
         form.addRow("默认相似度阈值", self.threshold_spin)
 
+        self.content_threshold_spin = QDoubleSpinBox()
+        self.content_threshold_spin.setRange(0.05, 1.0)
+        self.content_threshold_spin.setDecimals(2)
+        self.content_threshold_spin.setSingleStep(0.05)
+        self.content_threshold_spin.setValue(float(cfg["content_similarity_threshold"]))
+        self.content_threshold_spin.setToolTip(
+            "控件文本内容相似度门槛：达到此值按相似度折算计入得分（结构特征仍精确匹配）"
+        )
+        form.addRow("内容相似度门槛", self.content_threshold_spin)
+
         self.with_path_check = QCheckBox("使用层级路径特征")
         self.with_path_check.setChecked(bool(cfg["with_path"]))
         self.with_path_check.setToolTip(
@@ -87,7 +97,8 @@ class SceneSettingsTab(QWidget):
         form.addRow("dump 深度", self.dump_depth_spin)
 
         hint = QLabel(
-            "场景基准由「控件树」面板采集；匹配使用 Jaccard 相似度，全程本地计算，不访问网络。"
+            "场景基准由「控件树」面板采集；结构特征精确匹配、文本内容相似度匹配，"
+            "全程本地计算，不访问网络。"
         )
         hint.setStyleSheet("color: #888; font-size: 11px;")
         hint.setWordWrap(True)
@@ -96,6 +107,7 @@ class SceneSettingsTab(QWidget):
         root.addStretch(1)
 
         self.threshold_spin.valueChanged.connect(self._save)
+        self.content_threshold_spin.valueChanged.connect(self._save)
         self.with_path_check.toggled.connect(self._save)
         self.dump_depth_spin.valueChanged.connect(self._save)
         self.config_visible_check.toggled.connect(
@@ -115,6 +127,7 @@ class SceneSettingsTab(QWidget):
     def _save(self) -> None:
         config.save(
             similarity_threshold=self.threshold_spin.value(),
+            content_similarity_threshold=self.content_threshold_spin.value(),
             with_path=self.with_path_check.isChecked(),
             dump_max_depth=self.dump_depth_spin.value(),
         )

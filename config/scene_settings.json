@@ -9,9 +9,10 @@
     "system": true
   },
   "match_execute_action": true,
-  "auto_loop": false,
+  "auto_loop": true,
   "auto_loop_interval_ms": 500,
   "similarity_threshold": 0.8,
+  "content_similarity_threshold": 0.75,
   "with_path": true,
   "dump_max_depth": 40,
   "scene_columns": [

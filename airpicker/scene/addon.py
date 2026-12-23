@@ -190,7 +190,10 @@ class SceneAddon(AutoLoopMixin, SceneStateMixin, QObject):
         self.panel.match_button.setEnabled(False)
         self.panel.append_log("[匹配场景] 正在 dump 当前控件树并比对…")
         self._worker.match(
-            scenes, float(cfg["similarity_threshold"]), bool(cfg["with_path"])
+            scenes,
+            float(cfg["similarity_threshold"]),
+            bool(cfg["with_path"]),
+            float(cfg["content_similarity_threshold"]),
         )
 
     def _on_matched(self, name: str, score: float, detail: dict, elapsed: float, error: str) -> None:
@@ -227,6 +230,15 @@ class SceneAddon(AutoLoopMixin, SceneStateMixin, QObject):
             f"命中特征 {len(detail.get('matched', []))} / 基准特征 "
             f"{len(detail.get('matched', [])) + len(detail.get('only_library', []))}"
         )
+        fuzzy = detail.get("fuzzy_matched") or []
+        if fuzzy:
+            lines = [f"[匹配场景] 内容近似 {len(fuzzy)} 处："]
+            for item in fuzzy:
+                lines.append(
+                    f"  {item['current']} ≈ {item['library']} "
+                    f"（{float(item['similarity']):.3f}）"
+                )
+            self.panel.append_log("\n".join(lines))
         if self.panel.match_execute_check.isChecked():
             matched = next(
                 (s for s in config.load_scenes() if s.get("name") == name), None

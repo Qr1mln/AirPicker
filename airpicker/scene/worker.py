@@ -31,7 +31,9 @@ from typing import Any
 from PySide6.QtCore import QThread, Signal
 
 from ..core.poco_tree import connect_poco, dump_timed
-from ..core.similarity import match_from_ranked, rank_scenes, scene_thresholds
+from ..core.similarity import (
+    DEFAULT_CONTENT_THRESHOLD, match_from_ranked, rank_scenes, scene_thresholds,
+)
 
 
 class SceneWorker(QThread):
@@ -55,8 +57,11 @@ class SceneWorker(QThread):
     def dump(self) -> None:
         self._commands.put(("dump", None))
 
-    def match(self, scenes: list[dict], threshold: float, with_path: bool) -> None:
-        self._commands.put(("match", (scenes, threshold, with_path)))
+    def match(
+        self, scenes: list[dict], threshold: float, with_path: bool,
+        content_threshold: float = DEFAULT_CONTENT_THRESHOLD,
+    ) -> None:
+        self._commands.put(("match", (scenes, threshold, with_path, content_threshold)))
 
     def set_device(self, device: Any | None) -> None:
         """设备连接后注入已连接设备，供初始化复用。"""
@@ -96,14 +101,18 @@ class SceneWorker(QThread):
             self.dumped.emit(None, 0.0, f"{type(exc).__name__}: {exc}")
 
     def _do_match(self, payload) -> None:
-        scenes, threshold, with_path = payload
+        scenes, threshold, with_path, *rest = payload
+        content_threshold = rest[0] if rest else DEFAULT_CONTENT_THRESHOLD
         if self._poco is None:
             self.matched.emit("", 0.0, {}, 0.0, "Poco 未初始化")
             return
         started = time.perf_counter()
         try:
             tree, _ = dump_timed(self._poco)
-            ranked = rank_scenes(tree, scenes, top_k=len(scenes) or 5, with_path=with_path)
+            ranked = rank_scenes(
+                tree, scenes, top_k=len(scenes) or 5, with_path=with_path,
+                content_threshold=content_threshold,
+            )
             elapsed = time.perf_counter() - started
             thresholds = scene_thresholds(scenes, threshold)
             hit = match_from_ranked(ranked, thresholds, threshold)

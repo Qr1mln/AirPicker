@@ -70,6 +70,7 @@ DEFAULTS: dict[str, Any] = {
     "auto_loop": False,
     "auto_loop_interval_ms": 2000,
     "similarity_threshold": 0.6,
+    "content_similarity_threshold": 0.75,
     "with_path": True,
     "dump_max_depth": 40,
     "scene_columns": [140, 420],
@@ -105,6 +106,12 @@ def _normalize(raw: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
     threshold = raw.get("similarity_threshold")
     if isinstance(threshold, (int, float)) and not isinstance(threshold, bool) and 0 < threshold <= 1:
         config["similarity_threshold"] = float(threshold)
+    content_threshold = raw.get("content_similarity_threshold")
+    if (
+        isinstance(content_threshold, (int, float)) and not isinstance(content_threshold, bool)
+        and 0 < content_threshold <= 1
+    ):
+        config["content_similarity_threshold"] = float(content_threshold)
     depth = raw.get("dump_max_depth")
     if isinstance(depth, int) and not isinstance(depth, bool) and 1 <= depth <= 200:
         config["dump_max_depth"] = depth
